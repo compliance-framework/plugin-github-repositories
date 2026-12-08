@@ -18,7 +18,7 @@ func (l *GithubReposPlugin) GatherRepositoryCollaborators(ctx context.Context, r
 		ListOptions: github.ListOptions{PerPage: 100, Page: 1},
 	}
 
-	var collaborators []*RepositoryCollaborator
+	collaborators := []*RepositoryCollaborator{} // [] when there are none: policies read null as "couldn't fetch" and skip.
 	for {
 		users, resp, err := l.githubClient.Repositories.ListCollaborators(ctx, owner, name, opts)
 		if err != nil {
@@ -56,7 +56,7 @@ func (l *GithubReposPlugin) GatherRepositoryTeams(ctx context.Context, repo *git
 	opts := &github.ListOptions{PerPage: 100, Page: 1}
 	orgTeamMembers := orgTeamMembersBySlug(orgTeams)
 
-	var teams []*RepositoryTeam
+	teams := []*RepositoryTeam{} // [] when there are none: policies read null as "couldn't fetch" and skip.
 	for {
 		ghTeams, resp, err := l.githubClient.Repositories.ListTeams(ctx, owner, name, opts)
 		if err != nil {
