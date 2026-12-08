@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.2](https://github.com/compliance-framework/plugin-github-repositories/compare/v0.12.1...v0.12.2) (2026-12-08)
+
+
+### Bug Fixes
+
+* send [] instead of null when a repository has no collaborators or teams ([#55](https://github.com/compliance-framework/plugin-github-repositories/issues/55)) ([7a22fc3](https://github.com/compliance-framework/plugin-github-repositories/commit/7a22fc3535c931ea1d4719ac010aee256b195638))
+
 ## [0.12.1](https://github.com/compliance-framework/plugin-github-repositories/compare/v0.12.0...v0.12.1) (2026-12-02)
 
 
