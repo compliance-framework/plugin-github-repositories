@@ -13,7 +13,7 @@ func (l *GithubReposPlugin) GatherOrgTeams(ctx context.Context) ([]*OrgTeam, err
 		Page:    1,
 	}
 
-	var teams []*OrgTeam
+	teams := []*OrgTeam{} // [] when there are none: policies read null as "couldn't fetch" and skip.
 	for {
 		ghTeams, resp, err := l.githubClient.Teams.ListTeams(ctx, l.config.Organization, opts)
 		if err != nil {
