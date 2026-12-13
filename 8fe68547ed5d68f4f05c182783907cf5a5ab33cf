@@ -1,0 +1,8 @@
+lisa-design:
+- The GitHub http client (oauth2 / ghinstallation transport) has no retry behaviour, so retries are added per lookup with one generic helper, retryGitHub (retry.go), not a retrying RoundTripper: a transport-level retry would change every call in the plugin, and the body-truncation EOF happens while go-github decodes the response, after the transport has returned.
+- Only the branch protection / ruleset lookups use the retry helper; other gathers already fail the run on error and are out of scope.
+- Transient = network errors (*url.Error, net.Error, io.EOF / io.ErrUnexpectedEOF), 5xx, 429, *github.RateLimitError, *github.AbuseRateLimitError. Context cancellation is never transient. 3 attempts, 1s doubling backoff, each wait capped at 10s (Retry-After / rate-limit reset honoured up to the cap), waits stop on ctx.Done.
+- After retries, a failed lookup is returned and Eval fails the repo with ExecutionStatus_FAILURE, like the other gathers. A missing branch in effective_branch_rules / branch_protection_rules reads as "no protection" to policies and produced false not-satisfied evidence, so failing is preferred over partial data.
+- Unchanged: 404 / ErrBranchNotProtected = no protection (skip); 401/403 = permission skip (GatherEffectiveBranchRules still returns nil map; classic protection returns nil protection and still collects ruleset checks). Permission skips log at Debug like the rest of the plugin; retries log at Warn with repo, branch, attempt and error.
+- The per-branch loop and default-branch fallback moved out of Eval into GatherBranchProtections so they can be unit-tested; behaviour is the same except errors are returned.
+- GithubReposPlugin.retry overrides the default policy (tests use millisecond waits); zero value = default.
