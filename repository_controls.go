@@ -146,8 +146,7 @@ func (l *GithubReposPlugin) GatherEffectiveBranchRules(ctx context.Context, repo
 				continue
 			}
 			if isHTTPStatusError(err, 401, 403) {
-				l.Logger.Debug("Effective branch rules fetch skipped due to permissions", "repo", repo.GetFullName(), "branch", branch, "error", err)
-				return nil, nil
+				return nil, l.branchPermissionError(repo, branch, err)
 			}
 			// Leaving the branch out would read as "no rules" to policies and produce false
 			// violations, so fail the repository's evaluation instead.
@@ -157,6 +156,16 @@ func (l *GithubReposPlugin) GatherEffectiveBranchRules(ctx context.Context, repo
 	}
 
 	return evidence, nil
+}
+
+// branchLookupPermissionHint names the permission that branch protection and ruleset lookups need.
+const branchLookupPermissionHint = "the GitHub token or app needs Administration: read on the repository to read branch protection and rulesets"
+
+// branchPermissionError logs a 401/403 from a branch protection or ruleset lookup and returns it
+// as an error: evaluating the branch with no rules would report false violations.
+func (l *GithubReposPlugin) branchPermissionError(repo *github.Repository, branch string, err error) error {
+	l.Logger.Error("No permission to read branch protection or rulesets", "repo", repo.GetFullName(), "branch", branch, "hint", branchLookupPermissionHint, "error", err)
+	return fmt.Errorf("%w (%s)", err, branchLookupPermissionHint)
 }
 
 // listRulesForBranch returns the rules that apply to branch, retrying transient failures.

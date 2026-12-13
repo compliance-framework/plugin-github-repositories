@@ -5,7 +5,10 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -191,8 +194,8 @@ func TestGatherEffectiveBranchRulesFailsWhenLookupKeepsFailing(t *testing.T) {
 	}
 }
 
-// TestGatherEffectiveBranchRulesNonTransientErrors verifies 404 still skips the branch and 401/403
-// still yield nil (data unavailable), without retrying either.
+// TestGatherEffectiveBranchRulesNonTransientErrors verifies 404 still skips the branch, and 401/403
+// are returned as errors with a permission hint; neither is retried.
 func TestGatherEffectiveBranchRulesNonTransientErrors(t *testing.T) {
 	t.Run("404 skips the branch", func(t *testing.T) {
 		handler, calls := always(status(t, http.StatusNotFound, "Branch not found"))
@@ -211,14 +214,12 @@ func TestGatherEffectiveBranchRulesNonTransientErrors(t *testing.T) {
 	})
 
 	for _, code := range []int{http.StatusUnauthorized, http.StatusForbidden} {
-		t.Run(http.StatusText(code)+" yields nil", func(t *testing.T) {
+		t.Run(http.StatusText(code)+" is an error", func(t *testing.T) {
 			handler, calls := always(status(t, code, "Resource not accessible by integration"))
 			plugin := branchTestPlugin(t, map[string]http.HandlerFunc{rulesPath: handler})
 
 			evidence, err := plugin.GatherEffectiveBranchRules(t.Context(), branchTestRepo(), []string{"main"})
-			if err != nil {
-				t.Fatalf("GatherEffectiveBranchRules returned error: %v", err)
-			}
+			assertPermissionError(t, err)
 			if evidence != nil {
 				t.Fatalf("expected nil evidence on permission error, got %#v", evidence)
 			}
@@ -290,14 +291,13 @@ func TestGetBranchProtectionFailsWhenLookupKeepsFailing(t *testing.T) {
 	}
 }
 
-// TestGetBranchProtectionNonTransientErrors verifies an unprotected or missing branch and a
-// permission error still yield no classic protection without failing or retrying.
+// TestGetBranchProtectionNonTransientErrors verifies an unprotected or missing branch still yields
+// no classic protection without failing, a permission error is returned with a hint, and neither
+// is retried.
 func TestGetBranchProtectionNonTransientErrors(t *testing.T) {
 	cases := map[string]http.HandlerFunc{
 		"branch not protected": status(t, http.StatusNotFound, "Branch not protected"),
 		"branch not found":     status(t, http.StatusNotFound, "Branch not found"),
-		"unauthorized":         status(t, http.StatusUnauthorized, "Bad credentials"),
-		"forbidden":            status(t, http.StatusForbidden, "Resource not accessible by integration"),
 	}
 	for name, fail := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -323,21 +323,61 @@ func TestGetBranchProtectionNonTransientErrors(t *testing.T) {
 		})
 	}
 
-	t.Run("rules 404 and 403 are skipped", func(t *testing.T) {
-		for _, code := range []int{http.StatusNotFound, http.StatusForbidden} {
+	for _, code := range []int{http.StatusUnauthorized, http.StatusForbidden} {
+		t.Run("protection "+http.StatusText(code)+" is an error", func(t *testing.T) {
+			handler, calls := always(status(t, code, "Resource not accessible by integration"))
 			plugin := branchTestPlugin(t, map[string]http.HandlerFunc{
-				protectionPath: classicProtection(t),
-				rulesPath:      status(t, code, "nope"),
+				protectionPath: handler,
+				rulesPath:      pullRequestRules(t),
 			})
+
 			protection, checks, err := plugin.GetBranchProtectionAndRequiredStatusCheck(t.Context(), branchTestRepo(), "main")
-			if err != nil {
-				t.Fatalf("%d: GetBranchProtectionAndRequiredStatusCheck returned error: %v", code, err)
+			assertPermissionError(t, err)
+			if protection != nil || checks != nil {
+				t.Fatalf("expected no data on permission error, got %#v / %#v", protection, checks)
 			}
-			if protection == nil || checks != nil {
-				t.Fatalf("%d: expected classic protection only, got %#v / %#v", code, protection, checks)
+			if got := calls.Load(); got != 1 {
+				t.Fatalf("expected 1 call, got %d", got)
 			}
+		})
+	}
+
+	t.Run("rules 404 is skipped", func(t *testing.T) {
+		plugin := branchTestPlugin(t, map[string]http.HandlerFunc{
+			protectionPath: classicProtection(t),
+			rulesPath:      status(t, http.StatusNotFound, "Branch not found"),
+		})
+		protection, checks, err := plugin.GetBranchProtectionAndRequiredStatusCheck(t.Context(), branchTestRepo(), "main")
+		if err != nil {
+			t.Fatalf("GetBranchProtectionAndRequiredStatusCheck returned error: %v", err)
+		}
+		if protection == nil || checks != nil {
+			t.Fatalf("expected classic protection only, got %#v / %#v", protection, checks)
 		}
 	})
+
+	t.Run("rules 403 is an error", func(t *testing.T) {
+		plugin := branchTestPlugin(t, map[string]http.HandlerFunc{
+			protectionPath: classicProtection(t),
+			rulesPath:      status(t, http.StatusForbidden, "Resource not accessible by integration"),
+		})
+		_, _, err := plugin.GetBranchProtectionAndRequiredStatusCheck(t.Context(), branchTestRepo(), "main")
+		assertPermissionError(t, err)
+	})
+}
+
+// assertPermissionError checks err is a branch lookup permission error naming the repo, branch
+// and the permission to grant.
+func assertPermissionError(t *testing.T, err error) {
+	t.Helper()
+	if err == nil {
+		t.Fatal("expected a permission error, got nil")
+	}
+	for _, want := range []string{`acme/widget branch "main"`, "Administration: read"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Fatalf("expected error to contain %q, got %v", want, err)
+		}
+	}
 }
 
 // TestGatherBranchProtectionsFailsWhenDefaultBranchLookupFails verifies the default-branch
@@ -363,10 +403,17 @@ func TestGatherBranchProtectionsFailsWhenDefaultBranchLookupFails(t *testing.T) 
 
 type recordingAPIHelper struct {
 	evidenceCalls atomic.Int32
+	mu            sync.Mutex
+	repositories  []string // the "repository" label of every evidence sent
 }
 
-func (h *recordingAPIHelper) CreateEvidence(context.Context, []*proto.Evidence) error {
+func (h *recordingAPIHelper) CreateEvidence(_ context.Context, evidences []*proto.Evidence) error {
 	h.evidenceCalls.Add(1)
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	for _, evidence := range evidences {
+		h.repositories = append(h.repositories, evidence.GetLabels()["repository"])
+	}
 	return nil
 }
 
@@ -439,5 +486,98 @@ func TestRetryGitHubStopsWhenContextIsDone(t *testing.T) {
 	}
 	if elapsed := time.Since(start); elapsed > time.Second {
 		t.Fatalf("retry did not stop on context deadline (took %s)", elapsed)
+	}
+}
+
+// writeBranchRulesPolicy writes a repository policy that produces evidence for every repo it sees.
+func writeBranchRulesPolicy(t *testing.T) string {
+	t.Helper()
+	dir := filepath.Join(t.TempDir(), "github-repository-policies")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatalf("failed to create policy dir: %v", err)
+	}
+	rego := []byte(`package compliance_framework.branch_requires_pr_approvals
+
+title := "Protected branches require PR approvals"
+description := "Every protected branch requires at least one approving review."
+
+violation[{"id": "branch_requires_pr_approvals"}] if {
+	some branch in input.protected_branches
+	object.get(object.get(input.effective_branch_rules, branch, {}), "required_approving_review_count", 0) < 1
+}
+`)
+	if err := os.WriteFile(filepath.Join(dir, "branch_requires_pr_approvals.rego"), rego, 0o644); err != nil {
+		t.Fatalf("failed to write policy: %v", err)
+	}
+	return dir
+}
+
+// evalRepoRoutes serves everything Eval needs for a repository whose main branch is protected by
+// a ruleset; the caller overrides the protection or rules route to make it fail.
+func evalRepoRoutes(t *testing.T, routes map[string]http.HandlerFunc, name string) {
+	prefix := "/repos/acme/" + name
+	routes[prefix+"/actions/workflows"] = jsonBody(t, map[string]any{"total_count": 0, "workflows": []any{}})
+	routes[prefix+"/actions/runs"] = jsonBody(t, map[string]any{"total_count": 0, "workflow_runs": []any{}})
+	routes[prefix+"/branches"] = jsonBody(t, []any{map[string]any{"name": "main", "protected": true}})
+	routes[prefix+"/branches/main/protection"] = status(t, http.StatusNotFound, "Branch not protected")
+	routes[prefix+"/rules/branches/main"] = pullRequestRules(t)
+	routes[prefix+"/pulls"] = jsonBody(t, []any{})
+	routes[prefix+"/releases/latest"] = status(t, http.StatusNotFound, "Not Found")
+}
+
+// TestEvalSkipsReposWithFailedBranchLookupsAndReportsAll verifies a repo whose branch lookups fail
+// (after retries, or for lack of permission) is skipped without evidence, the remaining repos are
+// still evaluated, and the returned error names every failed repo. alpha fails in the protection
+// gather on a 502, beta on a 403, and delta only in the effective-rules gather (its default
+// branch, develop, is not protected, so only GatherEffectiveBranchRules reads its rules).
+func TestEvalSkipsReposWithFailedBranchLookupsAndReportsAll(t *testing.T) {
+	routes := map[string]http.HandlerFunc{}
+	var repos []any
+	for _, name := range []string{"alpha", "beta", "gamma", "delta"} {
+		evalRepoRoutes(t, routes, name)
+		defaultBranch := "main"
+		if name == "delta" {
+			defaultBranch = "develop"
+		}
+		repos = append(repos, map[string]any{
+			"name": name, "full_name": "acme/" + name, "default_branch": defaultBranch,
+			"owner": map[string]any{"login": "acme"},
+		})
+	}
+	routes["/orgs/acme/repos"] = jsonBody(t, repos)
+	alphaRules, alphaCalls := always(status(t, http.StatusBadGateway, "Bad Gateway"))
+	routes["/repos/acme/alpha/rules/branches/main"] = alphaRules
+	routes["/repos/acme/beta/branches/main/protection"] = status(t, http.StatusForbidden, "Resource not accessible by integration")
+	routes["/repos/acme/delta/rules/branches/develop"] = truncatedBody(t)
+	plugin := branchTestPlugin(t, routes)
+	apiHelper := &recordingAPIHelper{}
+
+	resp, err := plugin.Eval(&proto.EvalRequest{PolicyPaths: []string{writeBranchRulesPolicy(t)}}, apiHelper)
+	if resp.GetStatus() != proto.ExecutionStatus_FAILURE {
+		t.Fatalf("expected FAILURE status, got %v (error %v)", resp.GetStatus(), err)
+	}
+	if err == nil {
+		t.Fatal("expected Eval to return the failed repositories")
+	}
+	for _, want := range []string{
+		`listing rules for acme/alpha branch "main"`,
+		`getting branch protection for acme/beta branch "main"`,
+		"Administration: read",
+		`listing rules for acme/delta branch "develop"`,
+	} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("expected error to contain %q, got %v", want, err)
+		}
+	}
+	if got := alphaCalls.Load(); got != 3 {
+		t.Errorf("expected alpha's rules lookup to be retried 3 times, got %d", got)
+	}
+	if len(apiHelper.repositories) == 0 {
+		t.Fatal("expected evidence for the healthy repository gamma, got none")
+	}
+	for _, repo := range apiHelper.repositories {
+		if repo != "gamma" {
+			t.Fatalf("expected evidence only for gamma, got evidence for %q (all: %v)", repo, apiHelper.repositories)
+		}
 	}
 }
