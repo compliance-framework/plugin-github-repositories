@@ -349,9 +349,15 @@ func TestGatherBranchProtectionsFailsWhenDefaultBranchLookupFails(t *testing.T) 
 		rulesPath:      handler,
 	})
 
-	_, _, _, err := plugin.GatherBranchProtections(t.Context(), branchTestRepo(), nil)
+	names, protections, checks, err := plugin.GatherBranchProtections(t.Context(), branchTestRepo(), nil)
 	if err == nil {
 		t.Fatal("expected an error from the default-branch fallback")
+	}
+	if !strings.Contains(err.Error(), `listing rules for acme/widget branch "main"`) {
+		t.Fatalf("expected the default branch rules lookup error, got %v", err)
+	}
+	if names != nil || protections != nil || checks != nil {
+		t.Fatalf("expected no data on error, got %#v / %#v / %#v", names, protections, checks)
 	}
 }
 

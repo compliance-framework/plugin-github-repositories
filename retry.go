@@ -19,8 +19,9 @@ type retryPolicy struct {
 	maxDelay  time.Duration // cap on any single wait, including Retry-After and rate-limit resets
 }
 
-// defaultGitHubRetryPolicy keeps the worst case short (about 3s of waiting per lookup) so a flaky
-// connection delays a run a little instead of stalling it.
+// defaultGitHubRetryPolicy keeps the waits short so a flaky connection delays a run a little
+// instead of stalling it: about 3s per lookup for network errors and 5xx, at most 2 x maxDelay
+// when GitHub asks us to wait (Retry-After or a rate-limit reset).
 var defaultGitHubRetryPolicy = retryPolicy{
 	attempts:  3,
 	baseDelay: time.Second,
