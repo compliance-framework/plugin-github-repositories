@@ -1,2 +1,5 @@
 lisa-addressed:
 pass 1: clarified retry worst-case comment in retry.go; TestGatherBranchProtectionsFailsWhenDefaultBranchLookupFails now asserts the error names the default-branch rules lookup and that no data is returned.
+
+lisa-selfreview:
+pass 2: approve, no new findings (re-checked full diff of main.go, repository_controls.go, retry.go, branch_rules_test.go; go vet, go test -race, golangci-lint clean except 6 pre-existing master issues).
