@@ -214,6 +214,9 @@ type GithubReposPlugin struct {
 	config        *PluginConfig
 	githubClient  *github.Client
 	graphqlClient *githubv4.Client
+
+	// retry overrides defaultGitHubRetryPolicy when attempts > 0 (tests use short delays).
+	retry retryPolicy
 }
 
 // Configure validates configuration and initializes GitHub REST and GraphQL clients.
@@ -367,41 +370,12 @@ func (l *GithubReposPlugin) Eval(req *proto.EvalRequest, apiHelper runner.ApiHel
 					Status: proto.ExecutionStatus_FAILURE,
 				}, err
 			}
-			branchNames := make([]string, 0, len(branches))
-			branchProtectionRules := make(map[string]*github.Protection)
-			requiredChecks := make(map[string]*github.RequiredStatusChecks)
-			for _, b := range branches {
-				if b == nil || b.Name == nil {
-					continue
-				}
-				name := b.GetName()
-				branchNames = append(branchNames, name)
-				protection, checks, err := l.GetBranchProtectionAndRequiredStatusCheck(ctx, repo, name)
-				if err != nil {
-					l.Logger.Trace("Branch protection fetch failed", "repo", repo.GetFullName(), "branch", name, "error", err)
-					continue
-				}
-				if protection != nil {
-					branchProtectionRules[name] = protection
-				}
-				if checks != nil {
-					requiredChecks[name] = checks
-				}
-			}
-			// Fallback to default branch if none collected
-			if len(requiredChecks) == 0 {
-				if def := repo.GetDefaultBranch(); def != "" {
-					if protection, checks, err := l.GetBranchProtectionAndRequiredStatusCheck(ctx, repo, def); err == nil {
-						if protection != nil {
-							branchProtectionRules[def] = protection
-						}
-						if checks != nil {
-							requiredChecks[def] = checks
-						}
-					} else {
-						l.Logger.Trace("Default branch protection fetch failed", "repo", repo.GetFullName(), "branch", def, "error", err)
-					}
-				}
+			branchNames, branchProtectionRules, requiredChecks, err := l.GatherBranchProtections(ctx, repo, branches)
+			if err != nil {
+				l.Logger.Error("Error gathering branch protection", "repo", repo.GetFullName(), "error", err)
+				return &proto.EvalResponse{
+					Status: proto.ExecutionStatus_FAILURE,
+				}, err
 			}
 
 			sbom, err := l.GatherSBOM(ctx, repo)
@@ -836,10 +810,57 @@ func (l *GithubReposPlugin) ListProtectedBranches(ctx context.Context, repo *git
 	return out, nil
 }
 
+// GatherBranchProtections returns the names of the protected branches with their classic branch
+// protection and effective required status checks, falling back to the default branch when no
+// protected branch has required checks. A lookup that fails (after retries) fails the whole
+// gather: evaluating with a branch missing from the maps would read as "no protection".
+func (l *GithubReposPlugin) GatherBranchProtections(ctx context.Context, repo *github.Repository, branches []*github.Branch) ([]string, map[string]*github.Protection, map[string]*github.RequiredStatusChecks, error) {
+	branchNames := make([]string, 0, len(branches))
+	protections := make(map[string]*github.Protection)
+	requiredChecks := make(map[string]*github.RequiredStatusChecks)
+	collect := func(branch string) error {
+		protection, checks, err := l.GetBranchProtectionAndRequiredStatusCheck(ctx, repo, branch)
+		if err != nil {
+			return err
+		}
+		if protection != nil {
+			protections[branch] = protection
+		}
+		if checks != nil {
+			requiredChecks[branch] = checks
+		}
+		return nil
+	}
+
+	for _, b := range branches {
+		if b == nil || b.Name == nil {
+			continue
+		}
+		name := b.GetName()
+		branchNames = append(branchNames, name)
+		if err := collect(name); err != nil {
+			return nil, nil, nil, err
+		}
+	}
+	// Fallback to default branch if none collected
+	if len(requiredChecks) == 0 {
+		if def := repo.GetDefaultBranch(); def != "" {
+			if err := collect(def); err != nil {
+				return nil, nil, nil, err
+			}
+		}
+	}
+
+	return branchNames, protections, requiredChecks, nil
+}
+
 // GetBranchProtectionAndRequiredStatusCheck merges branch protection and ruleset status-check evidence.
+// A missing branch, an unprotected branch and a permission error yield no data for that source;
+// any other failure (after retrying transient ones) is returned.
 func (l *GithubReposPlugin) GetBranchProtectionAndRequiredStatusCheck(ctx context.Context, repo *github.Repository, branch string) (*github.Protection, *github.RequiredStatusChecks, error) {
 	owner := repo.GetOwner().GetLogin()
 	name := repo.GetName()
+	logArgs := []any{"repo", repo.GetFullName(), "branch", branch}
 
 	// Accumulators for effective required status checks across branch protection and rulesets.
 	strict := false
@@ -852,7 +873,20 @@ func (l *GithubReposPlugin) GetBranchProtectionAndRequiredStatusCheck(ctx contex
 
 	// 1) Legacy branch protection settings (if present).
 	var branchProtection *github.Protection
-	protection, _, err := l.githubClient.Repositories.GetBranchProtection(ctx, owner, name, branch)
+	protection, err := retryGitHub(ctx, l, "GetBranchProtection", logArgs, func() (*github.Protection, error) {
+		p, _, err := l.githubClient.Repositories.GetBranchProtection(ctx, owner, name, branch)
+		return p, err
+	})
+	if err != nil {
+		switch {
+		case errors.Is(err, github.ErrBranchNotProtected), isHTTPStatusError(err, 404):
+			// No classic protection on this branch (or no such branch).
+		case isHTTPStatusError(err, 401, 403):
+			l.Logger.Debug("Branch protection fetch skipped due to permissions", append(logArgs, "error", err)...)
+		default:
+			return nil, nil, fmt.Errorf("getting branch protection for %s branch %q: %w", repo.GetFullName(), branch, err)
+		}
+	}
 	if err == nil && protection != nil {
 		branchProtection = protection
 		if protection.RequiredStatusChecks != nil {
@@ -878,17 +912,19 @@ func (l *GithubReposPlugin) GetBranchProtectionAndRequiredStatusCheck(ctx contex
 				}
 			}
 		}
-	} else if err != nil && !errors.Is(err, github.ErrBranchNotProtected) {
-		// Non-404s are significant; 404 just means no protection on this branch.
-		// We'll log at trace and continue to gather rules-based checks.
-		l.Logger.Trace("GetBranchProtection failed", "repo", repo.GetFullName(), "branch", branch, "error", err)
 	}
 
 	// 2) Rules that apply to this branch (rulesets API): returns only effective rules.
-	rules, _, err := l.githubClient.Repositories.ListRulesForBranch(ctx, owner, name, branch, nil)
+	rules, err := l.listRulesForBranch(ctx, repo, branch)
 	if err != nil {
-		// If rules API fails, still return what we have from protection.
-		l.Logger.Trace("GetRulesForBranch failed", "repo", repo.GetFullName(), "branch", branch, "error", err)
+		switch {
+		case isHTTPStatusError(err, 404):
+			// No such branch: no ruleset checks.
+		case isHTTPStatusError(err, 401, 403):
+			l.Logger.Debug("Branch rules fetch skipped due to permissions", append(logArgs, "error", err)...)
+		default:
+			return nil, nil, err
+		}
 	} else if rules != nil && rules.RequiredStatusChecks != nil {
 		for _, r := range rules.RequiredStatusChecks {
 			if r == nil {
