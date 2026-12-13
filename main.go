@@ -214,6 +214,9 @@ type GithubReposPlugin struct {
 	config        *PluginConfig
 	githubClient  *github.Client
 	graphqlClient *githubv4.Client
+
+	// retry overrides defaultGitHubRetryPolicy when attempts > 0 (tests use short delays).
+	retry retryPolicy
 }
 
 // Configure validates configuration and initializes GitHub REST and GraphQL clients.
@@ -327,6 +330,9 @@ func (l *GithubReposPlugin) Eval(req *proto.EvalRequest, apiHelper runner.ApiHel
 		}, err
 	}
 
+	// Repositories skipped because their branch rules could not be read. The agent keeps one
+	// error per plugin run, so every one of them is joined into the error Eval returns.
+	var repoErrs []error
 	for !done {
 		select {
 		case err, ok := <-errchan:
@@ -335,9 +341,7 @@ func (l *GithubReposPlugin) Eval(req *proto.EvalRequest, apiHelper runner.ApiHel
 				continue
 			}
 			l.Logger.Error("Error fetching repositories", "error", err)
-			return &proto.EvalResponse{
-				Status: proto.ExecutionStatus_FAILURE,
-			}, err
+			return evalFailure(append(repoErrs, err)...)
 		case repo, ok := <-repochan:
 			if !ok {
 				done = true
@@ -346,136 +350,83 @@ func (l *GithubReposPlugin) Eval(req *proto.EvalRequest, apiHelper runner.ApiHel
 			workflows, err := l.GatherConfiguredWorkflows(ctx, repo)
 			if err != nil {
 				l.Logger.Error("Error gathering workflows", "error", err)
-				return &proto.EvalResponse{
-					Status: proto.ExecutionStatus_FAILURE,
-				}, err
+				return evalFailure(append(repoErrs, err)...)
 			}
 
 			workflowRuns, err := l.GatherWorkflowRuns(ctx, repo)
 			if err != nil {
 				l.Logger.Error("Error gathering workflow runs", "error", err)
-				return &proto.EvalResponse{
-					Status: proto.ExecutionStatus_FAILURE,
-				}, err
+				return evalFailure(append(repoErrs, err)...)
 			}
 
 			// Fetch protected branches and required status checks
 			branches, err := l.ListProtectedBranches(ctx, repo)
 			if err != nil {
 				l.Logger.Error("Error listing protected branches", "error", err)
-				return &proto.EvalResponse{
-					Status: proto.ExecutionStatus_FAILURE,
-				}, err
+				return evalFailure(append(repoErrs, err)...)
 			}
-			branchNames := make([]string, 0, len(branches))
-			branchProtectionRules := make(map[string]*github.Protection)
-			requiredChecks := make(map[string]*github.RequiredStatusChecks)
-			for _, b := range branches {
-				if b == nil || b.Name == nil {
-					continue
-				}
-				name := b.GetName()
-				branchNames = append(branchNames, name)
-				protection, checks, err := l.GetBranchProtectionAndRequiredStatusCheck(ctx, repo, name)
-				if err != nil {
-					l.Logger.Trace("Branch protection fetch failed", "repo", repo.GetFullName(), "branch", name, "error", err)
-					continue
-				}
-				if protection != nil {
-					branchProtectionRules[name] = protection
-				}
-				if checks != nil {
-					requiredChecks[name] = checks
-				}
-			}
-			// Fallback to default branch if none collected
-			if len(requiredChecks) == 0 {
-				if def := repo.GetDefaultBranch(); def != "" {
-					if protection, checks, err := l.GetBranchProtectionAndRequiredStatusCheck(ctx, repo, def); err == nil {
-						if protection != nil {
-							branchProtectionRules[def] = protection
-						}
-						if checks != nil {
-							requiredChecks[def] = checks
-						}
-					} else {
-						l.Logger.Trace("Default branch protection fetch failed", "repo", repo.GetFullName(), "branch", def, "error", err)
-					}
-				}
+			branchNames, branchProtectionRules, requiredChecks, err := l.GatherBranchProtections(ctx, repo, branches)
+			if err != nil {
+				// Evaluating without this repo's branch rules would report false violations: skip
+				// only this repo and report the failure when the run ends.
+				l.Logger.Error("Skipping repository: error gathering branch protection", "repo", repo.GetFullName(), "error", err)
+				repoErrs = append(repoErrs, err)
+				continue
 			}
 
 			sbom, err := l.GatherSBOM(ctx, repo)
 			if err != nil {
 				l.Logger.Error("Error gathering SBOM", "error", err)
-				return &proto.EvalResponse{
-					Status: proto.ExecutionStatus_FAILURE,
-				}, err
+				return evalFailure(append(repoErrs, err)...)
 			}
 
 			pullRequests, err := l.GatherOpenPullRequests(ctx, repo)
 			if err != nil {
 				l.Logger.Error("error gathering pull requests", "error", err)
-				return &proto.EvalResponse{
-					Status: proto.ExecutionStatus_FAILURE,
-				}, err
+				return evalFailure(append(repoErrs, err)...)
 			}
 			openPullRequests, err := l.GatherReviewsAndComments(ctx, repo, pullRequests)
 			if err != nil {
 				l.Logger.Error("error gathering pull request reviews/comments", "error", err)
-				return &proto.EvalResponse{
-					Status: proto.ExecutionStatus_FAILURE,
-				}, err
+				return evalFailure(append(repoErrs, err)...)
 			}
 			release, err := l.FecthLatestRelease(ctx, repo)
 			if err != nil {
 				l.Logger.Error("error gathering latest release", "error", err)
-				return &proto.EvalResponse{
-					Status: proto.ExecutionStatus_FAILURE,
-				}, err
+				return evalFailure(append(repoErrs, err)...)
 			}
 			codeOwners, err := l.FetchCodeOwners(ctx, repo)
 			if err != nil {
 				l.Logger.Error("error gathering CODEOWNERS", "error", err)
-				return &proto.EvalResponse{
-					Status: proto.ExecutionStatus_FAILURE,
-				}, err
+				return evalFailure(append(repoErrs, err)...)
 			}
 			allDeployments, err := l.fetchDeploymentsWithStatuses(ctx, repo)
 			if err != nil {
 				l.Logger.Error("error gathering deployments", "error", err)
-				return &proto.EvalResponse{
-					Status: proto.ExecutionStatus_FAILURE,
-				}, err
+				return evalFailure(append(repoErrs, err)...)
 			}
 			deployments := l.filterDeployments(allDeployments)
 			failedDeployments := deploymentsWithFailures(allDeployments)
 			collaborators, err := l.GatherRepositoryCollaborators(ctx, repo)
 			if err != nil {
 				l.Logger.Error("error gathering repository collaborators", "error", err)
-				return &proto.EvalResponse{
-					Status: proto.ExecutionStatus_FAILURE,
-				}, err
+				return evalFailure(append(repoErrs, err)...)
 			}
 			repositoryTeams, err := l.GatherRepositoryTeams(ctx, repo, orgTeams)
 			if err != nil {
 				l.Logger.Error("error gathering repository teams", "error", err)
-				return &proto.EvalResponse{
-					Status: proto.ExecutionStatus_FAILURE,
-				}, err
+				return evalFailure(append(repoErrs, err)...)
 			}
 			environments, err := l.GatherRepositoryEnvironments(ctx, repo)
 			if err != nil {
 				l.Logger.Error("error gathering repository environments", "error", err)
-				return &proto.EvalResponse{
-					Status: proto.ExecutionStatus_FAILURE,
-				}, err
+				return evalFailure(append(repoErrs, err)...)
 			}
 			effectiveBranchRules, err := l.GatherEffectiveBranchRules(ctx, repo, branchNames)
 			if err != nil {
-				l.Logger.Error("error gathering effective branch rules", "error", err)
-				return &proto.EvalResponse{
-					Status: proto.ExecutionStatus_FAILURE,
-				}, err
+				l.Logger.Error("Skipping repository: error gathering effective branch rules", "repo", repo.GetFullName(), "error", err)
+				repoErrs = append(repoErrs, err)
+				continue
 			}
 			data := &SaturatedRepository{
 				Settings:              repo,
@@ -503,15 +454,11 @@ func (l *GithubReposPlugin) Eval(req *proto.EvalRequest, apiHelper runner.ApiHel
 				evidences, err := l.EvaluatePolicies(ctx, data, nil, repositoryPolicyPaths, nil)
 				if err != nil {
 					l.Logger.Error("Error evaluating repository policies", "error", err)
-					return &proto.EvalResponse{
-						Status: proto.ExecutionStatus_FAILURE,
-					}, err
+					return evalFailure(append(repoErrs, err)...)
 				}
 				if err := apiHelper.CreateEvidence(ctx, evidences); err != nil {
 					l.Logger.Error("Error creating repository evidence", "error", err)
-					return &proto.EvalResponse{
-						Status: proto.ExecutionStatus_FAILURE,
-					}, err
+					return evalFailure(append(repoErrs, err)...)
 				}
 			}
 
@@ -533,23 +480,17 @@ func (l *GithubReposPlugin) Eval(req *proto.EvalRequest, apiHelper runner.ApiHel
 			})
 			if err != nil {
 				l.Logger.Error("Error collecting repository dependencies", "error", err)
-				return &proto.EvalResponse{
-					Status: proto.ExecutionStatus_FAILURE,
-				}, err
+				return evalFailure(append(repoErrs, err)...)
 			}
 			dependencyEvidences, err := l.EvaluatePolicies(ctx, data, dependencies, dependencyPolicyPaths, l.config.policyData)
 			if err != nil {
 				l.Logger.Error("Error evaluating dependency policies", "error", err)
-				return &proto.EvalResponse{
-					Status: proto.ExecutionStatus_FAILURE,
-				}, err
+				return evalFailure(append(repoErrs, err)...)
 			}
 			if len(dependencyEvidences) > 0 {
 				if err := apiHelper.CreateEvidence(ctx, dependencyEvidences); err != nil {
 					l.Logger.Error("Error creating dependency evidence", "error", err)
-					return &proto.EvalResponse{
-						Status: proto.ExecutionStatus_FAILURE,
-					}, err
+					return evalFailure(append(repoErrs, err)...)
 				}
 			}
 			l.Logger.Debug("Submitted dependency evidence", "repo", repo.GetFullName(), "evidence_count", len(dependencyEvidences))
@@ -565,9 +506,20 @@ func (l *GithubReposPlugin) Eval(req *proto.EvalRequest, apiHelper runner.ApiHel
 		}
 	}
 
+	if len(repoErrs) > 0 {
+		return evalFailure(repoErrs...)
+	}
+
 	return &proto.EvalResponse{
 		Status: proto.ExecutionStatus_SUCCESS,
 	}, nil
+}
+
+// evalFailure reports a failed run with every error collected so far joined into one.
+func evalFailure(errs ...error) (*proto.EvalResponse, error) {
+	return &proto.EvalResponse{
+		Status: proto.ExecutionStatus_FAILURE,
+	}, errors.Join(errs...)
 }
 
 // FetchRepositories streams repositories selected by the plugin include/exclude configuration.
@@ -836,10 +788,57 @@ func (l *GithubReposPlugin) ListProtectedBranches(ctx context.Context, repo *git
 	return out, nil
 }
 
+// GatherBranchProtections returns the names of the protected branches with their classic branch
+// protection and effective required status checks, falling back to the default branch when no
+// protected branch has required checks. A lookup that fails (after retries) fails the whole
+// gather: evaluating with a branch missing from the maps would read as "no protection".
+func (l *GithubReposPlugin) GatherBranchProtections(ctx context.Context, repo *github.Repository, branches []*github.Branch) ([]string, map[string]*github.Protection, map[string]*github.RequiredStatusChecks, error) {
+	branchNames := make([]string, 0, len(branches))
+	protections := make(map[string]*github.Protection)
+	requiredChecks := make(map[string]*github.RequiredStatusChecks)
+	collect := func(branch string) error {
+		protection, checks, err := l.GetBranchProtectionAndRequiredStatusCheck(ctx, repo, branch)
+		if err != nil {
+			return err
+		}
+		if protection != nil {
+			protections[branch] = protection
+		}
+		if checks != nil {
+			requiredChecks[branch] = checks
+		}
+		return nil
+	}
+
+	for _, b := range branches {
+		if b == nil || b.Name == nil {
+			continue
+		}
+		name := b.GetName()
+		branchNames = append(branchNames, name)
+		if err := collect(name); err != nil {
+			return nil, nil, nil, err
+		}
+	}
+	// Fallback to default branch if none collected
+	if len(requiredChecks) == 0 {
+		if def := repo.GetDefaultBranch(); def != "" {
+			if err := collect(def); err != nil {
+				return nil, nil, nil, err
+			}
+		}
+	}
+
+	return branchNames, protections, requiredChecks, nil
+}
+
 // GetBranchProtectionAndRequiredStatusCheck merges branch protection and ruleset status-check evidence.
+// A missing or unprotected branch yields no data for that source; any other failure, including
+// a permission error, is returned (transient ones after retries).
 func (l *GithubReposPlugin) GetBranchProtectionAndRequiredStatusCheck(ctx context.Context, repo *github.Repository, branch string) (*github.Protection, *github.RequiredStatusChecks, error) {
 	owner := repo.GetOwner().GetLogin()
 	name := repo.GetName()
+	logArgs := []any{"repo", repo.GetFullName(), "branch", branch}
 
 	// Accumulators for effective required status checks across branch protection and rulesets.
 	strict := false
@@ -852,7 +851,20 @@ func (l *GithubReposPlugin) GetBranchProtectionAndRequiredStatusCheck(ctx contex
 
 	// 1) Legacy branch protection settings (if present).
 	var branchProtection *github.Protection
-	protection, _, err := l.githubClient.Repositories.GetBranchProtection(ctx, owner, name, branch)
+	protection, err := retryGitHub(ctx, l, "GetBranchProtection", logArgs, func() (*github.Protection, error) {
+		p, _, err := l.githubClient.Repositories.GetBranchProtection(ctx, owner, name, branch)
+		return p, err
+	})
+	if err != nil {
+		if !errors.Is(err, github.ErrBranchNotProtected) && !isHTTPStatusError(err, 404) {
+			err = fmt.Errorf("getting branch protection for %s branch %q: %w", repo.GetFullName(), branch, err)
+			if isHTTPStatusError(err, 401, 403) {
+				return nil, nil, l.branchPermissionError(repo, branch, err)
+			}
+			return nil, nil, err
+		}
+		// No classic protection on this branch (or no such branch).
+	}
 	if err == nil && protection != nil {
 		branchProtection = protection
 		if protection.RequiredStatusChecks != nil {
@@ -878,17 +890,19 @@ func (l *GithubReposPlugin) GetBranchProtectionAndRequiredStatusCheck(ctx contex
 				}
 			}
 		}
-	} else if err != nil && !errors.Is(err, github.ErrBranchNotProtected) {
-		// Non-404s are significant; 404 just means no protection on this branch.
-		// We'll log at trace and continue to gather rules-based checks.
-		l.Logger.Trace("GetBranchProtection failed", "repo", repo.GetFullName(), "branch", branch, "error", err)
 	}
 
 	// 2) Rules that apply to this branch (rulesets API): returns only effective rules.
-	rules, _, err := l.githubClient.Repositories.ListRulesForBranch(ctx, owner, name, branch, nil)
+	rules, err := l.listRulesForBranch(ctx, repo, branch)
 	if err != nil {
-		// If rules API fails, still return what we have from protection.
-		l.Logger.Trace("GetRulesForBranch failed", "repo", repo.GetFullName(), "branch", branch, "error", err)
+		switch {
+		case isHTTPStatusError(err, 404):
+			// No such branch: no ruleset checks.
+		case isHTTPStatusError(err, 401, 403):
+			return nil, nil, l.branchPermissionError(repo, branch, err)
+		default:
+			return nil, nil, err
+		}
 	} else if rules != nil && rules.RequiredStatusChecks != nil {
 		for _, r := range rules.RequiredStatusChecks {
 			if r == nil {

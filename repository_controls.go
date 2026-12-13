@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"sync"
 
 	"github.com/google/go-github/v93/github"
@@ -126,8 +127,6 @@ func (l *GithubReposPlugin) GatherRepositoryEnvironments(ctx context.Context, re
 
 // GatherEffectiveBranchRules returns effective ruleset evidence for protected and default branches.
 func (l *GithubReposPlugin) GatherEffectiveBranchRules(ctx context.Context, repo *github.Repository, branches []string) (map[string]*BranchRuleEvidence, error) {
-	owner := repo.GetOwner().GetLogin()
-	name := repo.GetName()
 	targets := map[string]struct{}{}
 	for _, branch := range branches {
 		if branch != "" {
@@ -140,23 +139,49 @@ func (l *GithubReposPlugin) GatherEffectiveBranchRules(ctx context.Context, repo
 
 	evidence := make(map[string]*BranchRuleEvidence, len(targets))
 	for branch := range targets {
-		rules, _, err := l.githubClient.Repositories.ListRulesForBranch(ctx, owner, name, branch, nil)
+		rules, err := l.listRulesForBranch(ctx, repo, branch)
 		if err != nil {
 			if isHTTPStatusError(err, 404) {
 				l.Logger.Debug("Effective branch rules fetch skipped for missing branch", "repo", repo.GetFullName(), "branch", branch, "error", err)
 				continue
 			}
 			if isHTTPStatusError(err, 401, 403) {
-				l.Logger.Debug("Effective branch rules fetch skipped due to permissions", "repo", repo.GetFullName(), "branch", branch, "error", err)
-				return nil, nil
+				return nil, l.branchPermissionError(repo, branch, err)
 			}
-			l.Logger.Trace("Effective branch rules fetch failed", "repo", repo.GetFullName(), "branch", branch, "error", err)
-			continue
+			// Leaving the branch out would read as "no rules" to policies and produce false
+			// violations, so fail the repository's evaluation instead.
+			return nil, err
 		}
 		evidence[branch] = branchRuleEvidenceFromGitHub(rules)
 	}
 
 	return evidence, nil
+}
+
+// branchLookupPermissionHint names the permission that branch protection and ruleset lookups need.
+const branchLookupPermissionHint = "the GitHub token or app needs Administration: read on the repository to read branch protection and rulesets"
+
+// branchPermissionError logs a 401/403 from a branch protection or ruleset lookup and returns it
+// as an error: evaluating the branch with no rules would report false violations.
+func (l *GithubReposPlugin) branchPermissionError(repo *github.Repository, branch string, err error) error {
+	l.Logger.Error("No permission to read branch protection or rulesets", "repo", repo.GetFullName(), "branch", branch, "hint", branchLookupPermissionHint, "error", err)
+	return fmt.Errorf("%w (%s)", err, branchLookupPermissionHint)
+}
+
+// listRulesForBranch returns the rules that apply to branch, retrying transient failures.
+// Errors are wrapped with the repository and branch; callers still match status codes with
+// isHTTPStatusError.
+func (l *GithubReposPlugin) listRulesForBranch(ctx context.Context, repo *github.Repository, branch string) (*github.BranchRules, error) {
+	owner := repo.GetOwner().GetLogin()
+	name := repo.GetName()
+	rules, err := retryGitHub(ctx, l, "ListRulesForBranch", []any{"repo", repo.GetFullName(), "branch", branch}, func() (*github.BranchRules, error) {
+		rules, _, err := l.githubClient.Repositories.ListRulesForBranch(ctx, owner, name, branch, nil)
+		return rules, err
+	})
+	if err != nil {
+		return nil, fmt.Errorf("listing rules for %s branch %q: %w", repo.GetFullName(), branch, err)
+	}
+	return rules, nil
 }
 
 func (l *GithubReposPlugin) repositoryEnvironmentsFromGitHub(ctx context.Context, repo *github.Repository, environments []*github.Environment) []*RepositoryEnvironment {
