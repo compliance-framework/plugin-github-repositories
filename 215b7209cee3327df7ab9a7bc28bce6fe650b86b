@@ -3,3 +3,7 @@ pass 1: clarified retry worst-case comment in retry.go; TestGatherBranchProtecti
 
 lisa-selfreview:
 pass 2: approve, no new findings (re-checked full diff of main.go, repository_controls.go, retry.go, branch_rules_test.go; go vet, go test -race, golangci-lint clean except 6 pre-existing master issues).
+
+lisa-design:
+- SUPERSEDES the earlier 401/403 decision (reviewer direction on PR #60): a 401/403 on GetBranchProtection or ListRulesForBranch is an error, logged at Error with repo, branch and an Administration: read hint, and fails that repo. 404 / ErrBranchNotProtected remain "no data".
+- SUPERSEDES "fails the run": a failed branch lookup (transient after retries, permission, or other 4xx) fails only that repo. Eval logs it, skips that repo's evaluation and evidence, continues, and returns FAILURE with errors.Join of all per-repo errors at the end (the agent keeps one error per plugin run). Other 4xx (409, 422, ...) keep failing the repo (reviewer: "Keep failing").
