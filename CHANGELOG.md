@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.12.3](https://github.com/compliance-framework/plugin-github-repositories/compare/v0.12.2...v0.12.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* **deps:** bump agent to v0.10.0 ([#62](https://github.com/compliance-framework/plugin-github-repositories/issues/62)) ([ff94279](https://github.com/compliance-framework/plugin-github-repositories/commit/ff94279e8880c3202189862f971f49036a533d3c))
+* **deps:** update module golang.org/x/mod to v0.44.0 ([#61](https://github.com/compliance-framework/plugin-github-repositories/issues/61)) ([adf5eec](https://github.com/compliance-framework/plugin-github-repositories/commit/adf5eeca84d78c6e62260e7231f342c5ae49d730))
+* **deps:** update security fixes (gomod) [security] ([#58](https://github.com/compliance-framework/plugin-github-repositories/issues/58)) ([8fe6854](https://github.com/compliance-framework/plugin-github-repositories/commit/8fe68547ed5d68f4f05c182783907cf5a5ab33cf))
+* don't evaluate with missing branch rules when GitHub lookups fail ([#60](https://github.com/compliance-framework/plugin-github-repositories/issues/60)) ([341c7d5](https://github.com/compliance-framework/plugin-github-repositories/commit/341c7d5cc00286fc12ff81916c2f05acfe9d7368))
+
 ## [0.12.2](https://github.com/compliance-framework/plugin-github-repositories/compare/v0.12.1...v0.12.2) (2026-12-08)
 
 
