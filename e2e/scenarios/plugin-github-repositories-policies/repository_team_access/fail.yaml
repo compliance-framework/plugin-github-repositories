@@ -1,0 +1,17 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: access-direct-user
+  description: bob has access to the repository by themselves, and not only through a team
+extends: baseline
+state:
+  collaborator:
+  - key: example-org/app/bob
+    merge:
+      affiliation: direct
+check:
+  id: repository_team_access
+  outcome: fail
+  subject:
+    organization: example-org
+    repository: app

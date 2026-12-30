@@ -1,0 +1,78 @@
+{
+  "apiVersion": "harness.ccf.dev/v1alpha1",
+  "kind": "PolicyChecks",
+  "plugin": "plugin-github-repositories",
+  "repo": "plugin-github-repositories-dependency-policies",
+  "subjects": [
+    {
+      "type": "repository",
+      "identityLabels": [
+        "repository",
+        "organization"
+      ],
+      "labels": [
+        "type",
+        "provider",
+        "ecosystem",
+        "dependency",
+        "dependency_version"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "dependency_activity_stale",
+      "package": "compliance_framework.dependency_activity_stale",
+      "subject": "repository",
+      "violations": [
+        "dependency_activity_stale",
+        "dependency_has_no_activity_signal"
+      ]
+    },
+    {
+      "id": "dependency_health_unknown",
+      "package": "compliance_framework.dependency_health_unknown",
+      "subject": "repository",
+      "violations": [
+        "dependency_health_not_collected",
+        "dependency_repository_unresolved"
+      ]
+    },
+    {
+      "id": "dependency_license_allowed",
+      "package": "compliance_framework.dependency_license_allowed",
+      "subject": "repository",
+      "violations": [
+        "dependency_banned_license",
+        "dependency_license_not_allowed",
+        "dependency_license_unknown"
+      ]
+    },
+    {
+      "id": "dependency_pr_staleness",
+      "package": "compliance_framework.dependency_pr_staleness",
+      "subject": "repository",
+      "violations": [
+        "dependency_open_pr_backlog_stale",
+        "dependency_pr_close_time_stale"
+      ]
+    },
+    {
+      "id": "dependency_repository_archived",
+      "package": "compliance_framework.dependency_repository_archived",
+      "subject": "repository",
+      "violations": [
+        "dependency_repository_archived"
+      ]
+    },
+    {
+      "id": "dependency_sbom_available",
+      "package": "compliance_framework.dependency_sbom_available",
+      "subject": "repository",
+      "violations": [
+        "dependency_sbom_absent",
+        "dependency_sbom_empty"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: notes-jira
+  description: The notes of the latest release name a ticket, and no issue
+extends: baseline
+state:
+  release:
+  - key: example-org/app/v1.4.0
+    merge:
+      body: Adds the export, see PROJ-42
+check:
+  id: change_control_release_notes_reference_issue
+  outcome: pass
+  subject:
+    organization: example-org
+    repository: app

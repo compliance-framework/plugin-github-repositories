@@ -1,0 +1,14 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: dependency-elsewhere
+  description: A dependency is not on GitHub, so nobody can tell how it is
+extends: baseline
+state: {}
+check:
+  id: dependency_health_unknown
+  outcome: fail
+  subject:
+    organization: example-org
+    repository: app
+    dependency: golang.org/x/mod

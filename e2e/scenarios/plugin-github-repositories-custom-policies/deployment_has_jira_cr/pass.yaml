@@ -1,0 +1,20 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: deployment-ticket-once
+  description: One status of the deployment to production names a ticket, and staging needs none
+extends: baseline
+state:
+  deployment_status:
+  - key: example-org/app/2/2
+    merge:
+      description: Done
+  - key: example-org/app/2/9
+    merge:
+      description: Done
+check:
+  id: deployment_has_jira_cr
+  outcome: pass
+  subject:
+    organization: example-org
+    repository: app

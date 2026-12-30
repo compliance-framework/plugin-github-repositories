@@ -1,0 +1,14 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: dependency-unknown-licence
+  description: A dependency is not on GitHub, so nobody can tell its licence
+extends: baseline
+state: {}
+check:
+  id: dependency_license_allowed
+  outcome: skip
+  subject:
+    organization: example-org
+    repository: app
+    dependency: golang.org/x/mod

@@ -1,0 +1,17 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: environment-open
+  description: Anybody can deploy to staging at any time
+extends: baseline
+state:
+  environment:
+  - key: example-org/app/staging
+    merge:
+      protection_rules: []
+check:
+  id: repository_environment_protection
+  outcome: fail
+  subject:
+    organization: example-org
+    repository: app

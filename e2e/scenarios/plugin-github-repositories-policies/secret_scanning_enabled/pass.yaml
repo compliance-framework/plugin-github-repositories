@@ -1,0 +1,21 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: scanning-alone
+  description: secret_scanning is on, and the others are off
+extends: baseline
+state:
+  repository:
+  - key: example-org/app
+    merge:
+      security_and_analysis:
+        dependabot_security_updates:
+          status: disabled
+        secret_scanning_push_protection:
+          status: disabled
+check:
+  id: secret_scanning_enabled
+  outcome: pass
+  subject:
+    organization: example-org
+    repository: app

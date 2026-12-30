@@ -1,0 +1,18 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: stale-by-ruleset
+  description: On main a ruleset dismisses stale approvals, and the branch protection does not
+extends: baseline
+state:
+  branch_protection:
+  - key: example-org/app/main
+    merge:
+      required_pull_request_reviews:
+        dismiss_stale_reviews: false
+check:
+  id: branch_dismisses_stale_approvals
+  outcome: pass
+  subject:
+    organization: example-org
+    repository: app

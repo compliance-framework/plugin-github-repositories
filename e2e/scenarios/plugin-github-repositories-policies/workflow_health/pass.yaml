@@ -1,0 +1,17 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: runs-one-of-six
+  description: One of six runs failed, which is below the tolerance of 20 %
+extends: baseline
+state:
+  workflow_run:
+  - key: example-org/app/2
+    merge:
+      conclusion: failure
+check:
+  id: workflow_health
+  outcome: pass
+  subject:
+    organization: example-org
+    repository: app

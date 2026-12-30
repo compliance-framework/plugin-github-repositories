@@ -1,0 +1,38 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: sbom-other-licences
+  description: The packages have open-source licences, one of them two
+extends: baseline
+state:
+  sbom:
+  - key: example-org/app/main
+    merge:
+      sbom:
+        packages:
+        - SPDXID: SPDXRef-lib
+          name: lib
+          versionInfo: v1.0.0
+          downloadLocation: NOASSERTION
+          filesAnalyzed: false
+          licenseConcluded: MIT OR Apache-2.0
+          externalRefs:
+          - referenceCategory: PACKAGE-MANAGER
+            referenceType: purl
+            referenceLocator: pkg:golang/lib@v1.0.0
+        - SPDXID: SPDXRef-db
+          name: db
+          versionInfo: v1.0.0
+          downloadLocation: NOASSERTION
+          filesAnalyzed: false
+          licenseConcluded: MPL-2.0
+          externalRefs:
+          - referenceCategory: PACKAGE-MANAGER
+            referenceType: purl
+            referenceLocator: pkg:golang/db@v1.0.0
+check:
+  id: sbom_banned_licenses
+  outcome: pass
+  subject:
+    organization: example-org
+    repository: app

@@ -1,0 +1,25 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: branches-one-protected
+  description: One branch is protected
+extends: baseline
+state:
+  branch:
+  - key: example-org/app/release-1
+    merge:
+      protected: false
+  - key: example-org/app/release-2
+    merge:
+      protected: false
+  branch_protection:
+  - key: example-org/app/release-1
+    remove: true
+  - key: example-org/app/release-2
+    remove: true
+check:
+  id: check_protected_branch_exists
+  outcome: pass
+  subject:
+    organization: example-org
+    repository: app

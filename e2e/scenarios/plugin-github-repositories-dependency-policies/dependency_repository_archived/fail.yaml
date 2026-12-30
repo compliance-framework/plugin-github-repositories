@@ -1,0 +1,18 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: dependency-archived
+  description: The repository of the dependency is archived
+extends: baseline
+state:
+  repository:
+  - key: upstream/lib
+    merge:
+      archived: true
+check:
+  id: dependency_repository_archived
+  outcome: fail
+  subject:
+    organization: example-org
+    repository: app
+    dependency: github.com/upstream/lib

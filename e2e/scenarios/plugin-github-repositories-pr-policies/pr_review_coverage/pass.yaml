@@ -1,0 +1,13 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: coverage-small
+  description: The pull requests are small
+extends: baseline
+state: {}
+check:
+  id: pr_review_coverage
+  outcome: pass
+  subject:
+    organization: example-org
+    repository: app

@@ -1,0 +1,18 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: approvals-none-on-one
+  description: One of the three protected branches needs no approval
+extends: baseline
+state:
+  branch_protection:
+  - key: example-org/app/release-1
+    merge:
+      required_pull_request_reviews:
+        required_approving_review_count: 0
+check:
+  id: branch_requires_pr_approvals
+  outcome: fail
+  subject:
+    organization: example-org
+    repository: app

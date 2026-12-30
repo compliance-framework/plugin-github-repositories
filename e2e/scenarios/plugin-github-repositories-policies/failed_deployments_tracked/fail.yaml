@@ -1,0 +1,16 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: deployment-not-repaired
+  description: A deployment to production failed, and the one after it has no success
+extends: baseline
+state:
+  deployment_status:
+  - key: example-org/app/2/9
+    remove: true
+check:
+  id: failed_deployments_tracked
+  outcome: fail
+  subject:
+    organization: example-org
+    repository: app

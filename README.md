@@ -108,7 +108,8 @@ go -C integration test -count=1 ./...    # the built plugin against an emulator 
 ```
 
 [`emulator/`](emulator/README.md) answers the calls that the plugin makes, and `make emulator-conformance` checks it
-against GitHub's published specifications.
+against GitHub's published specifications. [`e2e/`](e2e/README.md) has a scenario that passes and one that fails for
+each policy, which run through the plugin and the real agent.
 
 ## Policies
 

@@ -1,0 +1,21 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: dependency-banned-licence
+  description: The dependency has a banned licence
+extends: baseline
+state:
+  licence_file:
+  - key: upstream/lib/LICENSE
+    merge:
+      license:
+        key: sspl-1.0
+        name: Server Side Public License
+        spdx_id: SSPL-1.0
+check:
+  id: dependency_license_allowed
+  outcome: fail
+  subject:
+    organization: example-org
+    repository: app
+    dependency: github.com/upstream/lib

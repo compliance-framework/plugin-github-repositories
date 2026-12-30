@@ -1,0 +1,18 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: owners-by-ruleset
+  description: On main a ruleset requires the reviews, and the branch protection does not
+extends: baseline
+state:
+  branch_protection:
+  - key: example-org/app/main
+    merge:
+      required_pull_request_reviews:
+        require_code_owner_reviews: false
+check:
+  id: branch_requires_code_owner_reviews
+  outcome: pass
+  subject:
+    organization: example-org
+    repository: app

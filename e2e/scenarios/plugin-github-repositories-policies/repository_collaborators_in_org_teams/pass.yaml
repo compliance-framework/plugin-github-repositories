@@ -1,0 +1,17 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: collaborator-in-team
+  description: The direct collaborator is in the team security
+extends: baseline
+state:
+  collaborator:
+  - key: example-org/app/bob
+    merge:
+      affiliation: direct
+check:
+  id: repository_collaborators_in_org_teams
+  outcome: pass
+  subject:
+    organization: example-org
+    repository: app

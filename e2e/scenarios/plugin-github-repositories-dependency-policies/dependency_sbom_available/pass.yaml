@@ -1,0 +1,14 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: dependency-sbom
+  description: GitHub has an SBOM of the dependency
+extends: baseline
+state: {}
+check:
+  id: dependency_sbom_available
+  outcome: pass
+  subject:
+    organization: example-org
+    repository: app
+    dependency: github.com/upstream/lib

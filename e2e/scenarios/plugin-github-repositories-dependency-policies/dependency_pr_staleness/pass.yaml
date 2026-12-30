@@ -1,0 +1,32 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: dependency-30-days
+  description: It took 30 days to close a pull request of the dependency, which is the limit
+extends: baseline
+state:
+  issue:
+  - key: upstream/lib/2
+    merge:
+      created_at:
+        $ago: 1200h
+      updated_at:
+        $ago: 480h
+      closed_at:
+        $ago: 480h
+  pull:
+  - key: upstream/lib/2
+    merge:
+      created_at:
+        $ago: 1200h
+      updated_at:
+        $ago: 480h
+      closed_at:
+        $ago: 480h
+check:
+  id: dependency_pr_staleness
+  outcome: pass
+  subject:
+    organization: example-org
+    repository: app
+    dependency: github.com/upstream/lib

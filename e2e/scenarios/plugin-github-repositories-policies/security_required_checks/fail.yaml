@@ -1,0 +1,41 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: security-checks-none
+  description: The required checks have nothing to do with security, and no rule asks for code scanning
+extends: baseline
+state:
+  branch_rule:
+  - key: example-org/app/main/code_scanning
+    remove: true
+  branch_protection:
+  - key: example-org/app/main
+    merge:
+      required_status_checks:
+        contexts:
+        - build
+        checks:
+        - context: build
+          app_id: null
+  - key: example-org/app/release-1
+    merge:
+      required_status_checks:
+        contexts:
+        - build
+        checks:
+        - context: build
+          app_id: null
+  - key: example-org/app/release-2
+    merge:
+      required_status_checks:
+        contexts:
+        - build
+        checks:
+        - context: build
+          app_id: null
+check:
+  id: security_required_checks
+  outcome: fail
+  subject:
+    organization: example-org
+    repository: app

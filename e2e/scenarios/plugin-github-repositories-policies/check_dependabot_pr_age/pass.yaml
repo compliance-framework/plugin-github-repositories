@@ -1,0 +1,22 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: dependabot-six-days
+  description: A pull request of Dependabot is open for six days, and one of a person for ten
+extends: baseline
+state:
+  pull:
+  - key: example-org/app/2
+    merge:
+      created_at:
+        $ago: 144h
+  - key: example-org/app/1
+    merge:
+      created_at:
+        $ago: 240h
+check:
+  id: check_dependabot_pr_age
+  outcome: pass
+  subject:
+    organization: example-org
+    repository: app
