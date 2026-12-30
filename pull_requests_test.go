@@ -1,13 +1,16 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 
 	"github.com/compliance-framework/agent/runner/proto"
+	"github.com/google/go-github/v93/github"
 	"github.com/hashicorp/go-hclog"
+	"github.com/shurcooL/githubv4"
 )
 
 // TestGatherOpenPullRequestsStopsAtTheLimit serves 250 open pull requests on three pages.
@@ -72,6 +75,58 @@ func TestConfigureMaxOpenPullRequests(t *testing.T) {
 			}
 			if got := plugin.config.maxOpenPullRequests; got != want {
 				t.Errorf("got %d, want %d", got, want)
+			}
+		})
+	}
+}
+
+// TestFetchSizes asks for 150 pull requests, which takes two calls, and wants an error when GitHub leaves one out:
+// policies would take it for one without changes.
+func TestFetchSizes(t *testing.T) {
+	for name, missing := range map[string]string{"all": "", "one is missing": "PR_120"} {
+		t.Run(name, func(t *testing.T) {
+			calls := 0
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				calls++
+				var body struct {
+					Variables struct {
+						IDs []string `json:"ids"`
+					} `json:"variables"`
+				}
+				if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+					t.Error(err)
+				}
+				var nodes []any
+				for _, id := range body.Variables.IDs {
+					if id == missing {
+						nodes = append(nodes, nil)
+						continue
+					}
+					var n int
+					_, _ = fmt.Sscanf(id, "PR_%d", &n)
+					nodes = append(nodes, map[string]any{"number": n, "additions": n, "deletions": 1, "changedFiles": 2})
+				}
+				writeJSON(t, w, map[string]any{"data": map[string]any{"nodes": nodes}})
+			}))
+			defer server.Close()
+			plugin := newTestPlugin(t, server.URL)
+			plugin.graphqlClient = githubv4.NewEnterpriseClient(server.URL, server.Client())
+			prs := make([]*github.PullRequest, 150)
+			for i := range prs {
+				prs[i] = &github.PullRequest{Number: new(i + 1), NodeID: new(fmt.Sprintf("PR_%d", i+1))}
+			}
+
+			err := plugin.fetchSizes(t.Context(), prs)
+			if (err != nil) != (missing != "") {
+				t.Fatalf("error = %v", err)
+			}
+			if calls != 2 {
+				t.Errorf("%d calls, want 2", calls)
+			}
+			for i, pr := range prs {
+				if err == nil && (pr.GetAdditions() != i+1 || pr.GetDeletions() != 1 || pr.GetChangedFiles() != 2) {
+					t.Errorf("pull request %d has +%d -%d in %d files", i+1, pr.GetAdditions(), pr.GetDeletions(), pr.GetChangedFiles())
+				}
 			}
 		})
 	}

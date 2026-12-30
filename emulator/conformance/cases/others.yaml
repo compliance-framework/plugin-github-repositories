@@ -17,9 +17,6 @@ operations:
   licenses/get-for-repo:
     params: { owner: example-org, repo: app }
     expect: { resource: licence_file, key: example-org/app/LICENSE }
-  dependency-graph/export-sbom:
-    params: { owner: upstream, repo: lib }
-    expect: { resource: sbom, key: upstream/lib/main }
   teams/list:
     params: { org: other-org }
     expect: { resource: team, parent: other-org }

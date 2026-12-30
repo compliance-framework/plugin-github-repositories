@@ -129,3 +129,7 @@ operations:
       PullRequest.reviewThreads.after: TestThreadPages goes on with a cursor
       PullRequestReviewThread.comments.first: TestThreadPages reads pages of different sizes
       PullRequestReviewThread.comments.after: TestThreadPages goes on with a cursor
+  Query.nodes:
+    params: { ids: [cHVsbDp1cHN0cmVhbS9saWIvMg] } # pull request 2 of upstream/lib
+    expect: { resource: pull_size, parent: upstream/lib }
+    notFound: { ids: [no-such-node] }

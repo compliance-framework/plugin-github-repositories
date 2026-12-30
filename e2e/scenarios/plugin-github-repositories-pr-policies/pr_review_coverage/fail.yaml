@@ -1,0 +1,19 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: coverage-three-of-five
+  description: Reviewers commented on three of the five files of a pull request with 120 changed lines
+extends: baseline
+state:
+  pull_size:
+  - key: example-org/app/1
+    merge:
+      additions: 80
+      deletions: 40
+      changedFiles: 5
+check:
+  id: pr_review_coverage
+  outcome: fail
+  subject:
+    organization: example-org
+    repository: app

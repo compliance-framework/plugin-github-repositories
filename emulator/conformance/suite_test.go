@@ -192,7 +192,8 @@ var bindings = map[string]conformance.Call[client]{
 		owner, name := repo(in)
 		return c.Issues.ListComments(ctx, owner, name, in.Int("issue_number"), &github.IssueListCommentsOptions{ListOptions: page(in)})
 	}),
-	"Query.node": conformance.Query[client](document),
+	"Query.node":  conformance.Query[client](document),
+	"Query.nodes": conformance.Query[client](`query($ids: [ID!]!) { nodes(ids: $ids) { ... on PullRequest { id number additions deletions changedFiles } } }`),
 }
 
 func TestConformance(t *testing.T) {

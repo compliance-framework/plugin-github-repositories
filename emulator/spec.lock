@@ -22,7 +22,7 @@ specs:
     vendored: true
     subset:
       path: spec/graphql.graphql
-      sha256: 93f62848786d01f7a97dc3c0cbeb022d8f8dde604377c7eb1f0cec1f5216411d
+      sha256: 93703a6352ecbadbd623d97fd3b72077895a7f2a937ce95d4b156560af1cdc56
     index:
       path: spec/graphql.index.json
       sha256: b325a292b0e71831c4b8329c6015976b945c01dacf6c9a0ec38ce1ae2f86a4ae

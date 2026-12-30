@@ -51,6 +51,7 @@ func Register(s *kit.Server, storage Storage) {
 	s.Handle("issues/list-comments", listIssueComments)
 
 	s.Field("Query.node", node)
+	s.Field("Query.nodes", nodes)
 	s.Field("PullRequest.reviewThreads", reviewThreads)
 	s.Field("PullRequestReviewThread.comments", threadComments)
 	s.Field("PullRequestReviewComment.author", commentAuthor)
