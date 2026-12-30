@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -89,31 +90,31 @@ func TestGatherAccessListsReturnEmptyNotNil(t *testing.T) {
 	}
 }
 
-// TestGatherAccessListsReturnNilWhenForbidden verifies that a permission error still yields nil,
-// so policies keep reporting the data as unavailable instead of evaluating an empty list.
+// TestGatherAccessListsReturnNilWhenForbidden verifies that a permission error yields nil, so policies
+// report the data as unavailable, and an error, so that somebody sees it.
 func TestGatherAccessListsReturnNilWhenForbidden(t *testing.T) {
 	plugin := newAccessTestPlugin(t, nil)
 	repo := accessTestRepo()
 
 	orgTeams, err := plugin.GatherOrgTeams(t.Context())
-	if err != nil {
-		t.Fatalf("GatherOrgTeams returned error: %v", err)
+	if !errors.Is(err, errRefused) {
+		t.Fatalf("GatherOrgTeams returned the error %v, want errRefused", err)
 	}
 	if orgTeams != nil {
 		t.Fatalf("expected nil org teams on permission error, got %#v", orgTeams)
 	}
 
 	collaborators, err := plugin.GatherRepositoryCollaborators(t.Context(), repo)
-	if err != nil {
-		t.Fatalf("GatherRepositoryCollaborators returned error: %v", err)
+	if !errors.Is(err, errRefused) {
+		t.Fatalf("GatherRepositoryCollaborators returned the error %v, want errRefused", err)
 	}
 	if collaborators != nil {
 		t.Fatalf("expected nil collaborators on permission error, got %#v", collaborators)
 	}
 
 	repositoryTeams, err := plugin.GatherRepositoryTeams(t.Context(), repo, nil)
-	if err != nil {
-		t.Fatalf("GatherRepositoryTeams returned error: %v", err)
+	if !errors.Is(err, errRefused) {
+		t.Fatalf("GatherRepositoryTeams returned the error %v, want errRefused", err)
 	}
 	if repositoryTeams != nil {
 		t.Fatalf("expected nil repository teams on permission error, got %#v", repositoryTeams)

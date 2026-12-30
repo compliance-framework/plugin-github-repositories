@@ -289,6 +289,40 @@ func TestUnreadableData(t *testing.T) {
 	}
 }
 
+// The policies on access, environments and deployments skip without their data, and the others are still evaluated. A skip
+// sends no evidence, so the error is what tells that GitHub refused. example-org/tools has no environments and no
+// deployments: that is an empty list, and no refusal.
+func TestRefusedData(t *testing.T) {
+	refusals := map[string]struct{ field, names string }{
+		"repos/list-collaborators":   {"collaborators", "the collaborators of example-org/app"},
+		"repos/list-teams":           {"repository_teams", "the teams of example-org/app"},
+		"repos/get-all-environments": {"environments", "the environments of example-org/app"},
+		"repos/list-deployments":     {"deployments", "the deployments of example-org/app"},
+		"teams/list":                 {"org_teams", "the teams of the organization example-org"},
+	}
+	for op, expected := range refusals {
+		t.Run(strings.ReplaceAll(op, "/", "-"), func(t *testing.T) {
+			env := start(t)
+			env.Faults(contract.Fault{Kind: "status", Op: op, Status: http.StatusForbidden})
+			result := host.Run(t, config(env, nil), repositoryPolicies)
+			if result.Err == nil || !strings.Contains(result.Err.Error(), "GitHub refused to show "+expected.names) {
+				t.Errorf("error = %v, want one that names %s", result.Err, expected.names)
+			}
+			want(t, "repositories", slices.Sorted(maps.Keys(result.Repositories)), "[app tools]")
+			for _, other := range refusals {
+				value, there := result.Repositories["tools"][other.field]
+				if refused := other.field == expected.field; refused != (value == nil) {
+					t.Errorf("%s = %v", other.field, value)
+				}
+				// The released policy on environments takes null for a pass, and nothing for a skip.
+				if other.field == "environments" && there != (expected.field != "environments") {
+					t.Errorf("environments are in the input: %v", there)
+				}
+			}
+		})
+	}
+}
+
 // The teams belong to no repository: policies skip without them, and the run fails.
 func TestUnreadableTeamMembers(t *testing.T) {
 	env := start(t)

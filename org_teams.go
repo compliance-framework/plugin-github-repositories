@@ -7,8 +7,8 @@ import (
 	"github.com/google/go-github/v93/github"
 )
 
-// GatherOrgTeams returns organization teams and their member logins. It fails when the members of a
-// team cannot be read: without them, policies would report its members as people without a team.
+// GatherOrgTeams returns organization teams and their member logins. It fails when the teams or the members
+// of one cannot be read: without them, policies would report its members as people without a team.
 func (l *GithubReposPlugin) GatherOrgTeams(ctx context.Context) ([]*OrgTeam, error) {
 	opts := &github.ListOptions{
 		PerPage: 100,
@@ -20,8 +20,7 @@ func (l *GithubReposPlugin) GatherOrgTeams(ctx context.Context) ([]*OrgTeam, err
 		ghTeams, resp, err := l.githubClient.Teams.ListTeams(ctx, l.config.Organization, opts)
 		if err != nil {
 			if isPermissionError(err) {
-				l.Logger.Debug("Organization teams fetch skipped due to permissions", "org", l.config.Organization, "error", err)
-				return nil, nil
+				return nil, refusedError("teams of the organization "+l.config.Organization, err)
 			}
 			return nil, err
 		}

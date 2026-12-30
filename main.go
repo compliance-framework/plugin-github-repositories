@@ -201,17 +201,18 @@ type SaturatedRepository struct {
 	LastRelease          *github.RepositoryRelease               `json:"last_release"`
 	OpenPullRequests     []*OpenPullRequest                      `json:"pull_requests"`
 	// OpenPullRequestsCapped is true when the repository has more open pull requests than max_open_pull_requests.
-	OpenPullRequestsCapped bool                           `json:"pull_requests_capped"`
-	CodeOwners             *github.RepositoryContent      `json:"code_owners"`
-	OrgTeams               []*OrgTeam                     `json:"org_teams"`
-	Deployments            []*DeploymentWithStatuses      `json:"deployments"`
-	FailedDeployments      []*DeploymentWithStatuses      `json:"failed_deployments"`
-	Collaborators          []*RepositoryCollaborator      `json:"collaborators"`
-	RepositoryTeams        []*RepositoryTeam              `json:"repository_teams"`
-	Environments           []*RepositoryEnvironment       `json:"environments"`
-	EffectiveBranchRules   map[string]*BranchRuleEvidence `json:"effective_branch_rules"`
-	PolicyData             map[string]interface{}         `json:"policy_data"`
-	PolicyInput            map[string]interface{}         `json:"policy_input"`
+	OpenPullRequestsCapped bool                      `json:"pull_requests_capped"`
+	CodeOwners             *github.RepositoryContent `json:"code_owners"`
+	OrgTeams               []*OrgTeam                `json:"org_teams"`
+	Deployments            []*DeploymentWithStatuses `json:"deployments"`
+	FailedDeployments      []*DeploymentWithStatuses `json:"failed_deployments"`
+	Collaborators          []*RepositoryCollaborator `json:"collaborators"`
+	RepositoryTeams        []*RepositoryTeam         `json:"repository_teams"`
+	// Environments is left out when they could not be read. As null, policies that know [] only would pass.
+	Environments         []*RepositoryEnvironment       `json:"environments,omitzero"`
+	EffectiveBranchRules map[string]*BranchRuleEvidence `json:"effective_branch_rules"`
+	PolicyData           map[string]interface{}         `json:"policy_data"`
+	PolicyInput          map[string]interface{}         `json:"policy_input"`
 }
 
 // GithubReposPlugin implements the CCF runner interface for GitHub repository evidence.
@@ -415,25 +416,41 @@ func (l *GithubReposPlugin) Eval(req *proto.EvalRequest, apiHelper runner.ApiHel
 				continue
 			}
 			allDeployments, err := l.fetchDeploymentsWithStatuses(ctx, repo)
-			if err != nil {
+			if errors.Is(err, errRefused) {
+				l.Logger.Warn("Evaluating repository without its deployments", "error", err)
+				repoErrs = append(repoErrs, err)
+			} else if err != nil {
 				l.Logger.Error("Skipping repository: error gathering deployments", "repo", repo.GetFullName(), "error", err)
 				repoErrs = append(repoErrs, err)
 				continue
 			}
-			deployments := l.filterDeployments(allDeployments)
-			failedDeployments := deploymentsWithFailures(allDeployments)
+			// Policies read null as "couldn't fetch" and [] as none.
+			var deployments, failedDeployments []*DeploymentWithStatuses
+			if allDeployments != nil {
+				deployments = l.filterDeployments(allDeployments)
+				failedDeployments = deploymentsWithFailures(allDeployments)
+			}
 			collaborators, err := l.GatherRepositoryCollaborators(ctx, repo)
-			if err != nil {
+			if errors.Is(err, errRefused) {
+				l.Logger.Warn("Evaluating repository without its collaborators", "error", err)
+				repoErrs = append(repoErrs, err)
+			} else if err != nil {
 				l.Logger.Error("error gathering repository collaborators", "error", err)
 				return evalFailure(append(repoErrs, err)...)
 			}
 			repositoryTeams, err := l.GatherRepositoryTeams(ctx, repo, orgTeams)
-			if err != nil {
+			if errors.Is(err, errRefused) {
+				l.Logger.Warn("Evaluating repository without its teams", "error", err)
+				repoErrs = append(repoErrs, err)
+			} else if err != nil {
 				l.Logger.Error("error gathering repository teams", "error", err)
 				return evalFailure(append(repoErrs, err)...)
 			}
 			environments, err := l.GatherRepositoryEnvironments(ctx, repo)
-			if err != nil {
+			if errors.Is(err, errRefused) {
+				l.Logger.Warn("Evaluating repository without its environments", "error", err)
+				repoErrs = append(repoErrs, err)
+			} else if err != nil {
 				l.Logger.Error("error gathering repository environments", "error", err)
 				return evalFailure(append(repoErrs, err)...)
 			}
@@ -677,7 +694,7 @@ func (l *GithubReposPlugin) FetchFailedDeploymentsWithStatuses(ctx context.Conte
 }
 
 func deploymentsWithFailures(deployments []*DeploymentWithStatuses) []*DeploymentWithStatuses {
-	var failed []*DeploymentWithStatuses
+	failed := []*DeploymentWithStatuses{}
 	for _, deployment := range deployments {
 		if deploymentHasFailed(deployment) {
 			failed = append(failed, deployment)
@@ -688,7 +705,7 @@ func deploymentsWithFailures(deployments []*DeploymentWithStatuses) []*Deploymen
 }
 
 func (l *GithubReposPlugin) filterDeployments(deployments []*DeploymentWithStatuses) []*DeploymentWithStatuses {
-	var filtered []*DeploymentWithStatuses
+	filtered := []*DeploymentWithStatuses{}
 	for _, deployment := range deployments {
 		if deployment == nil || deployment.Deployment == nil {
 			continue
@@ -712,14 +729,13 @@ func (l *GithubReposPlugin) fetchDeploymentsWithStatuses(ctx context.Context, re
 		ListOptions: github.ListOptions{PerPage: 100, Page: 1},
 	}
 
-	var deploymentsWithStatuses []*DeploymentWithStatuses
+	deploymentsWithStatuses := []*DeploymentWithStatuses{} // [] when there are none: policies read null as "couldn't fetch".
 
 	for {
 		deployments, resp, err := l.githubClient.Repositories.ListDeployments(ctx, owner, name, opts)
 		if err != nil {
 			if isPermissionError(err) {
-				l.Logger.Trace("No permission to fetch deployments", "repo", repo.GetFullName())
-				return nil, nil
+				return nil, refusedError("deployments of "+repo.GetFullName(), err)
 			}
 			return nil, err
 		}

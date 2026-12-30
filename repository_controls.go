@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"reflect"
 	"sync"
@@ -10,6 +11,14 @@ import (
 )
 
 const maxEnvironmentDetailConcurrency = 5
+
+// errRefused marks data that GitHub does not let the credential read. The repository is evaluated without it: policies
+// skip, which sends no evidence, so the run has to end with the error for anybody to see why.
+var errRefused = errors.New("GitHub refused")
+
+func refusedError(what string, err error) error {
+	return fmt.Errorf("%w to show the %s: %w", errRefused, what, err)
+}
 
 // GatherRepositoryCollaborators returns direct collaborators and their repository permissions.
 func (l *GithubReposPlugin) GatherRepositoryCollaborators(ctx context.Context, repo *github.Repository) ([]*RepositoryCollaborator, error) {
@@ -25,8 +34,7 @@ func (l *GithubReposPlugin) GatherRepositoryCollaborators(ctx context.Context, r
 		users, resp, err := l.githubClient.Repositories.ListCollaborators(ctx, owner, name, opts)
 		if err != nil {
 			if isPermissionError(err) {
-				l.Logger.Debug("Repository collaborators fetch skipped due to permissions", "repo", repo.GetFullName(), "error", err)
-				return nil, nil
+				return nil, refusedError("collaborators of "+repo.GetFullName(), err)
 			}
 			return nil, err
 		}
@@ -63,8 +71,7 @@ func (l *GithubReposPlugin) GatherRepositoryTeams(ctx context.Context, repo *git
 		ghTeams, resp, err := l.githubClient.Repositories.ListTeams(ctx, owner, name, opts)
 		if err != nil {
 			if isPermissionError(err) {
-				l.Logger.Debug("Repository teams fetch skipped due to permissions", "repo", repo.GetFullName(), "error", err)
-				return nil, nil
+				return nil, refusedError("teams of "+repo.GetFullName(), err)
 			}
 			return nil, err
 		}
@@ -98,13 +105,12 @@ func (l *GithubReposPlugin) GatherRepositoryEnvironments(ctx context.Context, re
 	name := repo.GetName()
 	opts := &github.EnvironmentListOptions{ListOptions: github.ListOptions{PerPage: 100, Page: 1}}
 
-	var environments []*RepositoryEnvironment
+	environments := []*RepositoryEnvironment{} // [] when there are none: without the field, they could not be read.
 	for {
 		envResp, resp, err := l.githubClient.Repositories.ListEnvironments(ctx, owner, name, opts)
 		if err != nil {
 			if isPermissionError(err) {
-				l.Logger.Debug("Repository environments fetch skipped due to permissions", "repo", repo.GetFullName(), "error", err)
-				return []*RepositoryEnvironment{}, nil
+				return nil, refusedError("environments of "+repo.GetFullName(), err)
 			}
 			return nil, err
 		}
@@ -117,10 +123,6 @@ func (l *GithubReposPlugin) GatherRepositoryEnvironments(ctx context.Context, re
 			break
 		}
 		opts.Page = resp.NextPage
-	}
-
-	if environments == nil {
-		return []*RepositoryEnvironment{}, nil
 	}
 
 	return environments, nil
