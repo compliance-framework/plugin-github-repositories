@@ -35,7 +35,7 @@ build: clean ## Build the policy bundle
 
 .PHONY: emulator-run
 emulator-run: ## Start the emulator
-	go -C emulator run ./cmd
+	go -C integration run ./emulator --creds-out ../emulator/creds.json
 
 .PHONY: emulator-conformance
 emulator-conformance: ## Check the emulator against the vendor's specifications

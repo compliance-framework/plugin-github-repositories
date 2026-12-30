@@ -28,10 +28,15 @@ operations:
     params: { owner: upstream, repo: lib }
     expect: { resource: licence_file, key: upstream/lib/LICENSE }
     notFound: [{ owner: no-such-org }, { repo: no-such-repo }]
-  dependency-graph/export-sbom:
+  # Of two repositories: after a call that asks for a report, the first one that fetches it gets 202.
+  dependency-graph/generate-sbom-report:
+    params: { owner: upstream, repo: lib }
+    expect: { resource: sbom, key: upstream/lib/main }
+    notFound: [{ owner: no-such-org }, { repo: no-such-repo }]
+  dependency-graph/fetch-sbom-report:
     params: { owner: example-org, repo: app }
-    expect: { resource: sbom, key: example-org/app/main }
-    notFound: [{ owner: no-such-org }, { repo: tools }]
+    answers: { 302: { sbom_uuid: 4821783a-c49d-4b2f-8480-e6bc5aacdd4f } }
+    notFound: [{ owner: no-such-org }, { repo: tools }, { sbom_uuid: 4e5f0142-1c7e-4702-9820-8cdda45eaf3d }]
   teams/list:
     params: { org: example-org }
     expect: { resource: team, parent: example-org }

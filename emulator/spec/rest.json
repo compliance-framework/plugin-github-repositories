@@ -472,66 +472,9 @@
           "url": "https://api.github.com/repos/octokit/octokit.rb/contents/bin/some-symlink"
         }
       },
-      "dependency-graph-export-sbom-response": {
+      "dependency-graph-generate-sbom-report-response": {
         "value": {
-          "sbom": {
-            "SPDXID": "SPDXRef-DOCUMENT",
-            "creationInfo": {
-              "created": "2021-09-01T00:00:00Z",
-              "creators": [
-                "Tool: GitHub.com-Dependency-Graph"
-              ]
-            },
-            "dataLicense": "CC0-1.0",
-            "documentNamespace": "https://spdx.org/spdxdocs/protobom/15e41dd2-f961-4f4d-b8dc-f8f57ad70d57",
-            "name": "github/example",
-            "packages": [
-              {
-                "SPDXID": "SPDXRef-Package",
-                "copyrightText": "Copyright (c) 1985 GitHub.com",
-                "downloadLocation": "NOASSERTION",
-                "externalRefs": [
-                  {
-                    "referenceCategory": "PACKAGE-MANAGER",
-                    "referenceLocator": "pkg:gem/rails@1.0.0",
-                    "referenceType": "purl"
-                  }
-                ],
-                "filesAnalyzed": false,
-                "licenseConcluded": "MIT",
-                "licenseDeclared": "MIT",
-                "name": "rails",
-                "versionInfo": "1.0.0"
-              },
-              {
-                "SPDXID": "SPDXRef-Repository",
-                "downloadLocation": "NOASSERTION",
-                "externalRefs": [
-                  {
-                    "referenceCategory": "PACKAGE-MANAGER",
-                    "referenceLocator": "pkg:github/example@main",
-                    "referenceType": "purl"
-                  }
-                ],
-                "filesAnalyzed": false,
-                "name": "github/example",
-                "versionInfo": "main"
-              }
-            ],
-            "relationships": [
-              {
-                "relatedSpdxElement": "SPDXRef-Package",
-                "relationshipType": "DEPENDS_ON",
-                "spdxElementId": "SPDXRef-Repository"
-              },
-              {
-                "relatedSpdxElement": "SPDXRef-Repository",
-                "relationshipType": "DESCRIBES",
-                "spdxElementId": "SPDXRef-DOCUMENT"
-              }
-            ],
-            "spdxVersion": "SPDX-2.3"
-          }
+          "sbom_url": "https://api.github.com/repos/github/example/dependency-graph/sbom/fetch-report/4bab1a7e-da63-4828-9488-44e0e01a7c1b"
         }
       },
       "deployment-items": {
@@ -2804,6 +2747,12 @@
         "schema": {
           "type": "string"
         }
+      },
+      "location": {
+        "example": "https://pipelines.actions.githubusercontent.com/OhgS4QRKqmgx7bKC27GKU83jnQjyeqG8oIMTge8eqtheppcmw8/_apis/pipelines/1/runs/176/signedlogcontent?urlExpires=2020-01-24T18%3A10%3A31.5729946Z&urlSigningMethod=HMACV1&urlSignature=agG73JakPYkHrh06seAkvmH7rBR4Ji4c2%2B6a2ejYh3E%3D",
+        "schema": {
+          "type": "string"
+        }
       }
     },
     "parameters": {
@@ -5017,196 +4966,6 @@
           "url"
         ],
         "title": "Content Tree",
-        "type": "object"
-      },
-      "dependency-graph-spdx-sbom": {
-        "description": "A schema for the SPDX JSON format returned by the Dependency Graph.",
-        "properties": {
-          "sbom": {
-            "properties": {
-              "SPDXID": {
-                "description": "The SPDX identifier for the SPDX document.",
-                "example": "SPDXRef-DOCUMENT",
-                "type": "string"
-              },
-              "comment": {
-                "description": "An optional comment about the SPDX document.",
-                "example": "Exact versions could not be resolved for some packages. For more information: https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/",
-                "type": "string"
-              },
-              "creationInfo": {
-                "properties": {
-                  "created": {
-                    "description": "The date and time the SPDX document was created.",
-                    "example": "2021-11-03T00:00:00Z",
-                    "type": "string"
-                  },
-                  "creators": {
-                    "description": "The tools that were used to generate the SPDX document.",
-                    "items": {
-                      "example": "GitHub",
-                      "type": "string"
-                    },
-                    "type": "array"
-                  }
-                },
-                "required": [
-                  "created",
-                  "creators"
-                ],
-                "type": "object"
-              },
-              "dataLicense": {
-                "description": "The license under which the SPDX document is licensed.",
-                "example": "CC0-1.0",
-                "type": "string"
-              },
-              "documentNamespace": {
-                "description": "The namespace for the SPDX document.",
-                "example": "https://spdx.org/spdxdocs/protobom/15e41dd2-f961-4f4d-b8dc-f8f57ad70d57",
-                "type": "string"
-              },
-              "name": {
-                "description": "The name of the SPDX document.",
-                "example": "github/github",
-                "type": "string"
-              },
-              "packages": {
-                "items": {
-                  "properties": {
-                    "SPDXID": {
-                      "description": "A unique SPDX identifier for the package.",
-                      "example": "SPDXRef-Package",
-                      "type": "string"
-                    },
-                    "copyrightText": {
-                      "description": "The copyright holders of the package, and any dates present with those notices, if available.",
-                      "example": "Copyright (c) 1985 GitHub.com",
-                      "type": "string"
-                    },
-                    "downloadLocation": {
-                      "description": "The location where the package can be downloaded,\nor NOASSERTION if this has not been determined.",
-                      "example": "NOASSERTION",
-                      "type": "string"
-                    },
-                    "externalRefs": {
-                      "items": {
-                        "properties": {
-                          "referenceCategory": {
-                            "description": "The category of reference to an external resource this reference refers to.",
-                            "example": "PACKAGE-MANAGER",
-                            "type": "string"
-                          },
-                          "referenceLocator": {
-                            "description": "A locator for the particular external resource this reference refers to.",
-                            "example": "pkg:gem/rails@6.0.1",
-                            "type": "string"
-                          },
-                          "referenceType": {
-                            "description": "The category of reference to an external resource this reference refers to.",
-                            "example": "purl",
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "referenceCategory",
-                          "referenceLocator",
-                          "referenceType"
-                        ],
-                        "type": "object"
-                      },
-                      "type": "array"
-                    },
-                    "filesAnalyzed": {
-                      "description": "Whether the package's file content has been subjected to\nanalysis during the creation of the SPDX document.",
-                      "example": false,
-                      "type": "boolean"
-                    },
-                    "licenseConcluded": {
-                      "description": "The license of the package as determined while creating the SPDX document.",
-                      "example": "MIT",
-                      "type": "string"
-                    },
-                    "licenseDeclared": {
-                      "description": "The license of the package as declared by its author, or NOASSERTION if this information\nwas not available when the SPDX document was created.",
-                      "example": "NOASSERTION",
-                      "type": "string"
-                    },
-                    "name": {
-                      "description": "The name of the package.",
-                      "example": "github/github",
-                      "type": "string"
-                    },
-                    "supplier": {
-                      "description": "The distribution source of this package, or NOASSERTION if this was not determined.",
-                      "example": "NOASSERTION",
-                      "type": "string"
-                    },
-                    "versionInfo": {
-                      "description": "The version of the package. If the package does not have an exact version specified,\na version range is given.",
-                      "example": "1.0.0",
-                      "type": "string"
-                    }
-                  },
-                  "type": "object"
-                },
-                "required": [
-                  "SPDXID",
-                  "name",
-                  "versionInfo",
-                  "downloadLocation",
-                  "filesAnalyzed"
-                ],
-                "type": "array"
-              },
-              "relationships": {
-                "items": {
-                  "properties": {
-                    "relatedSpdxElement": {
-                      "description": "The SPDX identifier of the package that is the target of the relationship.",
-                      "type": "string"
-                    },
-                    "relationshipType": {
-                      "description": "The type of relationship between the two SPDX elements.",
-                      "example": "DEPENDS_ON",
-                      "type": "string"
-                    },
-                    "spdxElementId": {
-                      "description": "The SPDX identifier of the package that is the source of the relationship.",
-                      "type": "string"
-                    }
-                  },
-                  "type": "object"
-                },
-                "required": [
-                  "relationshipType",
-                  "spdxElementId",
-                  "relatedSpdxElement"
-                ],
-                "type": "array"
-              },
-              "spdxVersion": {
-                "description": "The version of the SPDX specification that this document conforms to.",
-                "example": "SPDX-2.3",
-                "type": "string"
-              }
-            },
-            "required": [
-              "SPDXID",
-              "spdxVersion",
-              "creationInfo",
-              "name",
-              "dataLicense",
-              "documentNamespace",
-              "packages"
-            ],
-            "type": "object"
-          }
-        },
-        "required": [
-          "sbom"
-        ],
-        "title": "Dependency Graph SPDX SBOM",
         "type": "object"
       },
       "deployment": {
@@ -14389,41 +14148,40 @@
         ]
       }
     },
-    "/repos/{owner}/{repo}/dependency-graph/sbom": {
+    "/repos/{owner}/{repo}/dependency-graph/sbom/fetch-report/{sbom_uuid}": {
       "get": {
-        "deprecated": true,
-        "description": "> [!WARNING]\n> **Closing down notice:** This operation is closing down and will not be accessible after November 13, 2026. Please migrate to the asynchronous flow. Use \"[Request generation of a software bill of materials (SBOM) for a repository](https://docs.github.com/rest/dependency-graph/sboms#request-generation-of-a-software-bill-of-materials-sbom-for-a-repository)\" to trigger the report, then \"[Fetch a software bill of materials (SBOM) for a repository](https://docs.github.com/rest/dependency-graph/sboms#fetch-a-software-bill-of-materials-sbom-for-a-repository)\" to retrieve it. For more information, see the [changelog](https://github.blog/changelog/2026-05-12-synchronous-sbom-api-deprecated/).\n\nExports the software bill of materials (SBOM) for a repository in SPDX JSON format.",
+        "description": "Fetches a previously generated software bill of materials (SBOM) for a repository.\nWhen the SBOM is ready, the response is a 302 redirect to a temporary download URL for the SBOM in SPDX JSON format.\nThe generated SBOM report may be retained for up to one week from the original request.\nThe temporary download URL returned by this endpoint expires separately, and its expiry is set when the fetch request is made.",
         "externalDocs": {
           "description": "API method documentation",
-          "url": "https://docs.github.com/rest/dependency-graph/sboms#export-a-software-bill-of-materials-sbom-for-a-repository"
+          "url": "https://docs.github.com/rest/dependency-graph/sboms#fetch-a-software-bill-of-materials-sbom-for-a-repository"
         },
-        "operationId": "dependency-graph/export-sbom",
+        "operationId": "dependency-graph/fetch-sbom-report",
         "parameters": [
           {
             "$ref": "#/components/parameters/owner"
           },
           {
             "$ref": "#/components/parameters/repo"
+          },
+          {
+            "description": "The unique identifier of the SBOM export.",
+            "in": "path",
+            "name": "sbom_uuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "examples": {
-                  "default": {
-                    "$ref": "#/components/examples/dependency-graph-export-sbom-response"
-                  }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/dependency-graph-spdx-sbom"
-                }
-              }
-            },
-            "description": "Response",
+          "202": {
+            "description": "SBOM is still being processed, no content is returned."
+          },
+          "302": {
+            "description": "Redirects to a temporary download URL for the completed SBOM.",
             "headers": {
-              "Link": {
-                "$ref": "#/components/headers/link"
+              "Location": {
+                "$ref": "#/components/headers/location"
               }
             }
           },
@@ -14434,15 +14192,69 @@
             "$ref": "#/components/responses/not_found"
           }
         },
-        "summary": "Export a software bill of materials (SBOM) for a repository.",
+        "summary": "Fetch a software bill of materials (SBOM) for a repository.",
         "tags": [
           "dependency-graph"
         ],
         "x-github": {
           "category": "dependency-graph",
-          "deprecationDate": "2026-05-12",
           "githubCloudOnly": false,
-          "removalDate": "2026-11-13",
+          "subcategory": "sboms"
+        }
+      }
+    },
+    "/repos/{owner}/{repo}/dependency-graph/sbom/generate-report": {
+      "get": {
+        "description": "Triggers a job to generate a software bill of materials (SBOM) for a repository in SPDX JSON format.",
+        "externalDocs": {
+          "description": "API method documentation",
+          "url": "https://docs.github.com/rest/dependency-graph/sboms#request-generation-of-a-software-bill-of-materials-sbom-for-a-repository"
+        },
+        "operationId": "dependency-graph/generate-sbom-report",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/owner"
+          },
+          {
+            "$ref": "#/components/parameters/repo"
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "default": {
+                    "$ref": "#/components/examples/dependency-graph-generate-sbom-report-response"
+                  }
+                },
+                "schema": {
+                  "properties": {
+                    "sbom_url": {
+                      "description": "URL to poll for the SBOM export result.",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/not_found"
+          }
+        },
+        "summary": "Request generation of a software bill of materials (SBOM) for a repository.",
+        "tags": [
+          "dependency-graph"
+        ],
+        "x-github": {
+          "category": "dependency-graph",
+          "githubCloudOnly": false,
           "subcategory": "sboms"
         }
       }

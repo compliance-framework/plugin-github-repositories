@@ -339,21 +339,19 @@ require (
 			})
 		case r.URL.Path == "/repos/quiet/lib/license":
 			http.NotFound(w, r)
-		case r.URL.Path == "/repos/good/lib/dependency-graph/sbom":
-			writeJSON(t, w, map[string]any{
-				"sbom": map[string]any{
-					"SPDXID":      "SPDXRef-DOCUMENT",
-					"spdxVersion": "SPDX-2.3",
-					"creationInfo": map[string]any{
-						"created": "2026-02-01T00:00:00Z",
-					},
-					"packages": []map[string]any{
-						{"name": "a"},
-						{"name": "b"},
-					},
+		case strings.HasPrefix(r.URL.Path, "/repos/good/lib/dependency-graph/sbom/"), r.URL.Path == "/download":
+			serveSBOM(t, w, r, map[string]any{
+				"SPDXID":      "SPDXRef-DOCUMENT",
+				"spdxVersion": "SPDX-2.3",
+				"creationInfo": map[string]any{
+					"created": "2026-02-01T00:00:00Z",
+				},
+				"packages": []map[string]any{
+					{"name": "a"},
+					{"name": "b"},
 				},
 			})
-		case r.URL.Path == "/repos/quiet/lib/dependency-graph/sbom":
+		case r.URL.Path == "/repos/quiet/lib/dependency-graph/sbom/generate-report":
 			http.Error(w, "forbidden", http.StatusForbidden)
 		case r.URL.Path == "/repos/good/lib/issues" && r.URL.Query().Get("state") == "open":
 			writeJSON(t, w, []map[string]any{{
@@ -501,7 +499,7 @@ func TestCollectDependencySBOMTreatsNotFoundAsCollectedUnavailable(t *testing.T)
 	server := httptest.NewServer(mux)
 	defer server.Close()
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/repos/missing/lib/dependency-graph/sbom" {
+		if r.URL.Path != "/repos/missing/lib/dependency-graph/sbom/generate-report" {
 			t.Fatalf("unexpected GitHub API request: %s", r.URL.Path)
 		}
 		http.NotFound(w, r)
@@ -563,8 +561,8 @@ func TestCollectDependencyRepositoryFactsMarksHealthIncompleteOnHealthError(t *t
 			writeJSON(t, w, []any{})
 		case r.URL.Path == "/repos/good/lib/license":
 			http.NotFound(w, r)
-		case r.URL.Path == "/repos/good/lib/dependency-graph/sbom":
-			writeJSON(t, w, map[string]any{"sbom": map[string]any{}})
+		case strings.HasPrefix(r.URL.Path, "/repos/good/lib/dependency-graph/sbom/"), r.URL.Path == "/download":
+			serveSBOM(t, w, r, map[string]any{})
 		default:
 			t.Fatalf("unexpected GitHub API request: %s?%s", r.URL.Path, r.URL.RawQuery)
 		}

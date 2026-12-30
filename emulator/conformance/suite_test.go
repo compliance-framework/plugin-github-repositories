@@ -102,9 +102,14 @@ var bindings = map[string]conformance.Call[client]{
 		owner, name := repo(in)
 		return c.Repositories.License(ctx, owner, name)
 	}),
-	"dependency-graph/export-sbom": call(func(ctx context.Context, c client, in conformance.Input) (*github.SBOM, *github.Response, error) {
+	"dependency-graph/generate-sbom-report": call(func(ctx context.Context, c client, in conformance.Input) (*github.SBOMGeneration, *github.Response, error) {
 		owner, name := repo(in)
-		return c.DependencyGraph.GetSBOM(ctx, owner, name) //nolint:staticcheck // the plugin calls this operation
+		return c.DependencyGraph.GenerateSBOM(ctx, owner, name)
+	}),
+	"dependency-graph/fetch-sbom-report": call(func(ctx context.Context, c client, in conformance.Input) (string, *github.Response, error) {
+		owner, name := repo(in)
+		_, address, resp, err := c.DependencyGraph.FetchSBOM(ctx, owner, name, in.Path("sbom_uuid"), nil)
+		return address, resp, err
 	}),
 	"teams/list": call(func(ctx context.Context, c client, in conformance.Input) ([]*github.Team, *github.Response, error) {
 		opts := page(in)

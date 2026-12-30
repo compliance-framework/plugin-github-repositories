@@ -1805,6 +1805,7 @@ state:
   - parent: example-org/app
     object:
       of: main
+      sbom_url: https://api.github.com/repos/example-org/app/dependency-graph/sbom/fetch-report/4821783a-c49d-4b2f-8480-e6bc5aacdd4f
       sbom:
         SPDXID: SPDXRef-DOCUMENT
         spdxVersion: SPDX-2.3
@@ -1844,6 +1845,7 @@ state:
   - parent: upstream/lib
     object:
       of: main
+      sbom_url: https://api.github.com/repos/upstream/lib/dependency-graph/sbom/fetch-report/4e5f0142-1c7e-4702-9820-8cdda45eaf3d
       sbom:
         SPDXID: SPDXRef-DOCUMENT
         spdxVersion: SPDX-2.3

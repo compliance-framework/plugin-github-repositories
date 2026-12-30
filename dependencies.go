@@ -497,13 +497,18 @@ func (l *GithubReposPlugin) collectDependencyLicense(ctx context.Context, dep *R
 
 func (l *GithubReposPlugin) collectDependencySBOM(ctx context.Context, dep *RepositoryDependency) {
 	dep.SupplyChain.SBOM = &DependencySBOMSummary{}
-	sbom, resp, err := l.githubClient.DependencyGraph.GetSBOM(ctx, dep.Repository.Owner, dep.Repository.Name)
+	id, err := l.requestSBOM(ctx, dep.Repository.Owner, dep.Repository.Name)
 	if err != nil {
-		if resp != nil && resp.Response != nil && resp.StatusCode == 404 {
+		if isHTTPStatusError(err, 404) {
 			dep.SupplyChain.SBOM.Collected = true
 			dep.CollectionStatus.SBOMCollected = true
 			return
 		}
+		l.recordDependencyCollectionError(dep, "sbom", err)
+		return
+	}
+	sbom, err := l.fetchSBOM(ctx, dep.Repository.Owner, dep.Repository.Name, id)
+	if err != nil {
 		l.recordDependencyCollectionError(dep, "sbom", err)
 		return
 	}

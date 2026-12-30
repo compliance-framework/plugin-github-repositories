@@ -18,6 +18,7 @@ import (
 
 	emulator "github.com/compliance-framework/plugin-github-repositories/emulator"
 	"github.com/compliance-framework/plugin-github-repositories/integration/host"
+	"github.com/compliance-framework/plugin-github-repositories/integration/storage"
 )
 
 func TestMain(m *testing.M) {
@@ -45,7 +46,7 @@ func folder(name string) string {
 }
 
 func start(t *testing.T) *kittest.Env {
-	return kittest.Start(t, emulator.Contract, emulator.Register)
+	return kittest.Start(t, emulator.Contract, emulator.WithStorage(storage.Serve))
 }
 
 // config has the plugin collect example-org, with a token unless the options say otherwise.
@@ -265,10 +266,11 @@ func TestUnreadableData(t *testing.T) {
 		names        string
 		repositories string
 	}{
-		"pulls/list-reviews":             {contract.Fault{Kind: "status", Status: http.StatusForbidden}, "reviews of example-org/app", "[tools]"},
-		"Query.node":                     {contract.Fault{Kind: "server-error", Status: http.StatusBadGateway}, "review threads of example-org/app", "[tools]"},
-		"repos/list-deployment-statuses": {contract.Fault{Kind: "status", Status: http.StatusForbidden}, "statuses of example-org/app", "[tools]"},
-		"repos/get-content":              {contract.Fault{Kind: "status", Status: http.StatusForbidden}, "CODEOWNERS of example-org/tools", "[]"},
+		"pulls/list-reviews":                 {contract.Fault{Kind: "status", Status: http.StatusForbidden}, "reviews of example-org/app", "[tools]"},
+		"Query.node":                         {contract.Fault{Kind: "server-error", Status: http.StatusBadGateway}, "review threads of example-org/app", "[tools]"},
+		"dependency-graph/fetch-sbom-report": {contract.Fault{Kind: "status", Status: http.StatusForbidden}, "SBOM of example-org/app", "[tools]"},
+		"repos/list-deployment-statuses":     {contract.Fault{Kind: "status", Status: http.StatusForbidden}, "statuses of example-org/app", "[tools]"},
+		"repos/get-content":                  {contract.Fault{Kind: "status", Status: http.StatusForbidden}, "CODEOWNERS of example-org/tools", "[]"},
 	} {
 		t.Run(strings.ReplaceAll(op, "/", "-"), func(t *testing.T) {
 			env := start(t)
