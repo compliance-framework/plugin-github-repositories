@@ -205,6 +205,34 @@ func TestLongLists(t *testing.T) {
 	want(t, "comments of the long thread", comments, "123")
 }
 
+// A limit that leaves pull requests out shows in the input and in each evidence of the repository, and nowhere else.
+func TestOpenPullRequestsLimit(t *testing.T) {
+	env := start(t)
+	for limit, expected := range map[string]struct {
+		count  int
+		capped bool
+	}{"2": {2, true}, "4": {4, false}} {
+		result := succeed(t, host.Run(t, config(env, map[string]string{"max_open_pull_requests": limit}), repositoryPolicies))
+		in := result.Repositories["app"]
+		want(t, "open pull requests with limit "+limit, len(in["pull_requests"].([]any)), fmt.Sprint(expected.count))
+		want(t, "capped with limit "+limit, in["pull_requests_capped"], fmt.Sprint(expected.capped))
+		want(t, "capped in tools", result.Repositories["tools"]["pull_requests_capped"], "false")
+		for _, evidence := range result.Evidence {
+			limits := []string{}
+			for _, prop := range evidence.GetProps() {
+				if prop.GetName() == "open_pull_requests_limit_reached" {
+					limits = append(limits, prop.GetValue())
+				}
+			}
+			shown := "[]"
+			if expected.capped && evidence.GetLabels()["repository"] == "app" {
+				shown = "[" + limit + "]"
+			}
+			want(t, "limit in the evidence of "+evidence.GetLabels()["repository"], limits, shown)
+		}
+	}
+}
+
 // What the plugin cannot read at all stops the run, and the agent reports it.
 func TestFailures(t *testing.T) {
 	for _, op := range []string{"repos/list-for-org", "actions/list-repo-workflows", "pulls/list"} {

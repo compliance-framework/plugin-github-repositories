@@ -34,6 +34,7 @@ type PluginConfig struct {
 	DeploymentLookbackDays                  string `mapstructure:"deployment_lookback_days"`   // Number of days to look back for deployments (default: 90)
 	OnlyActiveDeployments                   string `mapstructure:"only_active_deployments"`    // Only fetch deployments that are still active (not superseded) (default: false)
 	IncludeFailedDeployments                string `mapstructure:"include_failed_deployments"` // Include deployments with failure/error states (default: false)
+	MaxOpenPullRequests                     string `mapstructure:"max_open_pull_requests"`     // Open pull requests to read per repository, newest first (default: 100)
 	DependencyHealthEnabled                 string `mapstructure:"dependency_health_enabled"`
 	DependencyHealthMaxDependencies         string `mapstructure:"dependency_health_max_dependencies"`
 	DependencyHealthClosedPRLookbackDays    string `mapstructure:"dependency_health_closed_pr_lookback_days"`
@@ -47,6 +48,7 @@ type PluginConfig struct {
 	deploymentLookbackDays                  int
 	onlyActiveDeployments                   bool
 	includeFailedDeployments                bool
+	maxOpenPullRequests                     int
 	dependencyHealthEnabled                 bool
 	dependencyHealthMaxDependencies         int
 	dependencyHealthClosedPRLookbackDays    int
@@ -198,16 +200,18 @@ type SaturatedRepository struct {
 	SBOM                 *github.SBOM                            `json:"sbom"`
 	LastRelease          *github.RepositoryRelease               `json:"last_release"`
 	OpenPullRequests     []*OpenPullRequest                      `json:"pull_requests"`
-	CodeOwners           *github.RepositoryContent               `json:"code_owners"`
-	OrgTeams             []*OrgTeam                              `json:"org_teams"`
-	Deployments          []*DeploymentWithStatuses               `json:"deployments"`
-	FailedDeployments    []*DeploymentWithStatuses               `json:"failed_deployments"`
-	Collaborators        []*RepositoryCollaborator               `json:"collaborators"`
-	RepositoryTeams      []*RepositoryTeam                       `json:"repository_teams"`
-	Environments         []*RepositoryEnvironment                `json:"environments"`
-	EffectiveBranchRules map[string]*BranchRuleEvidence          `json:"effective_branch_rules"`
-	PolicyData           map[string]interface{}                  `json:"policy_data"`
-	PolicyInput          map[string]interface{}                  `json:"policy_input"`
+	// OpenPullRequestsCapped is true when the repository has more open pull requests than max_open_pull_requests.
+	OpenPullRequestsCapped bool                           `json:"pull_requests_capped"`
+	CodeOwners             *github.RepositoryContent      `json:"code_owners"`
+	OrgTeams               []*OrgTeam                     `json:"org_teams"`
+	Deployments            []*DeploymentWithStatuses      `json:"deployments"`
+	FailedDeployments      []*DeploymentWithStatuses      `json:"failed_deployments"`
+	Collaborators          []*RepositoryCollaborator      `json:"collaborators"`
+	RepositoryTeams        []*RepositoryTeam              `json:"repository_teams"`
+	Environments           []*RepositoryEnvironment       `json:"environments"`
+	EffectiveBranchRules   map[string]*BranchRuleEvidence `json:"effective_branch_rules"`
+	PolicyData             map[string]interface{}         `json:"policy_data"`
+	PolicyInput            map[string]interface{}         `json:"policy_input"`
 }
 
 // GithubReposPlugin implements the CCF runner interface for GitHub repository evidence.
@@ -242,6 +246,12 @@ func (l *GithubReposPlugin) Configure(req *proto.ConfigureRequest) (*proto.Confi
 		l.Logger.Error("Error parsing deployment config", "error", err)
 		return nil, err
 	}
+	maxOpenPullRequests, err := parsePositiveIntConfig(config.MaxOpenPullRequests, 100, "max_open_pull_requests")
+	if err != nil {
+		l.Logger.Error("Error parsing pull request config", "error", err)
+		return nil, err
+	}
+	config.maxOpenPullRequests = maxOpenPullRequests
 	if err := config.parseDependencyHealthConfig(); err != nil {
 		l.Logger.Error("Error parsing dependency health config", "error", err)
 		return nil, err
@@ -379,7 +389,7 @@ func (l *GithubReposPlugin) Eval(req *proto.EvalRequest, apiHelper runner.ApiHel
 				return evalFailure(append(repoErrs, err)...)
 			}
 
-			pullRequests, err := l.GatherOpenPullRequests(ctx, repo)
+			pullRequests, pullRequestsCapped, err := l.GatherOpenPullRequests(ctx, repo)
 			if err != nil {
 				l.Logger.Error("error gathering pull requests", "error", err)
 				return evalFailure(append(repoErrs, err)...)
@@ -431,25 +441,26 @@ func (l *GithubReposPlugin) Eval(req *proto.EvalRequest, apiHelper runner.ApiHel
 				continue
 			}
 			data := &SaturatedRepository{
-				Settings:              repo,
-				Workflows:             workflows,
-				WorkflowRuns:          workflowRuns,
-				ProtectedBranches:     branchNames,
-				BranchProtectionRules: branchProtectionRules,
-				RequiredStatusChecks:  requiredChecks,
-				LastRelease:           release,
-				SBOM:                  sbom,
-				OpenPullRequests:      openPullRequests,
-				CodeOwners:            codeOwners,
-				OrgTeams:              orgTeams,
-				Deployments:           deployments,
-				FailedDeployments:     failedDeployments,
-				Collaborators:         collaborators,
-				RepositoryTeams:       repositoryTeams,
-				Environments:          environments,
-				EffectiveBranchRules:  effectiveBranchRules,
-				PolicyData:            l.config.policyData,
-				PolicyInput:           l.config.policyData,
+				Settings:               repo,
+				Workflows:              workflows,
+				WorkflowRuns:           workflowRuns,
+				ProtectedBranches:      branchNames,
+				BranchProtectionRules:  branchProtectionRules,
+				RequiredStatusChecks:   requiredChecks,
+				LastRelease:            release,
+				SBOM:                   sbom,
+				OpenPullRequests:       openPullRequests,
+				OpenPullRequestsCapped: pullRequestsCapped,
+				CodeOwners:             codeOwners,
+				OrgTeams:               orgTeams,
+				Deployments:            deployments,
+				FailedDeployments:      failedDeployments,
+				Collaborators:          collaborators,
+				RepositoryTeams:        repositoryTeams,
+				Environments:           environments,
+				EffectiveBranchRules:   effectiveBranchRules,
+				PolicyData:             l.config.policyData,
+				PolicyInput:            l.config.policyData,
 			}
 
 			if len(repositoryPolicyPaths) > 0 {
@@ -457,6 +468,14 @@ func (l *GithubReposPlugin) Eval(req *proto.EvalRequest, apiHelper runner.ApiHel
 				if err != nil {
 					l.Logger.Error("Error evaluating repository policies", "error", err)
 					return evalFailure(append(repoErrs, err)...)
+				}
+				if pullRequestsCapped {
+					for _, evidence := range evidences {
+						evidence.Props = append(evidence.Props, &proto.Property{
+							Name:  "open_pull_requests_limit_reached",
+							Value: strconv.Itoa(l.config.maxOpenPullRequests),
+						})
+					}
 				}
 				if err := apiHelper.CreateEvidence(ctx, evidences); err != nil {
 					l.Logger.Error("Error creating repository evidence", "error", err)
@@ -977,19 +996,32 @@ func (l *GithubReposPlugin) GatherSBOM(ctx context.Context, repo *github.Reposit
 	return sbom, nil
 }
 
-// GatherOpenPullRequests returns open pull requests for the repository.
-func (l *GithubReposPlugin) GatherOpenPullRequests(ctx context.Context, repo *github.Repository) ([]*github.PullRequest, error) {
-	opts := &github.ListOptions{
-		PerPage: 100,
-	}
-	pullRequests, _, err := l.githubClient.PullRequests.List(ctx, repo.GetOwner().GetLogin(), repo.GetName(), &github.PullRequestListOptions{
+// GatherOpenPullRequests returns the newest open pull requests of the repository, up to
+// max_open_pull_requests, and whether there are more.
+func (l *GithubReposPlugin) GatherOpenPullRequests(ctx context.Context, repo *github.Repository) ([]*github.PullRequest, bool, error) {
+	limit := l.config.maxOpenPullRequests
+	opts := &github.PullRequestListOptions{
 		State:       "open",
-		ListOptions: *opts,
-	})
-	if err != nil {
-		return nil, err
+		ListOptions: github.ListOptions{PerPage: 100, Page: 1},
 	}
-	return pullRequests, nil
+	var out []*github.PullRequest
+	for {
+		pullRequests, resp, err := l.githubClient.PullRequests.List(ctx, repo.GetOwner().GetLogin(), repo.GetName(), opts)
+		if err != nil {
+			return nil, false, err
+		}
+		out = append(out, pullRequests...)
+		more := resp != nil && resp.NextPage != 0
+		if len(out) > limit || (len(out) == limit && more) {
+			l.Logger.Warn("Repository has more open pull requests than max_open_pull_requests: policies see only the newest",
+				"repo", repo.GetFullName(), "max_open_pull_requests", limit)
+			return out[:limit], true, nil
+		}
+		if !more {
+			return out, false, nil
+		}
+		opts.Page = resp.NextPage
+	}
 }
 
 // EvaluatePolicies evaluates repository or dependency policy paths and returns generated evidence.
