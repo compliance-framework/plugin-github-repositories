@@ -2,16 +2,17 @@ apiVersion: harness.ccf.dev/v1alpha1
 kind: Scenario
 metadata:
   name: collaborator-in-team
-  description: The direct collaborator is in the team security
+  description: The only direct collaborator is in the team platform
 extends: baseline
 state:
   collaborator:
-  - key: example-org/app/bob
-    merge:
-      affiliation: direct
+  - key: example-org/tools/contractor-1
+    remove: true
+  - key: example-org/tools/contractor-2
+    remove: true
 check:
   id: repository_collaborators_in_org_teams
   outcome: pass
   subject:
     organization: example-org
-    repository: app
+    repository: tools

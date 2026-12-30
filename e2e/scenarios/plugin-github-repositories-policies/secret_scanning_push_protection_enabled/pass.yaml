@@ -13,6 +13,8 @@ state:
           status: disabled
         secret_scanning:
           status: disabled
+        secret_scanning_push_protection:
+          status: enabled
 check:
   id: secret_scanning_push_protection_enabled
   outcome: pass

@@ -5,6 +5,10 @@ metadata:
   description: One team has access, and nobody by themselves
 extends: baseline
 state:
+  collaborator:
+  - key: example-org/app/bob
+    merge:
+      affiliation: team
   repository_team:
   - key: example-org/app/squad-1
     remove: true

@@ -2,43 +2,12 @@ apiVersion: harness.ccf.dev/v1alpha1
 kind: Scenario
 metadata:
   name: collaborator-no-team
-  description: A direct collaborator is in no team of the organization
+  description: Two of the direct collaborators are in no team of the organization
 extends: baseline
-state:
-  collaborator:
-  - parent: example-org/app
-    object:
-      login: contractor-1
-      id:
-        $id: team_member:contractor-1
-      node_id:
-        $id: team_member:contractor-1
-      avatar_url: https://avatars.githubusercontent.com/u/1
-      gravatar_id: ''
-      url: https://api.github.com/users/contractor-1
-      html_url: https://github.com/contractor-1
-      followers_url: https://api.github.com/users/contractor-1/followers
-      following_url: https://api.github.com/users/contractor-1/following{/other_user}
-      gists_url: https://api.github.com/users/contractor-1/gists{/gist_id}
-      starred_url: https://api.github.com/users/contractor-1/starred{/owner}{/repo}
-      subscriptions_url: https://api.github.com/users/contractor-1/subscriptions
-      organizations_url: https://api.github.com/users/contractor-1/orgs
-      repos_url: https://api.github.com/users/contractor-1/repos
-      events_url: https://api.github.com/users/contractor-1/events{/privacy}
-      received_events_url: https://api.github.com/users/contractor-1/received_events
-      type: User
-      site_admin: false
-      permissions:
-        pull: true
-        triage: true
-        push: true
-        maintain: false
-        admin: false
-      role_name: write
-      affiliation: direct
+state: {}
 check:
   id: repository_collaborators_in_org_teams
   outcome: fail
   subject:
     organization: example-org
-    repository: app
+    repository: tools

@@ -48,7 +48,8 @@ jobs:
         run: |
           go -C emulator tool harness spec verify --dir .
           go -C emulator tool harness scope check --dir .
-          go -C emulator tool harness scenario check --contract . ../e2e/scenarios/*/*/*.yaml
+          cd emulator # the pattern is expanded here
+          go tool harness scenario check --contract . ../e2e/scenarios/*/*/*.yaml
       - name: Test the emulator
         run: |
           go -C emulator vet ./...

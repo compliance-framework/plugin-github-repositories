@@ -6,6 +6,9 @@ metadata:
 extends: baseline
 state:
   deployment_status:
+  - key: example-org/app/2/1
+    merge:
+      description: CHG-101 begins
   - key: example-org/app/2/2
     merge:
       description: Done

@@ -13,6 +13,8 @@ state:
           status: disabled
         secret_scanning_push_protection:
           status: disabled
+        dependabot_security_updates:
+          status: enabled
 check:
   id: dependabot_security_updates_enabled
   outcome: pass

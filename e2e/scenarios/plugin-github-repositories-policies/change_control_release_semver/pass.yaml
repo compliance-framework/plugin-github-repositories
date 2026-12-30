@@ -6,18 +6,18 @@ metadata:
 extends: baseline
 state:
   release:
-  - parent: example-org/app
+  - parent: example-org/tools
     object:
-      url: https://api.github.com/repos/example-org/app/releases/1.5.0+build.7
-      html_url: https://github.com/example-org/app/releases/tag/1.5.0+build.7
-      assets_url: https://api.github.com/repos/example-org/app/releases/1.5.0+build.7/assets
-      upload_url: https://uploads.github.com/repos/example-org/app/releases/1.5.0+build.7/assets{?name,label}
-      tarball_url: https://api.github.com/repos/example-org/app/tarball/1.5.0+build.7
-      zipball_url: https://api.github.com/repos/example-org/app/zipball/1.5.0+build.7
+      url: https://api.github.com/repos/example-org/tools/releases/1.5.0+build.7
+      html_url: https://github.com/example-org/tools/releases/tag/1.5.0+build.7
+      assets_url: https://api.github.com/repos/example-org/tools/releases/1.5.0+build.7/assets
+      upload_url: https://uploads.github.com/repos/example-org/tools/releases/1.5.0+build.7/assets{?name,label}
+      tarball_url: https://api.github.com/repos/example-org/tools/tarball/1.5.0+build.7
+      zipball_url: https://api.github.com/repos/example-org/tools/zipball/1.5.0+build.7
       id:
-        $id: release:example-org/app/1.5.0+build.7
+        $id: release:example-org/tools/1.5.0+build.7
       node_id:
-        $id: release:example-org/app/1.5.0+build.7
+        $id: release:example-org/tools/1.5.0+build.7
       tag_name: 1.5.0+build.7
       target_commitish: main
       name: 1.5.0+build.7
@@ -55,4 +55,4 @@ check:
   outcome: pass
   subject:
     organization: example-org
-    repository: app
+    repository: tools

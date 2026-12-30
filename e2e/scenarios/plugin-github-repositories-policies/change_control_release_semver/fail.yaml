@@ -6,18 +6,18 @@ metadata:
 extends: baseline
 state:
   release:
-  - parent: example-org/app
+  - parent: example-org/tools
     object:
-      url: https://api.github.com/repos/example-org/app/releases/v1.5
-      html_url: https://github.com/example-org/app/releases/tag/v1.5
-      assets_url: https://api.github.com/repos/example-org/app/releases/v1.5/assets
-      upload_url: https://uploads.github.com/repos/example-org/app/releases/v1.5/assets{?name,label}
-      tarball_url: https://api.github.com/repos/example-org/app/tarball/v1.5
-      zipball_url: https://api.github.com/repos/example-org/app/zipball/v1.5
+      url: https://api.github.com/repos/example-org/tools/releases/v1.5
+      html_url: https://github.com/example-org/tools/releases/tag/v1.5
+      assets_url: https://api.github.com/repos/example-org/tools/releases/v1.5/assets
+      upload_url: https://uploads.github.com/repos/example-org/tools/releases/v1.5/assets{?name,label}
+      tarball_url: https://api.github.com/repos/example-org/tools/tarball/v1.5
+      zipball_url: https://api.github.com/repos/example-org/tools/zipball/v1.5
       id:
-        $id: release:example-org/app/v1.5
+        $id: release:example-org/tools/v1.5
       node_id:
-        $id: release:example-org/app/v1.5
+        $id: release:example-org/tools/v1.5
       tag_name: v1.5
       target_commitish: main
       name: v1.5
@@ -55,4 +55,4 @@ check:
   outcome: fail
   subject:
     organization: example-org
-    repository: app
+    repository: tools
