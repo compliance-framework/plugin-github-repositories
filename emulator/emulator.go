@@ -15,5 +15,11 @@ import (
 //go:embed scope.json spec.lock harness.yaml spec scenarios
 var Contract embed.FS
 
-// Register adds the handlers to an emulator.
-func Register(s *kit.Server) { handlers.Register(s) }
+// Register adds the handlers to an emulator. A client gets the address of an SBOM's download, and nobody answers there.
+func Register(s *kit.Server) { handlers.Register(s, nil) }
+
+// WithStorage is Register for an emulator whose downloads work. An emulator only answers at its own address, so whoever
+// starts it brings the server for the files, as integration/storage does.
+func WithStorage(storage handlers.Storage) func(*kit.Server) {
+	return func(s *kit.Server) { handlers.Register(s, storage) }
+}

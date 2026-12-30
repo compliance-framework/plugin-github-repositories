@@ -1,14 +1,11 @@
 package handlers
 
 import (
-	"crypto/rand"
 	"encoding/json"
 	"fmt"
-	"net"
 	"net/http"
 	"path"
 	"sync"
-	"time"
 
 	"github.com/compliance-framework/ccf-plugin-harness/kit"
 )
@@ -16,14 +13,21 @@ import (
 // reports makes the SBOM reports. GitHub gives a report in three steps: a call that asks for it, a call that says 202
 // until it is ready and then redirects, and a download from a storage host, whose address is signed.
 type reports struct {
+	storage Storage
 	mu      sync.Mutex
-	pending map[string]bool   // by id: asked for, and not fetched since
-	files   map[string][]byte // by the signature of the download
-	address string            // of the storage host, once it runs
+	pending map[string]bool // by id: asked for, and not fetched since
 }
 
-func newReports() *reports {
-	return &reports{pending: map[string]bool{}, files: map[string][]byte{}}
+// Storage makes a file available at a signed address, whose path is given, and returns that address.
+type Storage func(file []byte, path string) (address string, err error)
+
+// noStorage gives an address where nobody answers.
+func noStorage(_ []byte, path string) (string, error) {
+	return "https://storage.example.com" + path + "?sig=none", nil
+}
+
+func newReports(storage Storage) *reports {
+	return &reports{storage: storage, pending: map[string]bool{}}
 }
 
 // reportID is the end of the address that a client asks for the report.
@@ -64,41 +68,9 @@ func (s *reports) fetch(r *kit.Request) (*kit.Response, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := s.start(); err != nil {
+	address, err := s.storage(file, "/sbom-reports/"+id+".json")
+	if err != nil {
 		return nil, err
 	}
-	signature := rand.Text()
-	s.files[signature] = file
-	return &kit.Response{Status: http.StatusFound, Header: http.Header{"Location": {s.address + "/sbom-reports/" + id + ".json?sig=" + signature}}}, nil
-}
-
-// start runs the storage host, on a port of its own of this machine. The proxy of the harness is not before it: the host
-// is not GitHub's API, and a client has to come without its credential.
-func (s *reports) start() error {
-	if s.address != "" {
-		return nil
-	}
-	l, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		return err
-	}
-	s.address = "http://" + l.Addr().String()
-	server := &http.Server{Handler: http.HandlerFunc(s.download), ReadHeaderTimeout: 30 * time.Second}
-	go func() { _ = server.Serve(l) }() // until the emulator ends
-	return nil
-}
-
-func (s *reports) download(w http.ResponseWriter, r *http.Request) {
-	s.mu.Lock()
-	file, ok := s.files[r.URL.Query().Get("sig")]
-	s.mu.Unlock()
-	switch {
-	case r.Header.Get("Authorization") != "": // Azure refuses a signed address with a credential beside it
-		http.Error(w, "InvalidAuthenticationInfo", http.StatusBadRequest)
-	case !ok:
-		http.Error(w, "AuthenticationFailed", http.StatusForbidden)
-	default:
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write(file)
-	}
+	return &kit.Response{Status: http.StatusFound, Header: http.Header{"Location": {address}}}, nil
 }

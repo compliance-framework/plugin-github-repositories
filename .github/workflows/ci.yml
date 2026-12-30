@@ -63,7 +63,7 @@ jobs:
           go -C integration test -count=1 ./...
       - name: Collect everything
         run: |
-          go build -C emulator -o "$RUNNER_TEMP/emulator" ./cmd
+          go build -C integration -o "$RUNNER_TEMP/emulator" ./emulator
           "$RUNNER_TEMP/emulator" --listen 127.0.0.1:18090 --creds-out "$RUNNER_TEMP/creds.json" &
           curl --silent --show-error --output /dev/null --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:18090/
           go -C emulator tool harness run --contract . --upstream http://127.0.0.1:18090 --creds "$RUNNER_TEMP/creds.json" \

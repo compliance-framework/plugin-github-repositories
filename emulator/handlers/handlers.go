@@ -12,15 +12,19 @@ import (
 	"github.com/compliance-framework/ccf-plugin-harness/kit"
 )
 
-// Register adds every handler. The kit answers apps/create-installation-access-token itself, because it makes the tokens.
-func Register(s *kit.Server) {
+// Register adds every handler. storage has the files that GitHub does not serve from its API; without one, the addresses of
+// their downloads lead nowhere. The kit answers apps/create-installation-access-token itself, because it makes the tokens.
+func Register(s *kit.Server, storage Storage) {
+	if storage == nil {
+		storage = noStorage
+	}
 	s.Handle("repos/list-for-org", listRepositories)
 	s.Handle("repos/get", getRepository)
 	s.Handle("repos/get-content", getContent)
 	s.Handle("repos/get-latest-release", getLatestRelease)
 	s.Handle("repos/list-commits", listCommits)
 	s.Handle("licenses/get-for-repo", getLicence)
-	sboms := newReports()
+	sboms := newReports(storage)
 	s.Handle("dependency-graph/generate-sbom-report", sboms.generate)
 	s.Handle("dependency-graph/fetch-sbom-report", sboms.fetch)
 

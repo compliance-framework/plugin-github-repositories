@@ -32,7 +32,7 @@ trap clean EXIT
 agent=$(cd "$root" && go list -m -f '{{.Version}}' github.com/compliance-framework/agent)
 GOBIN="$work" go install "github.com/compliance-framework/agent@$agent"
 go build -C "$root" -o "$work/plugin" .
-go build -C "$root/emulator" -o "$work/emulator" ./cmd
+go build -C "$root/integration" -o "$work/emulator" ./emulator
 
 "$work/emulator" --listen 127.0.0.1:0 --creds-out "$work/creds.json" >"$work/emulator.log" 2>&1 &
 emulator=$!

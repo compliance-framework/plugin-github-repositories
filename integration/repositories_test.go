@@ -18,6 +18,7 @@ import (
 
 	emulator "github.com/compliance-framework/plugin-github-repositories/emulator"
 	"github.com/compliance-framework/plugin-github-repositories/integration/host"
+	"github.com/compliance-framework/plugin-github-repositories/integration/storage"
 )
 
 func TestMain(m *testing.M) {
@@ -45,7 +46,7 @@ func folder(name string) string {
 }
 
 func start(t *testing.T) *kittest.Env {
-	return kittest.Start(t, emulator.Contract, emulator.Register)
+	return kittest.Start(t, emulator.Contract, emulator.WithStorage(storage.Serve))
 }
 
 // config has the plugin collect example-org, with a token unless the options say otherwise.
