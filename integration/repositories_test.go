@@ -21,6 +21,10 @@ import (
 )
 
 func TestMain(m *testing.M) {
+	if err := host.Build(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
 	kittest.Trap()
 	code := m.Run()
 	host.Clean()

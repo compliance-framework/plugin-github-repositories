@@ -16,7 +16,8 @@ func TestMain(m *testing.M) {
 }
 
 // TestCollect reads all that the plugin can read, with each way to sign in. It starts nothing itself: harness run gives
-// it the address and the credentials, and judges the calls.
+// it the address and the credentials, and judges the calls. harness run also refuses every other address, so the plugin's
+// modules have to be there already: go mod download at the root of the repo gets them.
 func TestCollect(t *testing.T) {
 	if os.Getenv("EMU_URL") == "" {
 		t.Skip("EMU_URL is not set: harness run sets it")

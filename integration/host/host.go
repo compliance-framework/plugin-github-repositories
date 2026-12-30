@@ -41,6 +41,13 @@ var binary = sync.OnceValues(func() (string, error) {
 	return out, nil
 })
 
+// Build builds the plugin before the first Run. A test that uses kittest calls it before kittest.Trap, because go build
+// may have to download modules, and the trap refuses that.
+func Build() error {
+	_, err := binary()
+	return err
+}
+
 // Clean removes the built plugin, when there is one.
 func Clean() {
 	if built != "" {
