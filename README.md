@@ -29,7 +29,9 @@ When dependency health collection is enabled, the token also uses repository con
 
 ### Data that cannot be read
 
-A policy cannot tell "there are no reviews" from "the reviews could not be read". So when branch protection, rulesets, the size of a pull request, its reviews, review threads, deployment statuses, `CODEOWNERS` or an SBOM that GitHub has of a repository cannot be read, for lack of a permission or because GitHub keeps failing, the plugin skips that repository, goes on with the others, and ends the run with an error that names each of them. When the members of a team cannot be read, `input.org_teams` is null for all repositories, and the run ends with an error too.
+A policy cannot tell "there are no reviews" from "the reviews could not be read". So when branch protection, rulesets, the size of a pull request, its reviews, review threads, deployment statuses, `CODEOWNERS` or an SBOM that GitHub has of a repository cannot be read, for lack of a permission or because GitHub keeps failing, the plugin skips that repository, goes on with the others, and ends the run with an error that names each of them. When the teams of the organization or the members of one cannot be read, `input.org_teams` is null for all repositories, and the run ends with an error too.
+
+When GitHub refuses the collaborators, teams, deployments or environments of a repository, the plugin still evaluates it, and ends the run with an error that names what was refused. `input.collaborators`, `input.repository_teams`, `input.deployments` and `input.failed_deployments` are null then, and `input.environments` is not there. An empty list means that there are none.
 
 ### SBOMs
 
