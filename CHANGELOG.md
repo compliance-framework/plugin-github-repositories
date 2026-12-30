@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.13.0](https://github.com/compliance-framework/plugin-github-repositories/compare/v0.12.2...v0.13.0) (2026-12-30)
+
+
+### Features
+
+* add base_url, and test the plugin against the emulator ([#64](https://github.com/compliance-framework/plugin-github-repositories/issues/64)) ([e7b197f](https://github.com/compliance-framework/plugin-github-repositories/commit/e7b197fb9cbe2ee53aa4a1f16a4eb66827939a56))
+* add max_open_pull_requests ([#67](https://github.com/compliance-framework/plugin-github-repositories/issues/67)) ([144d454](https://github.com/compliance-framework/plugin-github-repositories/commit/144d4540d208f48ddaaa679bd9d4571e80e8673e))
+* read SBOMs with GitHub's report endpoints ([#68](https://github.com/compliance-framework/plugin-github-repositories/issues/68)) ([2454f66](https://github.com/compliance-framework/plugin-github-repositories/commit/2454f66caf6c02afb03294952e9931cbc9461230))
+
+
+### Bug Fixes
+
+* **deps:** bump agent to v0.10.0 ([#62](https://github.com/compliance-framework/plugin-github-repositories/issues/62)) ([ff94279](https://github.com/compliance-framework/plugin-github-repositories/commit/ff94279e8880c3202189862f971f49036a533d3c))
+* **deps:** update module golang.org/x/mod to v0.44.0 ([#61](https://github.com/compliance-framework/plugin-github-repositories/issues/61)) ([adf5eec](https://github.com/compliance-framework/plugin-github-repositories/commit/adf5eeca84d78c6e62260e7231f342c5ae49d730))
+* **deps:** update security fixes (gomod) [security] ([#58](https://github.com/compliance-framework/plugin-github-repositories/issues/58)) ([8fe6854](https://github.com/compliance-framework/plugin-github-repositories/commit/8fe68547ed5d68f4f05c182783907cf5a5ab33cf))
+* don't evaluate with missing branch rules when GitHub lookups fail ([#60](https://github.com/compliance-framework/plugin-github-repositories/issues/60)) ([341c7d5](https://github.com/compliance-framework/plugin-github-repositories/commit/341c7d5cc00286fc12ff81916c2f05acfe9d7368))
+* end with an error when GitHub refuses access data, environments or deployments ([#72](https://github.com/compliance-framework/plugin-github-repositories/issues/72)) ([f018d87](https://github.com/compliance-framework/plugin-github-repositories/commit/f018d8783820a0df3b3710a19a60fdc5c67673ff))
+* read how much each open pull request changes ([#71](https://github.com/compliance-framework/plugin-github-repositories/issues/71)) ([881ba7d](https://github.com/compliance-framework/plugin-github-repositories/commit/881ba7d74a3575578d52f5b0e35d9e0dc62a87d7))
+* skip a repository whose data cannot be read, and report it ([#66](https://github.com/compliance-framework/plugin-github-repositories/issues/66)) ([2c05259](https://github.com/compliance-framework/plugin-github-repositories/commit/2c05259a400231416569c9ca73481172ce1d7575))
+
 ## [0.12.2](https://github.com/compliance-framework/plugin-github-repositories/compare/v0.12.1...v0.12.2) (2026-12-08)
 
 
