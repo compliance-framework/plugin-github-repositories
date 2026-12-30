@@ -1,0 +1,64 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: ConformanceCases
+operations:
+  # The same questions about something else, so that an answer that is always the same is seen.
+  repos/list-for-org:
+    params: { org: other-org }
+    expect: { resource: repository, parent: other-org }
+  repos/get:
+    params: { owner: example-org, repo: tools }
+    expect: { resource: repository, key: example-org/tools }
+  repos/get-content:
+    params: { owner: example-org, repo: tools, path: docs/CODEOWNERS }
+    expect: { resource: file, key: example-org/tools/docs/CODEOWNERS }
+  repos/get-latest-release:
+    params: { owner: upstream, repo: lib }
+    expect: { resource: release, key: upstream/lib/v1.2.3 }
+  licenses/get-for-repo:
+    params: { owner: example-org, repo: app }
+    expect: { resource: licence_file, key: example-org/app/LICENSE }
+  dependency-graph/export-sbom:
+    params: { owner: upstream, repo: lib }
+    expect: { resource: sbom, key: upstream/lib/main }
+  teams/list:
+    params: { org: other-org }
+    expect: { resource: team, parent: other-org }
+  teams/list-members-in-org:
+    params: { org: example-org, team_slug: platform, role: maintainer }
+    expect: { resource: team_member, parent: example-org/platform, where: { role: maintainer } }
+  repos/list-collaborators:
+    params: { owner: example-org, repo: tools }
+    expect: { resource: collaborator, parent: example-org/tools }
+  repos/list-teams:
+    params: { owner: example-org, repo: tools }
+    expect: { resource: repository_team, parent: example-org/tools }
+  actions/list-repo-workflows:
+    params: { owner: upstream, repo: lib }
+    expect: { resource: workflow, parent: upstream/lib }
+  actions/list-workflow-runs-for-repo:
+    params: { owner: example-org, repo: app }
+    expect: { resource: workflow_run, parent: example-org/app }
+  repos/list-branches:
+    params: { owner: example-org, repo: app }
+    expect: { resource: branch, parent: example-org/app }
+  repos/get-branch-rules:
+    params: { owner: example-org, repo: app, branch: release-1 }
+    expect: { resource: branch_rule, parent: example-org/app, where: { branch: release-1 } }
+  repos/list-deployment-statuses:
+    params: { owner: example-org, repo: app, deployment_id: 640827301 } # the id of deployment 1
+    expect: { resource: deployment_status, parent: example-org/app/1 }
+  repos/get-environment:
+    params: { owner: example-org, repo: app, environment_name: staging }
+    expect: { resource: environment, key: example-org/app/staging }
+  pulls/list:
+    params: { owner: example-org, repo: app, state: all }
+    expect: { resource: pull, parent: example-org/app }
+  pulls/list-reviews:
+    params: { owner: upstream, repo: lib, pull_number: 2 }
+    expect: { resource: review, parent: upstream/lib/2 }
+  issues/list-for-repo:
+    params: { owner: upstream, repo: lib, state: closed, sort: updated, direction: asc }
+    expect: { resource: issue, parent: upstream/lib, where: { state: closed } }
+  issues/list-comments:
+    params: { owner: upstream, repo: lib, issue_number: 3 }
+    expect: { resource: issue_comment, parent: upstream/lib/3 }

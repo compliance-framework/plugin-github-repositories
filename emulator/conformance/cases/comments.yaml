@@ -1,0 +1,6 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: ConformanceCases
+operations:
+  Query.node:
+    params: { id: dGhyZWFkOmV4YW1wbGUtb3JnL2FwcC8xLzE, PullRequestReviewThread.comments.first: 50 } # thread 1 of that pull request
+    expect: { resource: thread_comment, parent: example-org/app/1/1, at: /comments/nodes }

@@ -1,0 +1,126 @@
+# What the conformance driver makes its cases from. More of them are in cases/.
+apiVersion: harness.ccf.dev/v1alpha1
+kind: ConformanceCases
+operations:
+  repos/list-for-org:
+    params: { org: example-org }
+    expect: { resource: repository, parent: example-org }
+    notFound: { org: no-such-org }
+    paginate: { pageSize: 2, repeat: 5, resource: repository }
+  repos/get:
+    params: { owner: upstream, repo: lib }
+    expect: { resource: repository, key: upstream/lib }
+    notFound: [{ owner: no-such-org }, { repo: no-such-repo }]
+  repos/get-content:
+    params: { owner: example-org, repo: app, path: go.mod, ref: main }
+    expect: { resource: file, key: example-org/app/go.mod }
+    notFound: [{ owner: no-such-org }, { repo: no-such-repo }, { path: no-such-file }, { ref: no-such-branch }]
+  repos/get-latest-release:
+    params: { owner: example-org, repo: app }
+    expect: { resource: release, key: example-org/app/v1.4.0 }
+    notFound: [{ owner: no-such-org }, { repo: tools }]
+  repos/list-commits:
+    params: { owner: upstream, repo: lib, sha: main }
+    expect: { resource: commit, parent: upstream/lib, where: { branch: main } }
+    notFound: [{ owner: no-such-org }, { repo: no-such-repo }, { sha: no-such-branch }]
+    paginate: { pageSize: 2, repeat: 5, resource: commit }
+  licenses/get-for-repo:
+    params: { owner: upstream, repo: lib }
+    expect: { resource: licence_file, key: upstream/lib/LICENSE }
+    notFound: [{ owner: no-such-org }, { repo: no-such-repo }]
+  dependency-graph/export-sbom:
+    params: { owner: example-org, repo: app }
+    expect: { resource: sbom, key: example-org/app/main }
+    notFound: [{ owner: no-such-org }, { repo: tools }]
+  teams/list:
+    params: { org: example-org }
+    expect: { resource: team, parent: example-org }
+    notFound: { org: no-such-org }
+    paginate: { pageSize: 2, repeat: 5, resource: team }
+  teams/list-members-in-org:
+    params: { org: example-org, team_slug: platform }
+    expect: { resource: team_member, parent: example-org/platform }
+    notFound: [{ org: no-such-org }, { team_slug: no-such-team }]
+    paginate: { pageSize: 2, repeat: 5, resource: team_member }
+  repos/list-collaborators:
+    params: { owner: example-org, repo: tools, affiliation: direct }
+    expect: { resource: collaborator, parent: example-org/tools, where: { affiliation: direct } }
+    notFound: [{ owner: no-such-org }, { repo: no-such-repo }]
+    paginate: { pageSize: 2, repeat: 5, resource: collaborator }
+  repos/list-teams:
+    params: { owner: example-org, repo: app }
+    expect: { resource: repository_team, parent: example-org/app }
+    notFound: [{ owner: no-such-org }, { repo: no-such-repo }]
+    paginate: { pageSize: 2, repeat: 5, resource: repository_team }
+  actions/list-repo-workflows:
+    params: { owner: example-org, repo: app }
+    expect: { resource: workflow, parent: example-org/app }
+    notFound: [{ owner: no-such-org }, { repo: no-such-repo }]
+    paginate: { pageSize: 2, repeat: 5, resource: workflow }
+  actions/list-workflow-runs-for-repo:
+    params: { owner: example-org, repo: app, branch: main }
+    expect: { resource: workflow_run, parent: example-org/app, where: { head_branch: main } }
+    notFound: [{ owner: no-such-org }, { repo: no-such-repo }]
+    paginate: { pageSize: 2, repeat: 5, resource: workflow_run }
+  repos/list-branches:
+    params: { owner: example-org, repo: app, protected: true }
+    expect: { resource: branch, parent: example-org/app, where: { protected: true } }
+    notFound: [{ owner: no-such-org }, { repo: no-such-repo }]
+    paginate: { pageSize: 2, repeat: 5, resource: branch }
+  repos/get-branch-protection:
+    params: { owner: example-org, repo: app, branch: main }
+    expect: { resource: branch_protection, key: example-org/app/main }
+    notFound: [{ owner: no-such-org }, { repo: no-such-repo }, { branch: feature }]
+  repos/get-branch-rules:
+    params: { owner: example-org, repo: app, branch: main }
+    expect: { resource: branch_rule, parent: example-org/app, where: { branch: main } }
+    notFound: [{ owner: no-such-org }, { repo: no-such-repo }]
+    paginate: { pageSize: 2, repeat: 5, resource: branch_rule }
+  repos/list-deployments:
+    params: { owner: example-org, repo: app }
+    expect: { resource: deployment, parent: example-org/app }
+    notFound: [{ owner: no-such-org }, { repo: no-such-repo }]
+    paginate: { pageSize: 2, repeat: 5, resource: deployment }
+  repos/list-deployment-statuses:
+    params: { owner: example-org, repo: app, deployment_id: 1381470040 } # the id of deployment 2
+    expect: { resource: deployment_status, parent: example-org/app/2 }
+    notFound: [{ owner: no-such-org }, { repo: no-such-repo }, { deployment_id: 999 }]
+    paginate: { pageSize: 2, repeat: 5, resource: deployment_status }
+  repos/get-all-environments:
+    params: { owner: example-org, repo: app }
+    expect: { resource: environment, parent: example-org/app }
+    notFound: [{ owner: no-such-org }, { repo: no-such-repo }]
+    paginate: { pageSize: 2, repeat: 5, resource: environment }
+  repos/get-environment:
+    params: { owner: example-org, repo: app, environment_name: production }
+    expect: { resource: environment, key: example-org/app/production }
+    notFound: [{ owner: no-such-org }, { repo: no-such-repo }, { environment_name: no-such-environment }]
+  pulls/list:
+    params: { owner: example-org, repo: app, state: open }
+    expect: { resource: pull, parent: example-org/app, where: { state: open } }
+    notFound: [{ owner: no-such-org }, { repo: no-such-repo }]
+    paginate: { pageSize: 2, repeat: 5, resource: pull }
+  pulls/list-reviews:
+    params: { owner: example-org, repo: app, pull_number: 1 }
+    expect: { resource: review, parent: example-org/app/1 }
+    notFound: [{ owner: no-such-org }, { repo: no-such-repo }, { pull_number: 999 }]
+    paginate: { pageSize: 2, repeat: 5, resource: review }
+  issues/list-for-repo:
+    params: { owner: upstream, repo: lib, state: open, sort: updated, direction: asc }
+    expect: { resource: issue, parent: upstream/lib, where: { state: open } }
+    notFound: [{ owner: no-such-org }, { repo: no-such-repo }]
+    paginate: { pageSize: 2, repeat: 5, resource: issue }
+  issues/list-comments:
+    params: { owner: upstream, repo: lib, issue_number: 2 }
+    expect: { resource: issue_comment, parent: upstream/lib/2 }
+    notFound: [{ owner: no-such-org }, { repo: no-such-repo }, { issue_number: 999 }]
+    paginate: { pageSize: 2, repeat: 5, resource: issue_comment }
+  Query.node:
+    params: { id: cHVsbDpleGFtcGxlLW9yZy9hcHAvMQ, PullRequest.reviewThreads.first: 50 } # pull request 1 of app
+    expect: { resource: thread, parent: example-org/app/1, at: /reviewThreads/nodes }
+    notFound: { id: no-such-node }
+    unchecked: # the driver cannot go through a connection below Query.node: TestThreadPages does it
+      PullRequest.reviewThreads.first: TestThreadPages reads pages of different sizes
+      PullRequest.reviewThreads.after: TestThreadPages goes on with a cursor
+      PullRequestReviewThread.comments.first: TestThreadPages reads pages of different sizes
+      PullRequestReviewThread.comments.after: TestThreadPages goes on with a cursor
