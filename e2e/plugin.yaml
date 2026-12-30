@@ -1,0 +1,14 @@
+# How harness policy check configures the plugin to run against the emulator in emulator/.
+apiVersion: harness.ccf.dev/v1alpha1
+kind: PluginE2E
+runs:
+  - name: repository
+    config: { base_url: "${EMU_URL}", organization: example-org, token: "${EMU_TOKEN}" }
+  - name: app
+    rounds: first
+    config: { base_url: "${EMU_URL}", organization: example-org, app_id: "${EMU_APP_ID}", installation_id: "${EMU_INSTALLATION_ID}", private_key_file: "${EMU_APP_KEY_FILE}" }
+  - name: dependency
+    config: { base_url: "${EMU_URL}", organization: example-org, token: "${EMU_TOKEN}", dependency_health_enabled: "true" }
+    policyBehavior: { policies: [dependency] }
+    # Both are off by default, and the policies skip then.
+    policyData: { dependency_health: { unknown_health_is_violation: true, require_dependency_sbom: true } }

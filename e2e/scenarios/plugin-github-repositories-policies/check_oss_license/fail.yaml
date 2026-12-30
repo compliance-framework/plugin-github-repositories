@@ -1,0 +1,20 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: licence-not-open
+  description: The licence is one that is not open source
+extends: baseline
+state:
+  repository:
+  - key: example-org/app
+    merge:
+      license:
+        key: busl-1.1
+        name: Business Source License 1.1
+        spdx_id: BUSL-1.1
+check:
+  id: check_oss_license
+  outcome: fail
+  subject:
+    organization: example-org
+    repository: app

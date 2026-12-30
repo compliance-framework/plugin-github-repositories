@@ -1,0 +1,20 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: review-none-13-days
+  description: A pull request has no review, and was last touched 13 days ago
+extends: baseline
+state:
+  pull:
+  - key: example-org/app/2
+    merge:
+      created_at:
+        $ago: 384h
+      updated_at:
+        $ago: 312h
+check:
+  id: pr_review_timeliness
+  outcome: pass
+  subject:
+    organization: example-org
+    repository: app

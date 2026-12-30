@@ -1,0 +1,28 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: checks-none
+  description: No branch requires a status check
+extends: baseline
+state:
+  branch_protection:
+  - key: example-org/app/main
+    merge:
+      required_status_checks: null
+  - key: example-org/app/release-1
+    merge:
+      required_status_checks: null
+  - key: example-org/app/release-2
+    merge:
+      required_status_checks: null
+  branch_rule:
+  - key: example-org/app/main/required_status_checks-1
+    remove: true
+  - key: example-org/app/main/required_status_checks-2
+    remove: true
+check:
+  id: has_required_checks
+  outcome: fail
+  subject:
+    organization: example-org
+    repository: app

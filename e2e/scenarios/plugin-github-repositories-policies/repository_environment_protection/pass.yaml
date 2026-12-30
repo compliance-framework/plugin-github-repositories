@@ -1,0 +1,21 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: environment-one-minute
+  description: Staging has nothing but a wait of one minute
+extends: baseline
+state:
+  environment:
+  - key: example-org/app/staging
+    merge:
+      protection_rules:
+      - id: 1003
+        node_id: GA_3
+        type: wait_timer
+        wait_timer: 1
+check:
+  id: repository_environment_protection
+  outcome: pass
+  subject:
+    organization: example-org
+    repository: app

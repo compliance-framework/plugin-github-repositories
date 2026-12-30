@@ -1,0 +1,20 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: pull-22-days
+  description: Nobody touched a pull request for 22 days
+extends: baseline
+state:
+  pull:
+  - key: example-org/app/1
+    merge:
+      created_at:
+        $ago: 552h
+      updated_at:
+        $ago: 528h
+check:
+  id: pr_age_three_weeks
+  outcome: fail
+  subject:
+    organization: example-org
+    repository: app

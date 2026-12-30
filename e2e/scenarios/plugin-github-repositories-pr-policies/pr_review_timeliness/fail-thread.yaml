@@ -1,0 +1,20 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: thread-15-days
+  description: Nobody answered an open question of a review for 15 days
+extends: baseline
+state:
+  thread_comment:
+  - key: example-org/app/1/21/1
+    merge:
+      createdAt:
+        $ago: 360h
+      updatedAt:
+        $ago: 360h
+check:
+  id: pr_review_timeliness
+  outcome: fail
+  subject:
+    organization: example-org
+    repository: app

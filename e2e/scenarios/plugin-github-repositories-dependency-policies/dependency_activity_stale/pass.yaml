@@ -1,0 +1,49 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: dependency-commits
+  description: The last release is 367 days old, and the last commit 179
+extends: baseline
+state:
+  release:
+  - key: upstream/lib/v1.2.3
+    merge:
+      created_at:
+        $ago: 8808h
+      published_at:
+        $ago: 8808h
+  commit:
+  - key: upstream/lib/4444444444444444444444444444444444444444
+    merge:
+      commit:
+        author:
+          date:
+            $ago: 4296h
+        committer:
+          date:
+            $ago: 4296h
+  - key: upstream/lib/1777777777777777777777777777777777777777
+    merge:
+      commit:
+        author:
+          date:
+            $ago: 4536h
+        committer:
+          date:
+            $ago: 4536h
+  - key: upstream/lib/2777777777777777777777777777777777777777
+    merge:
+      commit:
+        author:
+          date:
+            $ago: 4536h
+        committer:
+          date:
+            $ago: 4536h
+check:
+  id: dependency_activity_stale
+  outcome: pass
+  subject:
+    organization: example-org
+    repository: app
+    dependency: github.com/upstream/lib

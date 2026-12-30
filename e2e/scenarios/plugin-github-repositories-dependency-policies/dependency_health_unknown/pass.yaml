@@ -1,0 +1,14 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: dependency-known
+  description: The dependency is on GitHub, and its health is known
+extends: baseline
+state: {}
+check:
+  id: dependency_health_unknown
+  outcome: pass
+  subject:
+    organization: example-org
+    repository: app
+    dependency: github.com/upstream/lib

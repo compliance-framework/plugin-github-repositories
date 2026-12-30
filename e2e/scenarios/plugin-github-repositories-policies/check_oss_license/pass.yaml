@@ -1,0 +1,20 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: licence-apache
+  description: The licence is Apache 2.0
+extends: baseline
+state:
+  repository:
+  - key: example-org/app
+    merge:
+      license:
+        key: apache-2.0
+        name: Apache License 2.0
+        spdx_id: Apache-2.0
+check:
+  id: check_oss_license
+  outcome: pass
+  subject:
+    organization: example-org
+    repository: app

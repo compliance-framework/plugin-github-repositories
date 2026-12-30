@@ -1,0 +1,18 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: signing-not-on-one
+  description: One of the three protected branches takes commits without a signature
+extends: baseline
+state:
+  branch_protection:
+  - key: example-org/app/release-2
+    merge:
+      required_signatures:
+        enabled: false
+check:
+  id: commit_signing_required
+  outcome: fail
+  subject:
+    organization: example-org
+    repository: app

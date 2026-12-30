@@ -1,0 +1,27 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: admin-two-teams
+  description: Two teams administer the repository, which is the limit, and a user can only write
+extends: baseline
+state:
+  repository_team:
+  - key: example-org/app/squad-1
+    merge:
+      permission: admin
+      permissions:
+        pull: true
+        triage: true
+        push: true
+        maintain: true
+        admin: true
+  collaborator:
+  - key: example-org/app/bob
+    merge:
+      affiliation: direct
+check:
+  id: repository_admin_access_limited
+  outcome: pass
+  subject:
+    organization: example-org
+    repository: app

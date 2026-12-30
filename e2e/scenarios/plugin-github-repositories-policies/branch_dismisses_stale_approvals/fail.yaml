@@ -1,0 +1,18 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: stale-kept-on-one
+  description: One of the three protected branches keeps approvals after new commits
+extends: baseline
+state:
+  branch_protection:
+  - key: example-org/app/release-1
+    merge:
+      required_pull_request_reviews:
+        dismiss_stale_reviews: false
+check:
+  id: branch_dismisses_stale_approvals
+  outcome: fail
+  subject:
+    organization: example-org
+    repository: app

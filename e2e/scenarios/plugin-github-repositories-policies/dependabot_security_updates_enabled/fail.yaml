@@ -1,0 +1,19 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: updates-off
+  description: dependabot_security_updates is off, and the others are on
+extends: baseline
+state:
+  repository:
+  - key: example-org/app
+    merge:
+      security_and_analysis:
+        dependabot_security_updates:
+          status: disabled
+check:
+  id: dependabot_security_updates_enabled
+  outcome: fail
+  subject:
+    organization: example-org
+    repository: app

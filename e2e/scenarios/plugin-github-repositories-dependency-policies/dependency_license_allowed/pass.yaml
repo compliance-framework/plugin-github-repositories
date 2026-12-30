@@ -1,0 +1,21 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: dependency-apache
+  description: The dependency is under Apache 2.0
+extends: baseline
+state:
+  licence_file:
+  - key: upstream/lib/LICENSE
+    merge:
+      license:
+        key: apache-2.0
+        name: Apache License 2.0
+        spdx_id: Apache-2.0
+check:
+  id: dependency_license_allowed
+  outcome: pass
+  subject:
+    organization: example-org
+    repository: app
+    dependency: github.com/upstream/lib

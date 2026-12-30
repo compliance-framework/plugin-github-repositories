@@ -1,0 +1,16 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: owners-no-file
+  description: Reviews by code owners are required, and there is no CODEOWNERS file
+extends: baseline
+state:
+  file:
+  - key: example-org/app/.github/CODEOWNERS
+    remove: true
+check:
+  id: branch_requires_code_owner_reviews
+  outcome: fail
+  subject:
+    organization: example-org
+    repository: app
