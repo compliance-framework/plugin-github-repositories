@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"reflect"
 	"sync"
 
 	"github.com/google/go-github/v93/github"
@@ -175,13 +176,36 @@ func (l *GithubReposPlugin) listRulesForBranch(ctx context.Context, repo *github
 	owner := repo.GetOwner().GetLogin()
 	name := repo.GetName()
 	rules, err := retryGitHub(ctx, l, "ListRulesForBranch", []any{"repo", repo.GetFullName(), "branch", branch}, func() (*github.BranchRules, error) {
-		rules, _, err := l.githubClient.Repositories.ListRulesForBranch(ctx, owner, name, branch, nil)
-		return rules, err
+		all := &github.BranchRules{}
+		opts := &github.ListOptions{PerPage: 100, Page: 1}
+		for {
+			rules, resp, err := l.githubClient.Repositories.ListRulesForBranch(ctx, owner, name, branch, opts)
+			if err != nil {
+				return nil, err
+			}
+			appendBranchRules(all, rules)
+			if resp == nil || resp.NextPage == 0 {
+				return all, nil
+			}
+			opts.Page = resp.NextPage
+		}
 	})
 	if err != nil {
 		return nil, fmt.Errorf("listing rules for %s branch %q: %w", repo.GetFullName(), branch, err)
 	}
 	return rules, nil
+}
+
+// appendBranchRules adds the rules of a page to those of the pages before it. BranchRules has a
+// list for each type of rule, and nothing else.
+func appendBranchRules(all, page *github.BranchRules) {
+	if page == nil {
+		return
+	}
+	to, from := reflect.ValueOf(all).Elem(), reflect.ValueOf(page).Elem()
+	for i := range to.NumField() {
+		to.Field(i).Set(reflect.AppendSlice(to.Field(i), from.Field(i)))
+	}
 }
 
 func (l *GithubReposPlugin) repositoryEnvironmentsFromGitHub(ctx context.Context, repo *github.Repository, environments []*github.Environment) []*RepositoryEnvironment {

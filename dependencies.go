@@ -659,8 +659,6 @@ func (l *GithubReposPlugin) medianHoursToFirstInteraction(ctx context.Context, d
 func (l *GithubReposPlugin) firstPullRequestInteraction(ctx context.Context, owner, repo string, number int, created time.Time) (*time.Time, error) {
 	var first *time.Time
 	comments, _, err := l.githubClient.Issues.ListComments(ctx, owner, repo, number, &github.IssueListCommentsOptions{
-		Sort:        github.Ptr("created"),
-		Direction:   github.Ptr("asc"),
 		ListOptions: github.ListOptions{PerPage: 100},
 	})
 	if err != nil {

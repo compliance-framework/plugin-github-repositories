@@ -19,6 +19,8 @@ make emulator-conformance    # checks the answers against GitHub's published spe
 | `scope.json` | **Generated, do not edit.** The operations, credentials and faults to cover |
 | `spec/`, `spec.lock` | **Generated, do not edit.** The parts of GitHub's REST and GraphQL specifications that the scope needs, with their licences, their source and their checksums |
 
+Outside this folder, `integration/` runs the built plugin against the emulator.
+
 ## Data
 
 - `example-org/app` is a repository that every policy passes.

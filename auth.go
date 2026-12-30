@@ -6,11 +6,14 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
 
 	"github.com/bradleyfalzon/ghinstallation/v2"
+	"github.com/google/go-github/v93/github"
+	"github.com/shurcooL/githubv4"
 	"golang.org/x/oauth2"
 )
 
@@ -27,6 +30,9 @@ type AuthConfig struct {
 	// base64-encoded or as plain PEM.
 	PrivateKeyFile string `mapstructure:"private_key_file"`
 	PrivateKey     string `mapstructure:"private_key"`
+
+	// BaseURL is the root of the REST API, for a GitHub other than api.github.com.
+	BaseURL string `mapstructure:"base_url"`
 }
 
 // validateAuth requires a token or a complete set of GitHub App credentials.
@@ -56,6 +62,55 @@ func (c *AuthConfig) validateAuth() error {
 	return nil
 }
 
+// validateBaseURL requires an absolute HTTP address without the parts that a path cannot follow.
+func (c *AuthConfig) validateBaseURL() error {
+	if c.BaseURL == "" {
+		return nil
+	}
+	u, err := url.Parse(c.BaseURL)
+	if err != nil {
+		return fmt.Errorf("parsing base_url: %w", err)
+	}
+	if (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" {
+		return errors.New("base_url must be an absolute http or https URL without credentials, query or fragment")
+	}
+	return nil
+}
+
+// restURL is the root of the REST API without a trailing slash, or empty for api.github.com.
+func (c *AuthConfig) restURL() string {
+	return strings.TrimRight(c.BaseURL, "/")
+}
+
+// graphQLURL is the GraphQL endpoint that belongs to the REST API: next to /v3 on GitHub
+// Enterprise Server, whose REST API is at /api/v3, and below the root elsewhere.
+func (c *AuthConfig) graphQLURL() string {
+	if root, ok := strings.CutSuffix(c.restURL(), "/api/v3"); ok {
+		return root + "/api/graphql"
+	}
+	return c.restURL() + "/graphql"
+}
+
+// githubClients returns the REST and GraphQL clients, both on base_url when it is set.
+func (c *AuthConfig) githubClients(ctx context.Context) (*github.Client, *githubv4.Client, error) {
+	httpClient, err := c.httpClient(ctx)
+	if err != nil {
+		return nil, nil, fmt.Errorf("creating github http client: %w", err)
+	}
+	opts := []github.ClientOptionsFunc{github.WithHTTPClient(httpClient)}
+	graphqlClient := githubv4.NewClient(httpClient)
+	if c.BaseURL != "" {
+		base := c.restURL() + "/"
+		opts = append(opts, github.WithURLs(&base, nil))
+		graphqlClient = githubv4.NewEnterpriseClient(c.graphQLURL(), httpClient)
+	}
+	githubClient, err := github.NewClient(opts...)
+	if err != nil {
+		return nil, nil, fmt.Errorf("creating github client: %w", err)
+	}
+	return githubClient, graphqlClient, nil
+}
+
 // httpClient returns an HTTP client that authenticates every request to GitHub (REST and
 // GraphQL alike).
 func (c *AuthConfig) httpClient(ctx context.Context) (*http.Client, error) {
@@ -78,6 +133,9 @@ func (c *AuthConfig) httpClient(ctx context.Context) (*http.Client, error) {
 	transport, err := ghinstallation.New(http.DefaultTransport, appID, installationID, key)
 	if err != nil {
 		return nil, fmt.Errorf("creating GitHub App installation transport: %w", err)
+	}
+	if c.BaseURL != "" {
+		transport.BaseURL = c.restURL()
 	}
 	return &http.Client{Transport: transport}, nil
 }
