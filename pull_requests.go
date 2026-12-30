@@ -29,19 +29,23 @@ func (l *GithubReposPlugin) FetchPullRequestReviews(ctx context.Context, repo *g
 		}
 
 		prKey := pullRequestKey(pr)
-		opts := &github.ListOptions{PerPage: 100, Page: 1}
-		var reviews []*github.PullRequestReview
-
-		for {
-			batch, resp, err := l.githubClient.PullRequests.ListReviews(ctx, owner, name, pr.GetNumber(), opts)
-			if err != nil {
-				return nil, err
+		reviews, err := retryGitHub(ctx, l, "ListReviews", []any{"repo", repo.GetFullName(), "pull_request", pr.GetNumber()}, func() ([]*github.PullRequestReview, error) {
+			opts := &github.ListOptions{PerPage: 100, Page: 1}
+			var all []*github.PullRequestReview
+			for {
+				batch, resp, err := l.githubClient.PullRequests.ListReviews(ctx, owner, name, pr.GetNumber(), opts)
+				if err != nil {
+					return nil, err
+				}
+				all = append(all, batch...)
+				if resp == nil || resp.NextPage == 0 {
+					return all, nil
+				}
+				opts.Page = resp.NextPage
 			}
-			reviews = append(reviews, batch...)
-			if resp == nil || resp.NextPage == 0 {
-				break
-			}
-			opts.Page = resp.NextPage
+		})
+		if err != nil {
+			return nil, fmt.Errorf("listing reviews of %s pull request %d: %w", repo.GetFullName(), pr.GetNumber(), err)
 		}
 
 		reviewsByPR[prKey] = reviews
@@ -84,6 +88,7 @@ func ProcessOpenPullRequests(prs []*github.PullRequest, reviews map[int64][]*git
 }
 
 // GatherReviewsAndComments orchestrates fetching reviews and comments before producing the enriched slice.
+// It fails when either cannot be read: policies would take a pull request for one without them.
 func (l *GithubReposPlugin) GatherReviewsAndComments(ctx context.Context, repo *github.Repository, prs []*github.PullRequest) ([]*OpenPullRequest, error) {
 	if len(prs) == 0 {
 		return nil, nil
@@ -91,14 +96,12 @@ func (l *GithubReposPlugin) GatherReviewsAndComments(ctx context.Context, repo *
 
 	reviewsByPR, err := l.FetchPullRequestReviews(ctx, repo, prs)
 	if err != nil {
-		l.Logger.Error("failed to fetch pull request reviews", "error", err)
-		return ProcessOpenPullRequests(prs, nil, nil), nil
+		return nil, err
 	}
 
 	threadsByReview, err := l.FetchReviewThreads(ctx, prs, reviewsByPR)
 	if err != nil {
-		l.Logger.Error("failed to fetch pull request review threads", "error", err)
-		return ProcessOpenPullRequests(prs, reviewsByPR, nil), nil
+		return nil, fmt.Errorf("reading review threads of %s: %w", repo.GetFullName(), err)
 	}
 
 	return ProcessOpenPullRequests(prs, reviewsByPR, threadsByReview), nil
@@ -151,9 +154,11 @@ func (l *GithubReposPlugin) FetchReviewThreads(ctx context.Context, prs []*githu
 			continue
 		}
 
-		threadList, err := l.fetchThreadsForPullRequest(ctx, prNodeID)
+		threadList, err := retryGitHub(ctx, l, "ReviewThreads", []any{"pull_request", pr.GetNumber()}, func() ([]*PullRequestReviewThread, error) {
+			return l.fetchThreadsForPullRequest(ctx, prNodeID)
+		})
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("pull request %d: %w", pr.GetNumber(), err)
 		}
 		if len(threadList) == 0 {
 			continue

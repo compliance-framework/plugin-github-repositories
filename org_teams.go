@@ -2,11 +2,13 @@ package main
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/google/go-github/v93/github"
 )
 
-// GatherOrgTeams returns organization teams and their member logins.
+// GatherOrgTeams returns organization teams and their member logins. It fails when the members of a
+// team cannot be read: without them, policies would report its members as people without a team.
 func (l *GithubReposPlugin) GatherOrgTeams(ctx context.Context) ([]*OrgTeam, error) {
 	opts := &github.ListOptions{
 		PerPage: 100,
@@ -29,10 +31,11 @@ func (l *GithubReposPlugin) GatherOrgTeams(ctx context.Context) ([]*OrgTeam, err
 				continue
 			}
 
-			members, err := l.listTeamMembers(ctx, team.GetSlug())
+			members, err := retryGitHub(ctx, l, "ListTeamMembersBySlug", []any{"team", team.GetSlug()}, func() ([]string, error) {
+				return l.listTeamMembers(ctx, team.GetSlug())
+			})
 			if err != nil {
-				l.Logger.Error("Could not get Team members for team", "team", team.GetSlug(), "error", err)
-				continue
+				return nil, fmt.Errorf("listing members of team %s/%s: %w", l.config.Organization, team.GetSlug(), err)
 			}
 
 			teams = append(teams, &OrgTeam{
@@ -64,10 +67,6 @@ func (l *GithubReposPlugin) listTeamMembers(ctx context.Context, teamSlug string
 	for {
 		members, resp, err := l.githubClient.Teams.ListTeamMembersBySlug(ctx, l.config.Organization, teamSlug, opts)
 		if err != nil {
-			if isPermissionError(err) {
-				l.Logger.Debug("Team members fetch skipped due to permissions", "org", l.config.Organization, "team", teamSlug, "error", err)
-				return nil, nil
-			}
 			return nil, err
 		}
 

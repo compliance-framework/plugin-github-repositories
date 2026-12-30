@@ -523,6 +523,9 @@ func evalRepoRoutes(t *testing.T, routes map[string]http.HandlerFunc, name strin
 	routes[prefix+"/rules/branches/main"] = pullRequestRules(t)
 	routes[prefix+"/pulls"] = jsonBody(t, []any{})
 	routes[prefix+"/releases/latest"] = status(t, http.StatusNotFound, "Not Found")
+	for _, path := range defaultCodeOwnerPaths {
+		routes[prefix+"/contents/"+path] = status(t, http.StatusNotFound, "Not Found")
+	}
 }
 
 // TestEvalSkipsReposWithFailedBranchLookupsAndReportsAll verifies a repo whose branch lookups fail
