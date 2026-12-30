@@ -1,0 +1,347 @@
+{
+  "apiVersion": "harness.ccf.dev/v1alpha1",
+  "kind": "EmulatorScope",
+  "plugin": "plugin-github-repositories",
+  "manifest": {
+    "commit": "0000000000000000000000000000000000000000",
+    "sha256": "22f810ddb1c64af53d7f7931b0d4da5bb1ca00639f90b47b954fd288e32de5b8"
+  },
+  "operations": [
+    {
+      "id": "repos/list-for-org",
+      "spec": "rest",
+      "use": "read",
+      "docs": "https://docs.github.com/rest/repos/repos#list-organization-repositories",
+      "pagination": "link-header",
+      "errors": [
+        401,
+        403,
+        404
+      ]
+    },
+    {
+      "id": "teams/list",
+      "spec": "rest",
+      "use": "read",
+      "docs": "https://docs.github.com/rest/teams/teams#list-teams",
+      "pagination": "link-header",
+      "errors": [
+        401,
+        403,
+        404
+      ]
+    },
+    {
+      "id": "teams/list-members-in-org",
+      "spec": "rest",
+      "use": "read",
+      "docs": "https://docs.github.com/rest/teams/members#list-team-members",
+      "pagination": "link-header",
+      "errors": [
+        401,
+        403,
+        404
+      ]
+    },
+    {
+      "id": "actions/list-repo-workflows",
+      "spec": "rest",
+      "use": "read",
+      "docs": "https://docs.github.com/rest/actions/workflows#list-repository-workflows",
+      "pagination": "link-header",
+      "errors": [
+        401,
+        403,
+        404
+      ]
+    },
+    {
+      "id": "actions/list-workflow-runs-for-repo",
+      "spec": "rest",
+      "use": "read",
+      "docs": "https://docs.github.com/rest/actions/workflow-runs#list-workflow-runs-for-a-repository",
+      "pagination": "link-header",
+      "stopsEarly": "the latest 100 runs of a repository, and the latest one of a dependency",
+      "errors": [
+        401,
+        403,
+        404
+      ]
+    },
+    {
+      "id": "repos/list-branches",
+      "spec": "rest",
+      "use": "read",
+      "docs": "https://docs.github.com/rest/branches/branches#list-branches",
+      "pagination": "link-header",
+      "errors": [
+        401,
+        403,
+        404
+      ]
+    },
+    {
+      "id": "repos/get-branch-protection",
+      "spec": "rest",
+      "use": "read",
+      "docs": "https://docs.github.com/rest/branches/branch-protection#get-branch-protection",
+      "pagination": "none",
+      "errors": [
+        401,
+        403,
+        404
+      ]
+    },
+    {
+      "id": "repos/get-branch-rules",
+      "spec": "rest",
+      "use": "read",
+      "docs": "https://docs.github.com/rest/repos/rules#get-rules-for-a-branch",
+      "pagination": "link-header",
+      "errors": [
+        401,
+        403,
+        404
+      ]
+    },
+    {
+      "id": "dependency-graph/export-sbom",
+      "spec": "rest",
+      "use": "read",
+      "docs": "https://docs.github.com/rest/dependency-graph/sboms#export-a-software-bill-of-materials-sbom-for-a-repository",
+      "pagination": "none",
+      "errors": [
+        401,
+        403,
+        404
+      ]
+    },
+    {
+      "id": "pulls/list",
+      "spec": "rest",
+      "use": "read",
+      "docs": "https://docs.github.com/rest/pulls/pulls#list-pull-requests",
+      "pagination": "link-header",
+      "errors": [
+        401,
+        403,
+        404
+      ]
+    },
+    {
+      "id": "pulls/list-reviews",
+      "spec": "rest",
+      "use": "read",
+      "docs": "https://docs.github.com/rest/pulls/reviews#list-reviews-for-a-pull-request",
+      "pagination": "link-header",
+      "errors": [
+        401,
+        403,
+        404
+      ]
+    },
+    {
+      "id": "repos/get-latest-release",
+      "spec": "rest",
+      "use": "read",
+      "docs": "https://docs.github.com/rest/releases/releases#get-the-latest-release",
+      "pagination": "none",
+      "errors": [
+        401,
+        403,
+        404
+      ]
+    },
+    {
+      "id": "repos/get-content",
+      "spec": "rest",
+      "use": "read",
+      "docs": "https://docs.github.com/rest/repos/contents#get-repository-content",
+      "pagination": "none",
+      "errors": [
+        401,
+        403,
+        404
+      ]
+    },
+    {
+      "id": "repos/list-deployments",
+      "spec": "rest",
+      "use": "read",
+      "docs": "https://docs.github.com/rest/deployments/deployments#list-deployments",
+      "pagination": "link-header",
+      "errors": [
+        401,
+        403,
+        404
+      ]
+    },
+    {
+      "id": "repos/list-deployment-statuses",
+      "spec": "rest",
+      "use": "read",
+      "docs": "https://docs.github.com/rest/deployments/statuses#list-deployment-statuses",
+      "pagination": "link-header",
+      "stopsEarly": "the latest 100 statuses of a deployment, newest first",
+      "errors": [
+        401,
+        403,
+        404
+      ]
+    },
+    {
+      "id": "repos/list-collaborators",
+      "spec": "rest",
+      "use": "read",
+      "docs": "https://docs.github.com/rest/collaborators/collaborators#list-repository-collaborators",
+      "pagination": "link-header",
+      "errors": [
+        401,
+        403,
+        404
+      ]
+    },
+    {
+      "id": "repos/list-teams",
+      "spec": "rest",
+      "use": "read",
+      "docs": "https://docs.github.com/rest/repos/repos#list-repository-teams",
+      "pagination": "link-header",
+      "errors": [
+        401,
+        403,
+        404
+      ]
+    },
+    {
+      "id": "repos/get-all-environments",
+      "spec": "rest",
+      "use": "read",
+      "docs": "https://docs.github.com/rest/deployments/environments#list-environments",
+      "pagination": "link-header",
+      "errors": [
+        401,
+        403,
+        404
+      ]
+    },
+    {
+      "id": "repos/get-environment",
+      "spec": "rest",
+      "use": "read",
+      "docs": "https://docs.github.com/rest/deployments/environments#get-an-environment",
+      "pagination": "none",
+      "errors": [
+        401,
+        403,
+        404
+      ]
+    },
+    {
+      "id": "repos/get",
+      "spec": "rest",
+      "use": "read",
+      "docs": "https://docs.github.com/rest/repos/repos#get-a-repository",
+      "pagination": "none",
+      "errors": [
+        401,
+        403,
+        404
+      ]
+    },
+    {
+      "id": "repos/list-commits",
+      "spec": "rest",
+      "use": "read",
+      "docs": "https://docs.github.com/rest/commits/commits#list-commits",
+      "pagination": "link-header",
+      "stopsEarly": "only the latest commit of a dependency is read",
+      "errors": [
+        401,
+        403,
+        404
+      ]
+    },
+    {
+      "id": "licenses/get-for-repo",
+      "spec": "rest",
+      "use": "read",
+      "docs": "https://docs.github.com/rest/licenses/licenses#get-the-license-for-a-repository",
+      "pagination": "none",
+      "errors": [
+        401,
+        403,
+        404
+      ]
+    },
+    {
+      "id": "issues/list-for-repo",
+      "spec": "rest",
+      "use": "read",
+      "docs": "https://docs.github.com/rest/issues/issues#list-repository-issues",
+      "pagination": "link-header",
+      "stopsEarly": "at most 100 open and 100 closed issues of a dependency are read, and the input says when there are more",
+      "errors": [
+        401,
+        403,
+        404
+      ]
+    },
+    {
+      "id": "issues/list-comments",
+      "spec": "rest",
+      "use": "read",
+      "docs": "https://docs.github.com/rest/issues/comments#list-issue-comments",
+      "pagination": "link-header",
+      "stopsEarly": "the first 100 comments have the first answer to a pull request",
+      "errors": [
+        401,
+        403,
+        404
+      ]
+    },
+    {
+      "id": "Query.node",
+      "spec": "graphql",
+      "use": "read",
+      "docs": "https://docs.github.com/en/graphql/reference/queries#node",
+      "pagination": "none",
+      "fields": [
+        "PullRequest.reviewThreads",
+        "PullRequestReviewThread.comments",
+        "PullRequestReviewComment.author",
+        "PullRequestReviewComment.replyTo",
+        "PullRequestReviewComment.pullRequestReview"
+      ],
+      "errors": [
+        401
+      ]
+    },
+    {
+      "id": "apps/create-installation-access-token",
+      "spec": "rest",
+      "use": "auth",
+      "docs": "https://docs.github.com/rest/apps/apps#create-an-installation-access-token-for-an-app",
+      "pagination": "none",
+      "errors": [
+        401,
+        403,
+        404,
+        422
+      ]
+    }
+  ],
+  "requests": {
+    "tokenExchange": {
+      "github-app": "apps/create-installation-access-token"
+    }
+  },
+  "auth": [
+    "pat",
+    "github-app"
+  ],
+  "faults": [
+    "rate-limit",
+    "server-error"
+  ]
+}

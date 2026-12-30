@@ -25,8 +25,36 @@ jobs:
     permissions:
       contents: read
 
+  # The emulator of the GitHub API. No step needs a credential.
+  emulator:
+    if: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.state == 'closed') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: emulator/go.mod
+          cache-dependency-path: "**/go.sum"
+      - name: Check that go.mod and go.sum are tidy
+        run: go -C emulator mod tidy -diff
+      - name: Check the contract files
+        run: |
+          go -C emulator tool harness spec verify --dir .
+          go -C emulator tool harness scope check --dir .
+      - name: Test the emulator
+        run: |
+          go -C emulator vet ./...
+          go -C emulator test ./...
+      - name: Conformance
+        run: go -C emulator tool harness conformance run --dir .
+
   notify:
-    needs: [ci, release-checks]
+    needs: [ci, release-checks, emulator]
     if: always()
     uses: compliance-framework/workflows/.github/workflows/notify-failure.yml@a7d631a9ed7e52407825e03904b15ec6715c95dc # v1.10.0
     with:

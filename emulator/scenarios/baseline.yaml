@@ -1,0 +1,3397 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: baseline
+  description: example-org/app is a repository that every policy passes, and example-org/tools differs from it in most things
+clock: "2026-01-15T12:00:00Z"
+# $ago is a time before the start of the emulator, because the policies ask how old something is.
+state:
+  organization:
+  - object:
+      login: example-org
+  - object:
+      login: upstream
+  - object:
+      login: other-org
+  # app and tools are collected, and those called attic are archived. The go.mod of app requires upstream/lib.
+  repository:
+  - parent: example-org
+    object:
+      id:
+        $id: repository:example-org/app
+      node_id:
+        $id: repository:example-org/app
+      name: app
+      full_name: example-org/app
+      owner: &user-example-org-organization
+        login: example-org
+        id:
+          $id: team_member:example-org
+        node_id:
+          $id: team_member:example-org
+        avatar_url: https://avatars.githubusercontent.com/u/1
+        gravatar_id: ''
+        url: https://api.github.com/users/example-org
+        html_url: https://github.com/example-org
+        followers_url: https://api.github.com/users/example-org/followers
+        following_url: https://api.github.com/users/example-org/following{/other_user}
+        gists_url: https://api.github.com/users/example-org/gists{/gist_id}
+        starred_url: https://api.github.com/users/example-org/starred{/owner}{/repo}
+        subscriptions_url: https://api.github.com/users/example-org/subscriptions
+        organizations_url: https://api.github.com/users/example-org/orgs
+        repos_url: https://api.github.com/users/example-org/repos
+        events_url: https://api.github.com/users/example-org/events{/privacy}
+        received_events_url: https://api.github.com/users/example-org/received_events
+        type: Organization
+        site_admin: false
+      private: true
+      html_url: https://github.com/example-org/app
+      description: A made-up repository
+      fork: false
+      url: https://api.github.com/repos/example-org/app
+      archive_url: https://api.github.com/repos/example-org/app/{archive_format}{/ref}
+      assignees_url: https://api.github.com/repos/example-org/app/assignees{/user}
+      blobs_url: https://api.github.com/repos/example-org/app/git/blobs{/sha}
+      branches_url: https://api.github.com/repos/example-org/app/branches{/branch}
+      collaborators_url: https://api.github.com/repos/example-org/app/collaborators{/collaborator}
+      comments_url: https://api.github.com/repos/example-org/app/comments{/number}
+      commits_url: https://api.github.com/repos/example-org/app/commits{/sha}
+      compare_url: https://api.github.com/repos/example-org/app/compare/{base}...{head}
+      contents_url: https://api.github.com/repos/example-org/app/contents/{+path}
+      contributors_url: https://api.github.com/repos/example-org/app/contributors
+      deployments_url: https://api.github.com/repos/example-org/app/deployments
+      downloads_url: https://api.github.com/repos/example-org/app/downloads
+      events_url: https://api.github.com/repos/example-org/app/events
+      forks_url: https://api.github.com/repos/example-org/app/forks
+      git_commits_url: https://api.github.com/repos/example-org/app/git/commits{/sha}
+      git_refs_url: https://api.github.com/repos/example-org/app/git/refs{/sha}
+      git_tags_url: https://api.github.com/repos/example-org/app/git/tags{/sha}
+      issue_comment_url: https://api.github.com/repos/example-org/app/issues/comments{/number}
+      issue_events_url: https://api.github.com/repos/example-org/app/issues/events{/number}
+      issues_url: https://api.github.com/repos/example-org/app/issues{/number}
+      keys_url: https://api.github.com/repos/example-org/app/keys{/key_id}
+      labels_url: https://api.github.com/repos/example-org/app/labels{/name}
+      languages_url: https://api.github.com/repos/example-org/app/languages
+      merges_url: https://api.github.com/repos/example-org/app/merges
+      milestones_url: https://api.github.com/repos/example-org/app/milestones{/number}
+      notifications_url: https://api.github.com/repos/example-org/app/notifications{?since,all,participating}
+      pulls_url: https://api.github.com/repos/example-org/app/pulls{/number}
+      releases_url: https://api.github.com/repos/example-org/app/releases{/id}
+      stargazers_url: https://api.github.com/repos/example-org/app/stargazers
+      statuses_url: https://api.github.com/repos/example-org/app/statuses/{sha}
+      subscribers_url: https://api.github.com/repos/example-org/app/subscribers
+      subscription_url: https://api.github.com/repos/example-org/app/subscription
+      tags_url: https://api.github.com/repos/example-org/app/tags
+      teams_url: https://api.github.com/repos/example-org/app/teams
+      trees_url: https://api.github.com/repos/example-org/app/git/trees{/sha}
+      hooks_url: https://api.github.com/repos/example-org/app/hooks
+      git_url: git://github.com/example-org/app.git
+      ssh_url: git@github.com:example-org/app.git
+      clone_url: https://github.com/example-org/app.git
+      mirror_url: null
+      svn_url: https://github.com/example-org/app
+      homepage: null
+      language: Go
+      forks_count: 0
+      stargazers_count: 0
+      watchers_count: 0
+      size: 100
+      default_branch: main
+      open_issues_count: 2
+      has_issues: true
+      has_projects: false
+      has_wiki: false
+      has_pages: false
+      has_discussions: false
+      archived: false
+      disabled: false
+      pushed_at:
+        $ago: 24h
+      created_at: '2024-03-01T09:00:00Z'
+      updated_at:
+        $ago: 24h
+      subscribers_count: 1
+      network_count: 0
+      license:
+        key: mit
+        name: MIT License
+        spdx_id: MIT
+        url: https://api.github.com/licenses/mit
+        node_id: MDc6TGljZW5zZW1pdA
+      forks: 0
+      open_issues: 2
+      watchers: 0
+      security_and_analysis:
+        dependabot_security_updates:
+          status: enabled
+        secret_scanning:
+          status: enabled
+        secret_scanning_push_protection:
+          status: enabled
+  - parent: example-org
+    object:
+      id:
+        $id: repository:example-org/tools
+      node_id:
+        $id: repository:example-org/tools
+      name: tools
+      full_name: example-org/tools
+      owner: *user-example-org-organization
+      private: false
+      html_url: https://github.com/example-org/tools
+      description: A made-up repository
+      fork: false
+      url: https://api.github.com/repos/example-org/tools
+      archive_url: https://api.github.com/repos/example-org/tools/{archive_format}{/ref}
+      assignees_url: https://api.github.com/repos/example-org/tools/assignees{/user}
+      blobs_url: https://api.github.com/repos/example-org/tools/git/blobs{/sha}
+      branches_url: https://api.github.com/repos/example-org/tools/branches{/branch}
+      collaborators_url: https://api.github.com/repos/example-org/tools/collaborators{/collaborator}
+      comments_url: https://api.github.com/repos/example-org/tools/comments{/number}
+      commits_url: https://api.github.com/repos/example-org/tools/commits{/sha}
+      compare_url: https://api.github.com/repos/example-org/tools/compare/{base}...{head}
+      contents_url: https://api.github.com/repos/example-org/tools/contents/{+path}
+      contributors_url: https://api.github.com/repos/example-org/tools/contributors
+      deployments_url: https://api.github.com/repos/example-org/tools/deployments
+      downloads_url: https://api.github.com/repos/example-org/tools/downloads
+      events_url: https://api.github.com/repos/example-org/tools/events
+      forks_url: https://api.github.com/repos/example-org/tools/forks
+      git_commits_url: https://api.github.com/repos/example-org/tools/git/commits{/sha}
+      git_refs_url: https://api.github.com/repos/example-org/tools/git/refs{/sha}
+      git_tags_url: https://api.github.com/repos/example-org/tools/git/tags{/sha}
+      issue_comment_url: https://api.github.com/repos/example-org/tools/issues/comments{/number}
+      issue_events_url: https://api.github.com/repos/example-org/tools/issues/events{/number}
+      issues_url: https://api.github.com/repos/example-org/tools/issues{/number}
+      keys_url: https://api.github.com/repos/example-org/tools/keys{/key_id}
+      labels_url: https://api.github.com/repos/example-org/tools/labels{/name}
+      languages_url: https://api.github.com/repos/example-org/tools/languages
+      merges_url: https://api.github.com/repos/example-org/tools/merges
+      milestones_url: https://api.github.com/repos/example-org/tools/milestones{/number}
+      notifications_url: https://api.github.com/repos/example-org/tools/notifications{?since,all,participating}
+      pulls_url: https://api.github.com/repos/example-org/tools/pulls{/number}
+      releases_url: https://api.github.com/repos/example-org/tools/releases{/id}
+      stargazers_url: https://api.github.com/repos/example-org/tools/stargazers
+      statuses_url: https://api.github.com/repos/example-org/tools/statuses/{sha}
+      subscribers_url: https://api.github.com/repos/example-org/tools/subscribers
+      subscription_url: https://api.github.com/repos/example-org/tools/subscription
+      tags_url: https://api.github.com/repos/example-org/tools/tags
+      teams_url: https://api.github.com/repos/example-org/tools/teams
+      trees_url: https://api.github.com/repos/example-org/tools/git/trees{/sha}
+      hooks_url: https://api.github.com/repos/example-org/tools/hooks
+      git_url: git://github.com/example-org/tools.git
+      ssh_url: git@github.com:example-org/tools.git
+      clone_url: https://github.com/example-org/tools.git
+      mirror_url: null
+      svn_url: https://github.com/example-org/tools
+      homepage: null
+      language: Go
+      forks_count: 0
+      stargazers_count: 0
+      watchers_count: 0
+      size: 100
+      default_branch: main
+      open_issues_count: 2
+      has_issues: true
+      has_projects: false
+      has_wiki: false
+      has_pages: false
+      has_discussions: false
+      archived: false
+      disabled: false
+      pushed_at:
+        $ago: 24h
+      created_at: '2023-03-01T09:00:00Z'
+      updated_at:
+        $ago: 24h
+      subscribers_count: 1
+      network_count: 0
+      license: null
+      forks: 0
+      open_issues: 2
+      watchers: 0
+      security_and_analysis:
+        dependabot_security_updates:
+          status: disabled
+        secret_scanning:
+          status: disabled
+        secret_scanning_push_protection:
+          status: disabled
+  - parent: example-org
+    object:
+      id:
+        $id: repository:example-org/attic
+      node_id:
+        $id: repository:example-org/attic
+      name: attic
+      full_name: example-org/attic
+      owner: *user-example-org-organization
+      private: true
+      html_url: https://github.com/example-org/attic
+      description: A made-up repository
+      fork: false
+      url: https://api.github.com/repos/example-org/attic
+      archive_url: https://api.github.com/repos/example-org/attic/{archive_format}{/ref}
+      assignees_url: https://api.github.com/repos/example-org/attic/assignees{/user}
+      blobs_url: https://api.github.com/repos/example-org/attic/git/blobs{/sha}
+      branches_url: https://api.github.com/repos/example-org/attic/branches{/branch}
+      collaborators_url: https://api.github.com/repos/example-org/attic/collaborators{/collaborator}
+      comments_url: https://api.github.com/repos/example-org/attic/comments{/number}
+      commits_url: https://api.github.com/repos/example-org/attic/commits{/sha}
+      compare_url: https://api.github.com/repos/example-org/attic/compare/{base}...{head}
+      contents_url: https://api.github.com/repos/example-org/attic/contents/{+path}
+      contributors_url: https://api.github.com/repos/example-org/attic/contributors
+      deployments_url: https://api.github.com/repos/example-org/attic/deployments
+      downloads_url: https://api.github.com/repos/example-org/attic/downloads
+      events_url: https://api.github.com/repos/example-org/attic/events
+      forks_url: https://api.github.com/repos/example-org/attic/forks
+      git_commits_url: https://api.github.com/repos/example-org/attic/git/commits{/sha}
+      git_refs_url: https://api.github.com/repos/example-org/attic/git/refs{/sha}
+      git_tags_url: https://api.github.com/repos/example-org/attic/git/tags{/sha}
+      issue_comment_url: https://api.github.com/repos/example-org/attic/issues/comments{/number}
+      issue_events_url: https://api.github.com/repos/example-org/attic/issues/events{/number}
+      issues_url: https://api.github.com/repos/example-org/attic/issues{/number}
+      keys_url: https://api.github.com/repos/example-org/attic/keys{/key_id}
+      labels_url: https://api.github.com/repos/example-org/attic/labels{/name}
+      languages_url: https://api.github.com/repos/example-org/attic/languages
+      merges_url: https://api.github.com/repos/example-org/attic/merges
+      milestones_url: https://api.github.com/repos/example-org/attic/milestones{/number}
+      notifications_url: https://api.github.com/repos/example-org/attic/notifications{?since,all,participating}
+      pulls_url: https://api.github.com/repos/example-org/attic/pulls{/number}
+      releases_url: https://api.github.com/repos/example-org/attic/releases{/id}
+      stargazers_url: https://api.github.com/repos/example-org/attic/stargazers
+      statuses_url: https://api.github.com/repos/example-org/attic/statuses/{sha}
+      subscribers_url: https://api.github.com/repos/example-org/attic/subscribers
+      subscription_url: https://api.github.com/repos/example-org/attic/subscription
+      tags_url: https://api.github.com/repos/example-org/attic/tags
+      teams_url: https://api.github.com/repos/example-org/attic/teams
+      trees_url: https://api.github.com/repos/example-org/attic/git/trees{/sha}
+      hooks_url: https://api.github.com/repos/example-org/attic/hooks
+      git_url: git://github.com/example-org/attic.git
+      ssh_url: git@github.com:example-org/attic.git
+      clone_url: https://github.com/example-org/attic.git
+      mirror_url: null
+      svn_url: https://github.com/example-org/attic
+      homepage: null
+      language: Go
+      forks_count: 0
+      stargazers_count: 0
+      watchers_count: 0
+      size: 100
+      default_branch: main
+      open_issues_count: 2
+      has_issues: true
+      has_projects: false
+      has_wiki: false
+      has_pages: false
+      has_discussions: false
+      archived: true
+      disabled: false
+      pushed_at:
+        $ago: 24h
+      created_at: '2020-03-01T09:00:00Z'
+      updated_at:
+        $ago: 24h
+      subscribers_count: 1
+      network_count: 0
+      license:
+        key: mit
+        name: MIT License
+        spdx_id: MIT
+        url: https://api.github.com/licenses/mit
+        node_id: MDc6TGljZW5zZW1pdA
+      forks: 0
+      open_issues: 2
+      watchers: 0
+  - parent: example-org
+    repeat: 2
+    object:
+      id:
+        $id: repository:example-org/attic-{{n}}
+      node_id:
+        $id: repository:example-org/attic-{{n}}
+      name: attic-{{n}}
+      full_name: example-org/attic-{{n}}
+      owner: *user-example-org-organization
+      private: true
+      html_url: https://github.com/example-org/attic-{{n}}
+      description: A made-up repository
+      fork: false
+      url: https://api.github.com/repos/example-org/attic-{{n}}
+      archive_url: https://api.github.com/repos/example-org/attic-{{n}}/{archive_format}{/ref}
+      assignees_url: https://api.github.com/repos/example-org/attic-{{n}}/assignees{/user}
+      blobs_url: https://api.github.com/repos/example-org/attic-{{n}}/git/blobs{/sha}
+      branches_url: https://api.github.com/repos/example-org/attic-{{n}}/branches{/branch}
+      collaborators_url: https://api.github.com/repos/example-org/attic-{{n}}/collaborators{/collaborator}
+      comments_url: https://api.github.com/repos/example-org/attic-{{n}}/comments{/number}
+      commits_url: https://api.github.com/repos/example-org/attic-{{n}}/commits{/sha}
+      compare_url: https://api.github.com/repos/example-org/attic-{{n}}/compare/{base}...{head}
+      contents_url: https://api.github.com/repos/example-org/attic-{{n}}/contents/{+path}
+      contributors_url: https://api.github.com/repos/example-org/attic-{{n}}/contributors
+      deployments_url: https://api.github.com/repos/example-org/attic-{{n}}/deployments
+      downloads_url: https://api.github.com/repos/example-org/attic-{{n}}/downloads
+      events_url: https://api.github.com/repos/example-org/attic-{{n}}/events
+      forks_url: https://api.github.com/repos/example-org/attic-{{n}}/forks
+      git_commits_url: https://api.github.com/repos/example-org/attic-{{n}}/git/commits{/sha}
+      git_refs_url: https://api.github.com/repos/example-org/attic-{{n}}/git/refs{/sha}
+      git_tags_url: https://api.github.com/repos/example-org/attic-{{n}}/git/tags{/sha}
+      issue_comment_url: https://api.github.com/repos/example-org/attic-{{n}}/issues/comments{/number}
+      issue_events_url: https://api.github.com/repos/example-org/attic-{{n}}/issues/events{/number}
+      issues_url: https://api.github.com/repos/example-org/attic-{{n}}/issues{/number}
+      keys_url: https://api.github.com/repos/example-org/attic-{{n}}/keys{/key_id}
+      labels_url: https://api.github.com/repos/example-org/attic-{{n}}/labels{/name}
+      languages_url: https://api.github.com/repos/example-org/attic-{{n}}/languages
+      merges_url: https://api.github.com/repos/example-org/attic-{{n}}/merges
+      milestones_url: https://api.github.com/repos/example-org/attic-{{n}}/milestones{/number}
+      notifications_url: https://api.github.com/repos/example-org/attic-{{n}}/notifications{?since,all,participating}
+      pulls_url: https://api.github.com/repos/example-org/attic-{{n}}/pulls{/number}
+      releases_url: https://api.github.com/repos/example-org/attic-{{n}}/releases{/id}
+      stargazers_url: https://api.github.com/repos/example-org/attic-{{n}}/stargazers
+      statuses_url: https://api.github.com/repos/example-org/attic-{{n}}/statuses/{sha}
+      subscribers_url: https://api.github.com/repos/example-org/attic-{{n}}/subscribers
+      subscription_url: https://api.github.com/repos/example-org/attic-{{n}}/subscription
+      tags_url: https://api.github.com/repos/example-org/attic-{{n}}/tags
+      teams_url: https://api.github.com/repos/example-org/attic-{{n}}/teams
+      trees_url: https://api.github.com/repos/example-org/attic-{{n}}/git/trees{/sha}
+      hooks_url: https://api.github.com/repos/example-org/attic-{{n}}/hooks
+      git_url: git://github.com/example-org/attic-{{n}}.git
+      ssh_url: git@github.com:example-org/attic-{{n}}.git
+      clone_url: https://github.com/example-org/attic-{{n}}.git
+      mirror_url: null
+      svn_url: https://github.com/example-org/attic-{{n}}
+      homepage: null
+      language: Go
+      forks_count: 0
+      stargazers_count: 0
+      watchers_count: 0
+      size: 100
+      default_branch: main
+      open_issues_count: 2
+      has_issues: true
+      has_projects: false
+      has_wiki: false
+      has_pages: false
+      has_discussions: false
+      archived: true
+      disabled: false
+      pushed_at:
+        $ago: 24h
+      created_at: '2020-03-01T09:00:00Z'
+      updated_at:
+        $ago: 24h
+      subscribers_count: 1
+      network_count: 0
+      license:
+        key: mit
+        name: MIT License
+        spdx_id: MIT
+        url: https://api.github.com/licenses/mit
+        node_id: MDc6TGljZW5zZW1pdA
+      forks: 0
+      open_issues: 2
+      watchers: 0
+  - parent: upstream
+    object:
+      id:
+        $id: repository:upstream/lib
+      node_id:
+        $id: repository:upstream/lib
+      name: lib
+      full_name: upstream/lib
+      owner: &user-upstream-organization
+        login: upstream
+        id:
+          $id: team_member:upstream
+        node_id:
+          $id: team_member:upstream
+        avatar_url: https://avatars.githubusercontent.com/u/1
+        gravatar_id: ''
+        url: https://api.github.com/users/upstream
+        html_url: https://github.com/upstream
+        followers_url: https://api.github.com/users/upstream/followers
+        following_url: https://api.github.com/users/upstream/following{/other_user}
+        gists_url: https://api.github.com/users/upstream/gists{/gist_id}
+        starred_url: https://api.github.com/users/upstream/starred{/owner}{/repo}
+        subscriptions_url: https://api.github.com/users/upstream/subscriptions
+        organizations_url: https://api.github.com/users/upstream/orgs
+        repos_url: https://api.github.com/users/upstream/repos
+        events_url: https://api.github.com/users/upstream/events{/privacy}
+        received_events_url: https://api.github.com/users/upstream/received_events
+        type: Organization
+        site_admin: false
+      private: false
+      html_url: https://github.com/upstream/lib
+      description: A made-up repository
+      fork: false
+      url: https://api.github.com/repos/upstream/lib
+      archive_url: https://api.github.com/repos/upstream/lib/{archive_format}{/ref}
+      assignees_url: https://api.github.com/repos/upstream/lib/assignees{/user}
+      blobs_url: https://api.github.com/repos/upstream/lib/git/blobs{/sha}
+      branches_url: https://api.github.com/repos/upstream/lib/branches{/branch}
+      collaborators_url: https://api.github.com/repos/upstream/lib/collaborators{/collaborator}
+      comments_url: https://api.github.com/repos/upstream/lib/comments{/number}
+      commits_url: https://api.github.com/repos/upstream/lib/commits{/sha}
+      compare_url: https://api.github.com/repos/upstream/lib/compare/{base}...{head}
+      contents_url: https://api.github.com/repos/upstream/lib/contents/{+path}
+      contributors_url: https://api.github.com/repos/upstream/lib/contributors
+      deployments_url: https://api.github.com/repos/upstream/lib/deployments
+      downloads_url: https://api.github.com/repos/upstream/lib/downloads
+      events_url: https://api.github.com/repos/upstream/lib/events
+      forks_url: https://api.github.com/repos/upstream/lib/forks
+      git_commits_url: https://api.github.com/repos/upstream/lib/git/commits{/sha}
+      git_refs_url: https://api.github.com/repos/upstream/lib/git/refs{/sha}
+      git_tags_url: https://api.github.com/repos/upstream/lib/git/tags{/sha}
+      issue_comment_url: https://api.github.com/repos/upstream/lib/issues/comments{/number}
+      issue_events_url: https://api.github.com/repos/upstream/lib/issues/events{/number}
+      issues_url: https://api.github.com/repos/upstream/lib/issues{/number}
+      keys_url: https://api.github.com/repos/upstream/lib/keys{/key_id}
+      labels_url: https://api.github.com/repos/upstream/lib/labels{/name}
+      languages_url: https://api.github.com/repos/upstream/lib/languages
+      merges_url: https://api.github.com/repos/upstream/lib/merges
+      milestones_url: https://api.github.com/repos/upstream/lib/milestones{/number}
+      notifications_url: https://api.github.com/repos/upstream/lib/notifications{?since,all,participating}
+      pulls_url: https://api.github.com/repos/upstream/lib/pulls{/number}
+      releases_url: https://api.github.com/repos/upstream/lib/releases{/id}
+      stargazers_url: https://api.github.com/repos/upstream/lib/stargazers
+      statuses_url: https://api.github.com/repos/upstream/lib/statuses/{sha}
+      subscribers_url: https://api.github.com/repos/upstream/lib/subscribers
+      subscription_url: https://api.github.com/repos/upstream/lib/subscription
+      tags_url: https://api.github.com/repos/upstream/lib/tags
+      teams_url: https://api.github.com/repos/upstream/lib/teams
+      trees_url: https://api.github.com/repos/upstream/lib/git/trees{/sha}
+      hooks_url: https://api.github.com/repos/upstream/lib/hooks
+      git_url: git://github.com/upstream/lib.git
+      ssh_url: git@github.com:upstream/lib.git
+      clone_url: https://github.com/upstream/lib.git
+      mirror_url: null
+      svn_url: https://github.com/upstream/lib
+      homepage: null
+      language: Go
+      forks_count: 0
+      stargazers_count: 0
+      watchers_count: 0
+      size: 100
+      default_branch: main
+      open_issues_count: 2
+      has_issues: true
+      has_projects: false
+      has_wiki: false
+      has_pages: false
+      has_discussions: false
+      archived: false
+      disabled: false
+      pushed_at:
+        $ago: 24h
+      created_at: '2019-03-01T09:00:00Z'
+      updated_at:
+        $ago: 24h
+      subscribers_count: 1
+      network_count: 0
+      license:
+        key: mit
+        name: MIT License
+        spdx_id: MIT
+        url: https://api.github.com/licenses/mit
+        node_id: MDc6TGljZW5zZW1pdA
+      forks: 0
+      open_issues: 2
+      watchers: 0
+  - parent: other-org
+    object:
+      id:
+        $id: repository:other-org/elsewhere
+      node_id:
+        $id: repository:other-org/elsewhere
+      name: elsewhere
+      full_name: other-org/elsewhere
+      owner:
+        login: other-org
+        id:
+          $id: team_member:other-org
+        node_id:
+          $id: team_member:other-org
+        avatar_url: https://avatars.githubusercontent.com/u/1
+        gravatar_id: ''
+        url: https://api.github.com/users/other-org
+        html_url: https://github.com/other-org
+        followers_url: https://api.github.com/users/other-org/followers
+        following_url: https://api.github.com/users/other-org/following{/other_user}
+        gists_url: https://api.github.com/users/other-org/gists{/gist_id}
+        starred_url: https://api.github.com/users/other-org/starred{/owner}{/repo}
+        subscriptions_url: https://api.github.com/users/other-org/subscriptions
+        organizations_url: https://api.github.com/users/other-org/orgs
+        repos_url: https://api.github.com/users/other-org/repos
+        events_url: https://api.github.com/users/other-org/events{/privacy}
+        received_events_url: https://api.github.com/users/other-org/received_events
+        type: Organization
+        site_admin: false
+      private: true
+      html_url: https://github.com/other-org/elsewhere
+      description: A made-up repository
+      fork: false
+      url: https://api.github.com/repos/other-org/elsewhere
+      archive_url: https://api.github.com/repos/other-org/elsewhere/{archive_format}{/ref}
+      assignees_url: https://api.github.com/repos/other-org/elsewhere/assignees{/user}
+      blobs_url: https://api.github.com/repos/other-org/elsewhere/git/blobs{/sha}
+      branches_url: https://api.github.com/repos/other-org/elsewhere/branches{/branch}
+      collaborators_url: https://api.github.com/repos/other-org/elsewhere/collaborators{/collaborator}
+      comments_url: https://api.github.com/repos/other-org/elsewhere/comments{/number}
+      commits_url: https://api.github.com/repos/other-org/elsewhere/commits{/sha}
+      compare_url: https://api.github.com/repos/other-org/elsewhere/compare/{base}...{head}
+      contents_url: https://api.github.com/repos/other-org/elsewhere/contents/{+path}
+      contributors_url: https://api.github.com/repos/other-org/elsewhere/contributors
+      deployments_url: https://api.github.com/repos/other-org/elsewhere/deployments
+      downloads_url: https://api.github.com/repos/other-org/elsewhere/downloads
+      events_url: https://api.github.com/repos/other-org/elsewhere/events
+      forks_url: https://api.github.com/repos/other-org/elsewhere/forks
+      git_commits_url: https://api.github.com/repos/other-org/elsewhere/git/commits{/sha}
+      git_refs_url: https://api.github.com/repos/other-org/elsewhere/git/refs{/sha}
+      git_tags_url: https://api.github.com/repos/other-org/elsewhere/git/tags{/sha}
+      issue_comment_url: https://api.github.com/repos/other-org/elsewhere/issues/comments{/number}
+      issue_events_url: https://api.github.com/repos/other-org/elsewhere/issues/events{/number}
+      issues_url: https://api.github.com/repos/other-org/elsewhere/issues{/number}
+      keys_url: https://api.github.com/repos/other-org/elsewhere/keys{/key_id}
+      labels_url: https://api.github.com/repos/other-org/elsewhere/labels{/name}
+      languages_url: https://api.github.com/repos/other-org/elsewhere/languages
+      merges_url: https://api.github.com/repos/other-org/elsewhere/merges
+      milestones_url: https://api.github.com/repos/other-org/elsewhere/milestones{/number}
+      notifications_url: https://api.github.com/repos/other-org/elsewhere/notifications{?since,all,participating}
+      pulls_url: https://api.github.com/repos/other-org/elsewhere/pulls{/number}
+      releases_url: https://api.github.com/repos/other-org/elsewhere/releases{/id}
+      stargazers_url: https://api.github.com/repos/other-org/elsewhere/stargazers
+      statuses_url: https://api.github.com/repos/other-org/elsewhere/statuses/{sha}
+      subscribers_url: https://api.github.com/repos/other-org/elsewhere/subscribers
+      subscription_url: https://api.github.com/repos/other-org/elsewhere/subscription
+      tags_url: https://api.github.com/repos/other-org/elsewhere/tags
+      teams_url: https://api.github.com/repos/other-org/elsewhere/teams
+      trees_url: https://api.github.com/repos/other-org/elsewhere/git/trees{/sha}
+      hooks_url: https://api.github.com/repos/other-org/elsewhere/hooks
+      git_url: git://github.com/other-org/elsewhere.git
+      ssh_url: git@github.com:other-org/elsewhere.git
+      clone_url: https://github.com/other-org/elsewhere.git
+      mirror_url: null
+      svn_url: https://github.com/other-org/elsewhere
+      homepage: null
+      language: Go
+      forks_count: 0
+      stargazers_count: 0
+      watchers_count: 0
+      size: 100
+      default_branch: main
+      open_issues_count: 2
+      has_issues: true
+      has_projects: false
+      has_wiki: false
+      has_pages: false
+      has_discussions: false
+      archived: false
+      disabled: false
+      pushed_at:
+        $ago: 24h
+      created_at: '2022-03-01T09:00:00Z'
+      updated_at:
+        $ago: 24h
+      subscribers_count: 1
+      network_count: 0
+      license:
+        key: mit
+        name: MIT License
+        spdx_id: MIT
+        url: https://api.github.com/licenses/mit
+        node_id: MDc6TGljZW5zZW1pdA
+      forks: 0
+      open_issues: 2
+      watchers: 0
+  team:
+  - parent: example-org
+    object:
+      slug: platform
+      name: Platform
+      id:
+        $id: team:example-org/platform
+      node_id:
+        $id: team:example-org/platform
+      description: A made-up team
+      privacy: closed
+      permission: pull
+      url: https://api.github.com/organizations/1/team/platform
+      html_url: https://github.com/orgs/example-org/teams/platform
+      members_url: https://api.github.com/organizations/1/team/platform/members{/member}
+      repositories_url: https://api.github.com/organizations/1/team/platform/repos
+      type: organization
+      organization_id:
+        $id: organization:example-org
+      parent: null
+  - parent: example-org
+    object:
+      slug: security
+      name: Security
+      id:
+        $id: team:example-org/security
+      node_id:
+        $id: team:example-org/security
+      description: A made-up team
+      privacy: closed
+      permission: pull
+      url: https://api.github.com/organizations/1/team/security
+      html_url: https://github.com/orgs/example-org/teams/security
+      members_url: https://api.github.com/organizations/1/team/security/members{/member}
+      repositories_url: https://api.github.com/organizations/1/team/security/repos
+      type: organization
+      organization_id:
+        $id: organization:example-org
+      parent: null
+  - parent: example-org
+    repeat: 2
+    object:
+      slug: squad-{{n}}
+      name: Squad-{{n}}
+      id:
+        $id: team:example-org/squad-{{n}}
+      node_id:
+        $id: team:example-org/squad-{{n}}
+      description: A made-up team
+      privacy: closed
+      permission: pull
+      url: https://api.github.com/organizations/1/team/squad-{{n}}
+      html_url: https://github.com/orgs/example-org/teams/squad-{{n}}
+      members_url: https://api.github.com/organizations/1/team/squad-{{n}}/members{/member}
+      repositories_url: https://api.github.com/organizations/1/team/squad-{{n}}/repos
+      type: organization
+      organization_id:
+        $id: organization:example-org
+      parent: null
+  - parent: other-org
+    object:
+      slug: strangers
+      name: Strangers
+      id:
+        $id: team:other-org/strangers
+      node_id:
+        $id: team:other-org/strangers
+      description: A made-up team
+      privacy: closed
+      permission: pull
+      url: https://api.github.com/organizations/1/team/strangers
+      html_url: https://github.com/orgs/other-org/teams/strangers
+      members_url: https://api.github.com/organizations/1/team/strangers/members{/member}
+      repositories_url: https://api.github.com/organizations/1/team/strangers/repos
+      type: organization
+      organization_id:
+        $id: organization:other-org
+      parent: null
+  team_member:
+  - parent: example-org/platform
+    object:
+      login: alice
+      id:
+        $id: team_member:alice
+      node_id:
+        $id: team_member:alice
+      avatar_url: https://avatars.githubusercontent.com/u/1
+      gravatar_id: ''
+      url: https://api.github.com/users/alice
+      html_url: https://github.com/alice
+      followers_url: https://api.github.com/users/alice/followers
+      following_url: https://api.github.com/users/alice/following{/other_user}
+      gists_url: https://api.github.com/users/alice/gists{/gist_id}
+      starred_url: https://api.github.com/users/alice/starred{/owner}{/repo}
+      subscriptions_url: https://api.github.com/users/alice/subscriptions
+      organizations_url: https://api.github.com/users/alice/orgs
+      repos_url: https://api.github.com/users/alice/repos
+      events_url: https://api.github.com/users/alice/events{/privacy}
+      received_events_url: https://api.github.com/users/alice/received_events
+      type: User
+      site_admin: false
+      role: maintainer
+  - parent: example-org/platform
+    repeat: 2
+    object:
+      login: member-{{n}}
+      id:
+        $id: team_member:member-{{n}}
+      node_id:
+        $id: team_member:member-{{n}}
+      avatar_url: https://avatars.githubusercontent.com/u/1
+      gravatar_id: ''
+      url: https://api.github.com/users/member-{{n}}
+      html_url: https://github.com/member-{{n}}
+      followers_url: https://api.github.com/users/member-{{n}}/followers
+      following_url: https://api.github.com/users/member-{{n}}/following{/other_user}
+      gists_url: https://api.github.com/users/member-{{n}}/gists{/gist_id}
+      starred_url: https://api.github.com/users/member-{{n}}/starred{/owner}{/repo}
+      subscriptions_url: https://api.github.com/users/member-{{n}}/subscriptions
+      organizations_url: https://api.github.com/users/member-{{n}}/orgs
+      repos_url: https://api.github.com/users/member-{{n}}/repos
+      events_url: https://api.github.com/users/member-{{n}}/events{/privacy}
+      received_events_url: https://api.github.com/users/member-{{n}}/received_events
+      type: User
+      site_admin: false
+      role: member
+  - parent: example-org/security
+    object:
+      login: bob
+      id:
+        $id: team_member:bob
+      node_id:
+        $id: team_member:bob
+      avatar_url: https://avatars.githubusercontent.com/u/1
+      gravatar_id: ''
+      url: https://api.github.com/users/bob
+      html_url: https://github.com/bob
+      followers_url: https://api.github.com/users/bob/followers
+      following_url: https://api.github.com/users/bob/following{/other_user}
+      gists_url: https://api.github.com/users/bob/gists{/gist_id}
+      starred_url: https://api.github.com/users/bob/starred{/owner}{/repo}
+      subscriptions_url: https://api.github.com/users/bob/subscriptions
+      organizations_url: https://api.github.com/users/bob/orgs
+      repos_url: https://api.github.com/users/bob/repos
+      events_url: https://api.github.com/users/bob/events{/privacy}
+      received_events_url: https://api.github.com/users/bob/received_events
+      type: User
+      site_admin: false
+      role: maintainer
+  - parent: other-org/strangers
+    object:
+      login: mallory
+      id:
+        $id: team_member:mallory
+      node_id:
+        $id: team_member:mallory
+      avatar_url: https://avatars.githubusercontent.com/u/1
+      gravatar_id: ''
+      url: https://api.github.com/users/mallory
+      html_url: https://github.com/mallory
+      followers_url: https://api.github.com/users/mallory/followers
+      following_url: https://api.github.com/users/mallory/following{/other_user}
+      gists_url: https://api.github.com/users/mallory/gists{/gist_id}
+      starred_url: https://api.github.com/users/mallory/starred{/owner}{/repo}
+      subscriptions_url: https://api.github.com/users/mallory/subscriptions
+      organizations_url: https://api.github.com/users/mallory/orgs
+      repos_url: https://api.github.com/users/mallory/repos
+      events_url: https://api.github.com/users/mallory/events{/privacy}
+      received_events_url: https://api.github.com/users/mallory/received_events
+      type: User
+      site_admin: false
+      role: member
+  collaborator:
+  - parent: example-org/app
+    object:
+      login: alice
+      id:
+        $id: team_member:alice
+      node_id:
+        $id: team_member:alice
+      avatar_url: https://avatars.githubusercontent.com/u/1
+      gravatar_id: ''
+      url: https://api.github.com/users/alice
+      html_url: https://github.com/alice
+      followers_url: https://api.github.com/users/alice/followers
+      following_url: https://api.github.com/users/alice/following{/other_user}
+      gists_url: https://api.github.com/users/alice/gists{/gist_id}
+      starred_url: https://api.github.com/users/alice/starred{/owner}{/repo}
+      subscriptions_url: https://api.github.com/users/alice/subscriptions
+      organizations_url: https://api.github.com/users/alice/orgs
+      repos_url: https://api.github.com/users/alice/repos
+      events_url: https://api.github.com/users/alice/events{/privacy}
+      received_events_url: https://api.github.com/users/alice/received_events
+      type: User
+      site_admin: false
+      permissions:
+        pull: true
+        triage: true
+        push: true
+        maintain: true
+        admin: true
+      role_name: admin
+      affiliation: team
+  - parent: example-org/app
+    object:
+      login: bob
+      id:
+        $id: team_member:bob
+      node_id:
+        $id: team_member:bob
+      avatar_url: https://avatars.githubusercontent.com/u/1
+      gravatar_id: ''
+      url: https://api.github.com/users/bob
+      html_url: https://github.com/bob
+      followers_url: https://api.github.com/users/bob/followers
+      following_url: https://api.github.com/users/bob/following{/other_user}
+      gists_url: https://api.github.com/users/bob/gists{/gist_id}
+      starred_url: https://api.github.com/users/bob/starred{/owner}{/repo}
+      subscriptions_url: https://api.github.com/users/bob/subscriptions
+      organizations_url: https://api.github.com/users/bob/orgs
+      repos_url: https://api.github.com/users/bob/repos
+      events_url: https://api.github.com/users/bob/events{/privacy}
+      received_events_url: https://api.github.com/users/bob/received_events
+      type: User
+      site_admin: false
+      permissions:
+        pull: true
+        triage: true
+        push: true
+        maintain: false
+        admin: false
+      role_name: write
+      affiliation: team
+  - parent: example-org/tools
+    object:
+      login: alice
+      id:
+        $id: team_member:alice
+      node_id:
+        $id: team_member:alice
+      avatar_url: https://avatars.githubusercontent.com/u/1
+      gravatar_id: ''
+      url: https://api.github.com/users/alice
+      html_url: https://github.com/alice
+      followers_url: https://api.github.com/users/alice/followers
+      following_url: https://api.github.com/users/alice/following{/other_user}
+      gists_url: https://api.github.com/users/alice/gists{/gist_id}
+      starred_url: https://api.github.com/users/alice/starred{/owner}{/repo}
+      subscriptions_url: https://api.github.com/users/alice/subscriptions
+      organizations_url: https://api.github.com/users/alice/orgs
+      repos_url: https://api.github.com/users/alice/repos
+      events_url: https://api.github.com/users/alice/events{/privacy}
+      received_events_url: https://api.github.com/users/alice/received_events
+      type: User
+      site_admin: false
+      permissions:
+        pull: true
+        triage: true
+        push: true
+        maintain: true
+        admin: true
+      role_name: admin
+      affiliation: direct
+  - parent: example-org/tools
+    repeat: 2
+    object:
+      login: contractor-{{n}}
+      id:
+        $id: team_member:contractor-{{n}}
+      node_id:
+        $id: team_member:contractor-{{n}}
+      avatar_url: https://avatars.githubusercontent.com/u/1
+      gravatar_id: ''
+      url: https://api.github.com/users/contractor-{{n}}
+      html_url: https://github.com/contractor-{{n}}
+      followers_url: https://api.github.com/users/contractor-{{n}}/followers
+      following_url: https://api.github.com/users/contractor-{{n}}/following{/other_user}
+      gists_url: https://api.github.com/users/contractor-{{n}}/gists{/gist_id}
+      starred_url: https://api.github.com/users/contractor-{{n}}/starred{/owner}{/repo}
+      subscriptions_url: https://api.github.com/users/contractor-{{n}}/subscriptions
+      organizations_url: https://api.github.com/users/contractor-{{n}}/orgs
+      repos_url: https://api.github.com/users/contractor-{{n}}/repos
+      events_url: https://api.github.com/users/contractor-{{n}}/events{/privacy}
+      received_events_url: https://api.github.com/users/contractor-{{n}}/received_events
+      type: User
+      site_admin: false
+      permissions:
+        pull: true
+        triage: true
+        push: true
+        maintain: false
+        admin: false
+      role_name: write
+      affiliation: direct
+  - parent: example-org/tools
+    object:
+      login: bob
+      id:
+        $id: team_member:bob
+      node_id:
+        $id: team_member:bob
+      avatar_url: https://avatars.githubusercontent.com/u/1
+      gravatar_id: ''
+      url: https://api.github.com/users/bob
+      html_url: https://github.com/bob
+      followers_url: https://api.github.com/users/bob/followers
+      following_url: https://api.github.com/users/bob/following{/other_user}
+      gists_url: https://api.github.com/users/bob/gists{/gist_id}
+      starred_url: https://api.github.com/users/bob/starred{/owner}{/repo}
+      subscriptions_url: https://api.github.com/users/bob/subscriptions
+      organizations_url: https://api.github.com/users/bob/orgs
+      repos_url: https://api.github.com/users/bob/repos
+      events_url: https://api.github.com/users/bob/events{/privacy}
+      received_events_url: https://api.github.com/users/bob/received_events
+      type: User
+      site_admin: false
+      permissions:
+        pull: true
+        triage: false
+        push: false
+        maintain: false
+        admin: false
+      role_name: read
+      affiliation: team
+  repository_team:
+  - parent: example-org/app
+    object:
+      slug: platform
+      name: Platform
+      id:
+        $id: team:example-org/platform
+      node_id:
+        $id: team:example-org/platform
+      description: A made-up team
+      privacy: closed
+      permission: admin
+      url: https://api.github.com/organizations/1/team/platform
+      html_url: https://github.com/orgs/example-org/teams/platform
+      members_url: https://api.github.com/organizations/1/team/platform/members{/member}
+      repositories_url: https://api.github.com/organizations/1/team/platform/repos
+      type: organization
+      organization_id:
+        $id: organization:example-org
+      parent: null
+      permissions:
+        pull: true
+        triage: true
+        push: true
+        maintain: true
+        admin: true
+  - parent: example-org/app
+    repeat: 2
+    object:
+      slug: squad-{{n}}
+      name: Squad-{{n}}
+      id:
+        $id: team:example-org/squad-{{n}}
+      node_id:
+        $id: team:example-org/squad-{{n}}
+      description: A made-up team
+      privacy: closed
+      permission: push
+      url: https://api.github.com/organizations/1/team/squad-{{n}}
+      html_url: https://github.com/orgs/example-org/teams/squad-{{n}}
+      members_url: https://api.github.com/organizations/1/team/squad-{{n}}/members{/member}
+      repositories_url: https://api.github.com/organizations/1/team/squad-{{n}}/repos
+      type: organization
+      organization_id:
+        $id: organization:example-org
+      parent: null
+      permissions:
+        pull: true
+        triage: true
+        push: true
+        maintain: false
+        admin: false
+  - parent: example-org/tools
+    object:
+      slug: security
+      name: Security
+      id:
+        $id: team:example-org/security
+      node_id:
+        $id: team:example-org/security
+      description: A made-up team
+      privacy: closed
+      permission: pull
+      url: https://api.github.com/organizations/1/team/security
+      html_url: https://github.com/orgs/example-org/teams/security
+      members_url: https://api.github.com/organizations/1/team/security/members{/member}
+      repositories_url: https://api.github.com/organizations/1/team/security/repos
+      type: organization
+      organization_id:
+        $id: organization:example-org
+      parent: null
+      permissions:
+        pull: true
+        triage: false
+        push: false
+        maintain: false
+        admin: false
+  workflow:
+  - parent: example-org/app
+    object:
+      id:
+        $id: workflow:example-org/app/ci
+      node_id:
+        $id: workflow:example-org/app/ci
+      name: CI
+      path: .github/workflows/ci.yml
+      state: active
+      created_at: '2024-03-01T09:00:00Z'
+      updated_at: '2025-03-01T09:00:00Z'
+      url: https://api.github.com/repos/example-org/app/actions/workflows/ci.yml
+      html_url: https://github.com/example-org/app/blob/main/.github/workflows/ci.yml
+      badge_url: https://github.com/example-org/app/workflows/ci/badge.svg
+  - parent: example-org/app
+    object:
+      id:
+        $id: workflow:example-org/app/security
+      node_id:
+        $id: workflow:example-org/app/security
+      name: Security
+      path: .github/workflows/security.yml
+      state: active
+      created_at: '2024-03-01T09:00:00Z'
+      updated_at: '2025-03-01T09:00:00Z'
+      url: https://api.github.com/repos/example-org/app/actions/workflows/security.yml
+      html_url: https://github.com/example-org/app/blob/main/.github/workflows/security.yml
+      badge_url: https://github.com/example-org/app/workflows/security/badge.svg
+  - parent: example-org/tools
+    object:
+      id:
+        $id: workflow:example-org/tools/ci
+      node_id:
+        $id: workflow:example-org/tools/ci
+      name: CI
+      path: .github/workflows/ci.yml
+      state: active
+      created_at: '2024-03-01T09:00:00Z'
+      updated_at: '2025-03-01T09:00:00Z'
+      url: https://api.github.com/repos/example-org/tools/actions/workflows/ci.yml
+      html_url: https://github.com/example-org/tools/blob/main/.github/workflows/ci.yml
+      badge_url: https://github.com/example-org/tools/workflows/ci/badge.svg
+  - parent: upstream/lib
+    object:
+      id:
+        $id: workflow:upstream/lib/ci
+      node_id:
+        $id: workflow:upstream/lib/ci
+      name: CI
+      path: .github/workflows/ci.yml
+      state: active
+      created_at: '2024-03-01T09:00:00Z'
+      updated_at: '2025-03-01T09:00:00Z'
+      url: https://api.github.com/repos/upstream/lib/actions/workflows/ci.yml
+      html_url: https://github.com/upstream/lib/blob/main/.github/workflows/ci.yml
+      badge_url: https://github.com/upstream/lib/workflows/ci/badge.svg
+  - parent: upstream/lib
+    object:
+      id:
+        $id: workflow:upstream/lib/security
+      node_id:
+        $id: workflow:upstream/lib/security
+      name: Security
+      path: .github/workflows/security.yml
+      state: active
+      created_at: '2024-03-01T09:00:00Z'
+      updated_at: '2025-03-01T09:00:00Z'
+      url: https://api.github.com/repos/upstream/lib/actions/workflows/security.yml
+      html_url: https://github.com/upstream/lib/blob/main/.github/workflows/security.yml
+      badge_url: https://github.com/upstream/lib/workflows/security/badge.svg
+  - parent: example-org/app
+    repeat: 2
+    object:
+      id:
+        $id: workflow:example-org/app/job-{{n}}
+      node_id:
+        $id: workflow:example-org/app/job-{{n}}
+      name: Job {{n}}
+      path: .github/workflows/job-{{n}}.yml
+      state: active
+      created_at: '2024-03-01T09:00:00Z'
+      updated_at: '2025-03-01T09:00:00Z'
+      url: https://api.github.com/repos/example-org/app/actions/workflows/job-{{n}}.yml
+      html_url: https://github.com/example-org/app/blob/main/.github/workflows/job-{{n}}.yml
+      badge_url: https://github.com/example-org/app/workflows/job-{{n}}/badge.svg
+  workflow_run:
+  - parent: example-org/app
+    object:
+      id:
+        $id: workflow_run:example-org/app/1
+      node_id:
+        $id: workflow_run:example-org/app/1
+      name: ci
+      head_branch: main
+      head_sha: '1111111111111111111111111111111111111111'
+      path: .github/workflows/ci.yml
+      display_title: A made-up run
+      run_number: 1
+      event: push
+      status: completed
+      conclusion: success
+      workflow_id:
+        $id: workflow:example-org/app/ci
+      url: https://api.github.com/repos/example-org/app/actions/runs/1
+      html_url: https://github.com/example-org/app/actions/runs/1
+      pull_requests: []
+      created_at:
+        $ago: 30h
+      updated_at:
+        $ago: 30h
+      run_attempt: 1
+      run_started_at:
+        $ago: 30h
+      jobs_url: https://api.github.com/repos/example-org/app/actions/runs/1/jobs
+      logs_url: https://api.github.com/repos/example-org/app/actions/runs/1/logs
+      check_suite_url: https://api.github.com/repos/example-org/app/check-suites/1
+      artifacts_url: https://api.github.com/repos/example-org/app/actions/runs/1/artifacts
+      cancel_url: https://api.github.com/repos/example-org/app/actions/runs/1/cancel
+      rerun_url: https://api.github.com/repos/example-org/app/actions/runs/1/rerun
+      workflow_url: https://api.github.com/repos/example-org/app/actions/workflows/1
+      head_commit:
+        id: '1111111111111111111111111111111111111111'
+        tree_id: '2222222222222222222222222222222222222222'
+        message: A made-up commit
+        timestamp: '2026-01-10T09:00:00Z'
+        author:
+          name: Alice
+          email: alice@example.com
+        committer:
+          name: Alice
+          email: alice@example.com
+      repository: &small-example-org-app
+        id:
+          $id: repository:example-org/app
+        node_id:
+          $id: repository:example-org/app
+        name: app
+        full_name: example-org/app
+        owner: *user-example-org-organization
+        private: true
+        html_url: https://github.com/example-org/app
+        description: A made-up repository
+        fork: false
+        url: https://api.github.com/repos/example-org/app
+        archive_url: https://api.github.com/repos/example-org/app/{archive_format}{/ref}
+        assignees_url: https://api.github.com/repos/example-org/app/assignees{/user}
+        blobs_url: https://api.github.com/repos/example-org/app/git/blobs{/sha}
+        branches_url: https://api.github.com/repos/example-org/app/branches{/branch}
+        collaborators_url: https://api.github.com/repos/example-org/app/collaborators{/collaborator}
+        comments_url: https://api.github.com/repos/example-org/app/comments{/number}
+        commits_url: https://api.github.com/repos/example-org/app/commits{/sha}
+        compare_url: https://api.github.com/repos/example-org/app/compare/{base}...{head}
+        contents_url: https://api.github.com/repos/example-org/app/contents/{+path}
+        contributors_url: https://api.github.com/repos/example-org/app/contributors
+        deployments_url: https://api.github.com/repos/example-org/app/deployments
+        downloads_url: https://api.github.com/repos/example-org/app/downloads
+        events_url: https://api.github.com/repos/example-org/app/events
+        forks_url: https://api.github.com/repos/example-org/app/forks
+        git_commits_url: https://api.github.com/repos/example-org/app/git/commits{/sha}
+        git_refs_url: https://api.github.com/repos/example-org/app/git/refs{/sha}
+        git_tags_url: https://api.github.com/repos/example-org/app/git/tags{/sha}
+        issue_comment_url: https://api.github.com/repos/example-org/app/issues/comments{/number}
+        issue_events_url: https://api.github.com/repos/example-org/app/issues/events{/number}
+        issues_url: https://api.github.com/repos/example-org/app/issues{/number}
+        keys_url: https://api.github.com/repos/example-org/app/keys{/key_id}
+        labels_url: https://api.github.com/repos/example-org/app/labels{/name}
+        languages_url: https://api.github.com/repos/example-org/app/languages
+        merges_url: https://api.github.com/repos/example-org/app/merges
+        milestones_url: https://api.github.com/repos/example-org/app/milestones{/number}
+        notifications_url: https://api.github.com/repos/example-org/app/notifications{?since,all,participating}
+        pulls_url: https://api.github.com/repos/example-org/app/pulls{/number}
+        releases_url: https://api.github.com/repos/example-org/app/releases{/id}
+        stargazers_url: https://api.github.com/repos/example-org/app/stargazers
+        statuses_url: https://api.github.com/repos/example-org/app/statuses/{sha}
+        subscribers_url: https://api.github.com/repos/example-org/app/subscribers
+        subscription_url: https://api.github.com/repos/example-org/app/subscription
+        tags_url: https://api.github.com/repos/example-org/app/tags
+        teams_url: https://api.github.com/repos/example-org/app/teams
+        trees_url: https://api.github.com/repos/example-org/app/git/trees{/sha}
+        hooks_url: https://api.github.com/repos/example-org/app/hooks
+      head_repository: *small-example-org-app
+  - parent: example-org/app
+    object:
+      id:
+        $id: workflow_run:example-org/app/2
+      node_id:
+        $id: workflow_run:example-org/app/2
+      name: ci
+      head_branch: feature
+      head_sha: '1111111111111111111111111111111111111111'
+      path: .github/workflows/ci.yml
+      display_title: A made-up run
+      run_number: 2
+      event: pull_request
+      status: completed
+      conclusion: success
+      workflow_id:
+        $id: workflow:example-org/app/ci
+      url: https://api.github.com/repos/example-org/app/actions/runs/2
+      html_url: https://github.com/example-org/app/actions/runs/2
+      pull_requests: []
+      created_at:
+        $ago: 26h
+      updated_at:
+        $ago: 26h
+      run_attempt: 1
+      run_started_at:
+        $ago: 26h
+      jobs_url: https://api.github.com/repos/example-org/app/actions/runs/2/jobs
+      logs_url: https://api.github.com/repos/example-org/app/actions/runs/2/logs
+      check_suite_url: https://api.github.com/repos/example-org/app/check-suites/1
+      artifacts_url: https://api.github.com/repos/example-org/app/actions/runs/2/artifacts
+      cancel_url: https://api.github.com/repos/example-org/app/actions/runs/2/cancel
+      rerun_url: https://api.github.com/repos/example-org/app/actions/runs/2/rerun
+      workflow_url: https://api.github.com/repos/example-org/app/actions/workflows/1
+      head_commit:
+        id: '1111111111111111111111111111111111111111'
+        tree_id: '2222222222222222222222222222222222222222'
+        message: A made-up commit
+        timestamp: '2026-01-10T09:00:00Z'
+        author:
+          name: Alice
+          email: alice@example.com
+        committer:
+          name: Alice
+          email: alice@example.com
+      repository: *small-example-org-app
+      head_repository: *small-example-org-app
+  - parent: example-org/app
+    object:
+      id:
+        $id: workflow_run:example-org/app/3
+      node_id:
+        $id: workflow_run:example-org/app/3
+      name: security
+      head_branch: main
+      head_sha: '1111111111111111111111111111111111111111'
+      path: .github/workflows/security.yml
+      display_title: A made-up run
+      run_number: 3
+      event: schedule
+      status: completed
+      conclusion: success
+      workflow_id:
+        $id: workflow:example-org/app/security
+      url: https://api.github.com/repos/example-org/app/actions/runs/3
+      html_url: https://github.com/example-org/app/actions/runs/3
+      pull_requests: []
+      created_at:
+        $ago: 20h
+      updated_at:
+        $ago: 20h
+      run_attempt: 1
+      run_started_at:
+        $ago: 20h
+      jobs_url: https://api.github.com/repos/example-org/app/actions/runs/3/jobs
+      logs_url: https://api.github.com/repos/example-org/app/actions/runs/3/logs
+      check_suite_url: https://api.github.com/repos/example-org/app/check-suites/1
+      artifacts_url: https://api.github.com/repos/example-org/app/actions/runs/3/artifacts
+      cancel_url: https://api.github.com/repos/example-org/app/actions/runs/3/cancel
+      rerun_url: https://api.github.com/repos/example-org/app/actions/runs/3/rerun
+      workflow_url: https://api.github.com/repos/example-org/app/actions/workflows/1
+      head_commit:
+        id: '1111111111111111111111111111111111111111'
+        tree_id: '2222222222222222222222222222222222222222'
+        message: A made-up commit
+        timestamp: '2026-01-10T09:00:00Z'
+        author:
+          name: Alice
+          email: alice@example.com
+        committer:
+          name: Alice
+          email: alice@example.com
+      repository: *small-example-org-app
+      head_repository: *small-example-org-app
+  - parent: example-org/app
+    object:
+      id:
+        $id: workflow_run:example-org/app/4
+      node_id:
+        $id: workflow_run:example-org/app/4
+      name: ci
+      head_branch: main
+      head_sha: '1111111111111111111111111111111111111111'
+      path: .github/workflows/ci.yml
+      display_title: A made-up run
+      run_number: 4
+      event: push
+      status: completed
+      conclusion: success
+      workflow_id:
+        $id: workflow:example-org/app/ci
+      url: https://api.github.com/repos/example-org/app/actions/runs/4
+      html_url: https://github.com/example-org/app/actions/runs/4
+      pull_requests: []
+      created_at:
+        $ago: 6h
+      updated_at:
+        $ago: 6h
+      run_attempt: 1
+      run_started_at:
+        $ago: 6h
+      jobs_url: https://api.github.com/repos/example-org/app/actions/runs/4/jobs
+      logs_url: https://api.github.com/repos/example-org/app/actions/runs/4/logs
+      check_suite_url: https://api.github.com/repos/example-org/app/check-suites/1
+      artifacts_url: https://api.github.com/repos/example-org/app/actions/runs/4/artifacts
+      cancel_url: https://api.github.com/repos/example-org/app/actions/runs/4/cancel
+      rerun_url: https://api.github.com/repos/example-org/app/actions/runs/4/rerun
+      workflow_url: https://api.github.com/repos/example-org/app/actions/workflows/1
+      head_commit:
+        id: '1111111111111111111111111111111111111111'
+        tree_id: '2222222222222222222222222222222222222222'
+        message: A made-up commit
+        timestamp: '2026-01-10T09:00:00Z'
+        author:
+          name: Alice
+          email: alice@example.com
+        committer:
+          name: Alice
+          email: alice@example.com
+      repository: *small-example-org-app
+      head_repository: *small-example-org-app
+  - parent: example-org/app
+    repeat: 2
+    object:
+      id:
+        $id: workflow_run:example-org/app/nightly-{{n}}
+      node_id:
+        $id: workflow_run:example-org/app/nightly-{{n}}
+      name: security
+      head_branch: main
+      head_sha: '1111111111111111111111111111111111111111'
+      path: .github/workflows/security.yml
+      display_title: A made-up run
+      run_number:
+        $id: repository:example-org/app/nightly-{{n}}
+      event: schedule
+      status: completed
+      conclusion: success
+      workflow_id:
+        $id: workflow:example-org/app/security
+      url: https://api.github.com/repos/example-org/app/actions/runs/nightly-{{n}}
+      html_url: https://github.com/example-org/app/actions/runs/nightly-{{n}}
+      pull_requests: []
+      created_at:
+        $ago: 4h
+      updated_at:
+        $ago: 4h
+      run_attempt: 1
+      run_started_at:
+        $ago: 4h
+      jobs_url: https://api.github.com/repos/example-org/app/actions/runs/nightly-{{n}}/jobs
+      logs_url: https://api.github.com/repos/example-org/app/actions/runs/nightly-{{n}}/logs
+      check_suite_url: https://api.github.com/repos/example-org/app/check-suites/1
+      artifacts_url: https://api.github.com/repos/example-org/app/actions/runs/nightly-{{n}}/artifacts
+      cancel_url: https://api.github.com/repos/example-org/app/actions/runs/nightly-{{n}}/cancel
+      rerun_url: https://api.github.com/repos/example-org/app/actions/runs/nightly-{{n}}/rerun
+      workflow_url: https://api.github.com/repos/example-org/app/actions/workflows/1
+      head_commit:
+        id: '1111111111111111111111111111111111111111'
+        tree_id: '2222222222222222222222222222222222222222'
+        message: A made-up commit
+        timestamp: '2026-01-10T09:00:00Z'
+        author:
+          name: Alice
+          email: alice@example.com
+        committer:
+          name: Alice
+          email: alice@example.com
+      repository: *small-example-org-app
+      head_repository: *small-example-org-app
+  - parent: example-org/tools
+    object:
+      id:
+        $id: workflow_run:example-org/tools/1
+      node_id:
+        $id: workflow_run:example-org/tools/1
+      name: ci
+      head_branch: main
+      head_sha: '3333333333333333333333333333333333333333'
+      path: .github/workflows/ci.yml
+      display_title: A made-up run
+      run_number: 1
+      event: push
+      status: completed
+      conclusion: failure
+      workflow_id:
+        $id: workflow:example-org/tools/ci
+      url: https://api.github.com/repos/example-org/tools/actions/runs/1
+      html_url: https://github.com/example-org/tools/actions/runs/1
+      pull_requests: []
+      created_at:
+        $ago: 50h
+      updated_at:
+        $ago: 50h
+      run_attempt: 1
+      run_started_at:
+        $ago: 50h
+      jobs_url: https://api.github.com/repos/example-org/tools/actions/runs/1/jobs
+      logs_url: https://api.github.com/repos/example-org/tools/actions/runs/1/logs
+      check_suite_url: https://api.github.com/repos/example-org/tools/check-suites/1
+      artifacts_url: https://api.github.com/repos/example-org/tools/actions/runs/1/artifacts
+      cancel_url: https://api.github.com/repos/example-org/tools/actions/runs/1/cancel
+      rerun_url: https://api.github.com/repos/example-org/tools/actions/runs/1/rerun
+      workflow_url: https://api.github.com/repos/example-org/tools/actions/workflows/1
+      head_commit:
+        id: '3333333333333333333333333333333333333333'
+        tree_id: '2222222222222222222222222222222222222222'
+        message: A made-up commit
+        timestamp: '2026-01-10T09:00:00Z'
+        author:
+          name: Alice
+          email: alice@example.com
+        committer:
+          name: Alice
+          email: alice@example.com
+      repository: &small-example-org-tools
+        id:
+          $id: repository:example-org/tools
+        node_id:
+          $id: repository:example-org/tools
+        name: tools
+        full_name: example-org/tools
+        owner: *user-example-org-organization
+        private: true
+        html_url: https://github.com/example-org/tools
+        description: A made-up repository
+        fork: false
+        url: https://api.github.com/repos/example-org/tools
+        archive_url: https://api.github.com/repos/example-org/tools/{archive_format}{/ref}
+        assignees_url: https://api.github.com/repos/example-org/tools/assignees{/user}
+        blobs_url: https://api.github.com/repos/example-org/tools/git/blobs{/sha}
+        branches_url: https://api.github.com/repos/example-org/tools/branches{/branch}
+        collaborators_url: https://api.github.com/repos/example-org/tools/collaborators{/collaborator}
+        comments_url: https://api.github.com/repos/example-org/tools/comments{/number}
+        commits_url: https://api.github.com/repos/example-org/tools/commits{/sha}
+        compare_url: https://api.github.com/repos/example-org/tools/compare/{base}...{head}
+        contents_url: https://api.github.com/repos/example-org/tools/contents/{+path}
+        contributors_url: https://api.github.com/repos/example-org/tools/contributors
+        deployments_url: https://api.github.com/repos/example-org/tools/deployments
+        downloads_url: https://api.github.com/repos/example-org/tools/downloads
+        events_url: https://api.github.com/repos/example-org/tools/events
+        forks_url: https://api.github.com/repos/example-org/tools/forks
+        git_commits_url: https://api.github.com/repos/example-org/tools/git/commits{/sha}
+        git_refs_url: https://api.github.com/repos/example-org/tools/git/refs{/sha}
+        git_tags_url: https://api.github.com/repos/example-org/tools/git/tags{/sha}
+        issue_comment_url: https://api.github.com/repos/example-org/tools/issues/comments{/number}
+        issue_events_url: https://api.github.com/repos/example-org/tools/issues/events{/number}
+        issues_url: https://api.github.com/repos/example-org/tools/issues{/number}
+        keys_url: https://api.github.com/repos/example-org/tools/keys{/key_id}
+        labels_url: https://api.github.com/repos/example-org/tools/labels{/name}
+        languages_url: https://api.github.com/repos/example-org/tools/languages
+        merges_url: https://api.github.com/repos/example-org/tools/merges
+        milestones_url: https://api.github.com/repos/example-org/tools/milestones{/number}
+        notifications_url: https://api.github.com/repos/example-org/tools/notifications{?since,all,participating}
+        pulls_url: https://api.github.com/repos/example-org/tools/pulls{/number}
+        releases_url: https://api.github.com/repos/example-org/tools/releases{/id}
+        stargazers_url: https://api.github.com/repos/example-org/tools/stargazers
+        statuses_url: https://api.github.com/repos/example-org/tools/statuses/{sha}
+        subscribers_url: https://api.github.com/repos/example-org/tools/subscribers
+        subscription_url: https://api.github.com/repos/example-org/tools/subscription
+        tags_url: https://api.github.com/repos/example-org/tools/tags
+        teams_url: https://api.github.com/repos/example-org/tools/teams
+        trees_url: https://api.github.com/repos/example-org/tools/git/trees{/sha}
+        hooks_url: https://api.github.com/repos/example-org/tools/hooks
+      head_repository: *small-example-org-tools
+  - parent: upstream/lib
+    object:
+      id:
+        $id: workflow_run:upstream/lib/7
+      node_id:
+        $id: workflow_run:upstream/lib/7
+      name: ci
+      head_branch: main
+      head_sha: '4444444444444444444444444444444444444444'
+      path: .github/workflows/ci.yml
+      display_title: A made-up run
+      run_number: 7
+      event: push
+      status: completed
+      conclusion: success
+      workflow_id:
+        $id: workflow:upstream/lib/ci
+      url: https://api.github.com/repos/upstream/lib/actions/runs/7
+      html_url: https://github.com/upstream/lib/actions/runs/7
+      pull_requests: []
+      created_at:
+        $ago: 72h
+      updated_at:
+        $ago: 72h
+      run_attempt: 1
+      run_started_at:
+        $ago: 72h
+      jobs_url: https://api.github.com/repos/upstream/lib/actions/runs/7/jobs
+      logs_url: https://api.github.com/repos/upstream/lib/actions/runs/7/logs
+      check_suite_url: https://api.github.com/repos/upstream/lib/check-suites/1
+      artifacts_url: https://api.github.com/repos/upstream/lib/actions/runs/7/artifacts
+      cancel_url: https://api.github.com/repos/upstream/lib/actions/runs/7/cancel
+      rerun_url: https://api.github.com/repos/upstream/lib/actions/runs/7/rerun
+      workflow_url: https://api.github.com/repos/upstream/lib/actions/workflows/1
+      head_commit:
+        id: '4444444444444444444444444444444444444444'
+        tree_id: '2222222222222222222222222222222222222222'
+        message: A made-up commit
+        timestamp: '2026-01-10T09:00:00Z'
+        author:
+          name: Alice
+          email: alice@example.com
+        committer:
+          name: Alice
+          email: alice@example.com
+      repository: &small-upstream-lib
+        id:
+          $id: repository:upstream/lib
+        node_id:
+          $id: repository:upstream/lib
+        name: lib
+        full_name: upstream/lib
+        owner: *user-upstream-organization
+        private: true
+        html_url: https://github.com/upstream/lib
+        description: A made-up repository
+        fork: false
+        url: https://api.github.com/repos/upstream/lib
+        archive_url: https://api.github.com/repos/upstream/lib/{archive_format}{/ref}
+        assignees_url: https://api.github.com/repos/upstream/lib/assignees{/user}
+        blobs_url: https://api.github.com/repos/upstream/lib/git/blobs{/sha}
+        branches_url: https://api.github.com/repos/upstream/lib/branches{/branch}
+        collaborators_url: https://api.github.com/repos/upstream/lib/collaborators{/collaborator}
+        comments_url: https://api.github.com/repos/upstream/lib/comments{/number}
+        commits_url: https://api.github.com/repos/upstream/lib/commits{/sha}
+        compare_url: https://api.github.com/repos/upstream/lib/compare/{base}...{head}
+        contents_url: https://api.github.com/repos/upstream/lib/contents/{+path}
+        contributors_url: https://api.github.com/repos/upstream/lib/contributors
+        deployments_url: https://api.github.com/repos/upstream/lib/deployments
+        downloads_url: https://api.github.com/repos/upstream/lib/downloads
+        events_url: https://api.github.com/repos/upstream/lib/events
+        forks_url: https://api.github.com/repos/upstream/lib/forks
+        git_commits_url: https://api.github.com/repos/upstream/lib/git/commits{/sha}
+        git_refs_url: https://api.github.com/repos/upstream/lib/git/refs{/sha}
+        git_tags_url: https://api.github.com/repos/upstream/lib/git/tags{/sha}
+        issue_comment_url: https://api.github.com/repos/upstream/lib/issues/comments{/number}
+        issue_events_url: https://api.github.com/repos/upstream/lib/issues/events{/number}
+        issues_url: https://api.github.com/repos/upstream/lib/issues{/number}
+        keys_url: https://api.github.com/repos/upstream/lib/keys{/key_id}
+        labels_url: https://api.github.com/repos/upstream/lib/labels{/name}
+        languages_url: https://api.github.com/repos/upstream/lib/languages
+        merges_url: https://api.github.com/repos/upstream/lib/merges
+        milestones_url: https://api.github.com/repos/upstream/lib/milestones{/number}
+        notifications_url: https://api.github.com/repos/upstream/lib/notifications{?since,all,participating}
+        pulls_url: https://api.github.com/repos/upstream/lib/pulls{/number}
+        releases_url: https://api.github.com/repos/upstream/lib/releases{/id}
+        stargazers_url: https://api.github.com/repos/upstream/lib/stargazers
+        statuses_url: https://api.github.com/repos/upstream/lib/statuses/{sha}
+        subscribers_url: https://api.github.com/repos/upstream/lib/subscribers
+        subscription_url: https://api.github.com/repos/upstream/lib/subscription
+        tags_url: https://api.github.com/repos/upstream/lib/tags
+        teams_url: https://api.github.com/repos/upstream/lib/teams
+        trees_url: https://api.github.com/repos/upstream/lib/git/trees{/sha}
+        hooks_url: https://api.github.com/repos/upstream/lib/hooks
+      head_repository: *small-upstream-lib
+  - parent: upstream/lib
+    object:
+      id:
+        $id: workflow_run:upstream/lib/8
+      node_id:
+        $id: workflow_run:upstream/lib/8
+      name: ci
+      head_branch: fix
+      head_sha: '5555555555555555555555555555555555555555'
+      path: .github/workflows/ci.yml
+      display_title: A made-up run
+      run_number: 8
+      event: pull_request
+      status: completed
+      conclusion: failure
+      workflow_id:
+        $id: workflow:upstream/lib/ci
+      url: https://api.github.com/repos/upstream/lib/actions/runs/8
+      html_url: https://github.com/upstream/lib/actions/runs/8
+      pull_requests: []
+      created_at:
+        $ago: 48h
+      updated_at:
+        $ago: 48h
+      run_attempt: 1
+      run_started_at:
+        $ago: 48h
+      jobs_url: https://api.github.com/repos/upstream/lib/actions/runs/8/jobs
+      logs_url: https://api.github.com/repos/upstream/lib/actions/runs/8/logs
+      check_suite_url: https://api.github.com/repos/upstream/lib/check-suites/1
+      artifacts_url: https://api.github.com/repos/upstream/lib/actions/runs/8/artifacts
+      cancel_url: https://api.github.com/repos/upstream/lib/actions/runs/8/cancel
+      rerun_url: https://api.github.com/repos/upstream/lib/actions/runs/8/rerun
+      workflow_url: https://api.github.com/repos/upstream/lib/actions/workflows/1
+      head_commit:
+        id: '5555555555555555555555555555555555555555'
+        tree_id: '2222222222222222222222222222222222222222'
+        message: A made-up commit
+        timestamp: '2026-01-10T09:00:00Z'
+        author:
+          name: Alice
+          email: alice@example.com
+        committer:
+          name: Alice
+          email: alice@example.com
+      repository: *small-upstream-lib
+      head_repository: *small-upstream-lib
+  branch:
+  - parent: example-org/app
+    object:
+      name: main
+      commit:
+        sha: '1111111111111111111111111111111111111111'
+        url: https://api.github.com/repos/example-org/app/commits/1111111111111111111111111111111111111111
+      protected: true
+  - parent: example-org/app
+    repeat: 2
+    object:
+      name: release-{{n}}
+      commit:
+        sha: '1111111111111111111111111111111111111111'
+        url: https://api.github.com/repos/example-org/app/commits/1111111111111111111111111111111111111111
+      protected: true
+  - parent: example-org/app
+    object:
+      name: feature
+      commit:
+        sha: '2222222222222222222222222222222222222222'
+        url: https://api.github.com/repos/example-org/app/commits/2222222222222222222222222222222222222222
+      protected: false
+  - parent: example-org/tools
+    object:
+      name: main
+      commit:
+        sha: '3333333333333333333333333333333333333333'
+        url: https://api.github.com/repos/example-org/tools/commits/3333333333333333333333333333333333333333
+      protected: true
+  - parent: upstream/lib
+    object:
+      name: main
+      commit:
+        sha: '4444444444444444444444444444444444444444'
+        url: https://api.github.com/repos/upstream/lib/commits/4444444444444444444444444444444444444444
+      protected: true
+  branch_protection:
+  - parent: example-org/app
+    object:
+      branch: main
+      url: https://api.github.com/repos/example-org/app/branches/main/protection
+      required_status_checks:
+        url: https://api.github.com/repos/example-org/app/branches/main/protection/required_status_checks
+        strict: true
+        contexts:
+        - build
+        - CodeQL
+        contexts_url: https://api.github.com/repos/example-org/app/branches/main/protection/required_status_checks/contexts
+        checks:
+        - context: build
+          app_id: null
+        - context: CodeQL
+          app_id: 57789
+      enforce_admins:
+        url: https://api.github.com/repos/example-org/app/branches/main/protection/enforce_admins
+        enabled: true
+      required_pull_request_reviews:
+        url: https://api.github.com/repos/example-org/app/branches/main/protection/required_pull_request_reviews
+        dismiss_stale_reviews: true
+        require_code_owner_reviews: true
+        required_approving_review_count: 1
+        require_last_push_approval: false
+      required_signatures:
+        url: https://api.github.com/repos/example-org/app/branches/main/protection/required_signatures
+        enabled: true
+      required_linear_history:
+        enabled: false
+      allow_force_pushes:
+        enabled: false
+      allow_deletions:
+        enabled: false
+      required_conversation_resolution:
+        enabled: true
+  - parent: example-org/app
+    repeat: 2
+    object:
+      branch: release-{{n}}
+      url: https://api.github.com/repos/example-org/app/branches/release-{{n}}/protection
+      required_status_checks:
+        url: https://api.github.com/repos/example-org/app/branches/release-{{n}}/protection/required_status_checks
+        strict: true
+        contexts:
+        - build
+        - CodeQL
+        contexts_url: https://api.github.com/repos/example-org/app/branches/release-{{n}}/protection/required_status_checks/contexts
+        checks:
+        - context: build
+          app_id: null
+        - context: CodeQL
+          app_id: 57789
+      enforce_admins:
+        url: https://api.github.com/repos/example-org/app/branches/release-{{n}}/protection/enforce_admins
+        enabled: true
+      required_pull_request_reviews:
+        url: https://api.github.com/repos/example-org/app/branches/release-{{n}}/protection/required_pull_request_reviews
+        dismiss_stale_reviews: true
+        require_code_owner_reviews: true
+        required_approving_review_count: 1
+        require_last_push_approval: false
+      required_signatures:
+        url: https://api.github.com/repos/example-org/app/branches/release-{{n}}/protection/required_signatures
+        enabled: true
+      required_linear_history:
+        enabled: false
+      allow_force_pushes:
+        enabled: false
+      allow_deletions:
+        enabled: false
+      required_conversation_resolution:
+        enabled: true
+  branch_rule:
+  - parent: example-org/app
+    object:
+      branch: main
+      rule: deletion
+      type: deletion
+      ruleset_source_type: Repository
+      ruleset_source: example-org/app
+      ruleset_id: 42
+  - parent: example-org/app
+    object:
+      branch: main
+      rule: required_signatures
+      type: required_signatures
+      ruleset_source_type: Repository
+      ruleset_source: example-org/app
+      ruleset_id: 42
+  - parent: example-org/app
+    object:
+      branch: main
+      rule: pull_request
+      type: pull_request
+      ruleset_source_type: Repository
+      ruleset_source: example-org/app
+      ruleset_id: 42
+      parameters:
+        dismiss_stale_reviews_on_push: true
+        require_code_owner_review: true
+        require_last_push_approval: false
+        required_approving_review_count: 1
+        required_review_thread_resolution: true
+  - parent: example-org/app
+    object:
+      branch: main
+      rule: code_scanning
+      type: code_scanning
+      ruleset_source_type: Repository
+      ruleset_source: example-org/app
+      ruleset_id: 42
+      parameters:
+        code_scanning_tools:
+        - tool: CodeQL
+          alerts_threshold: errors
+          security_alerts_threshold: high_or_higher
+  - parent: example-org/app
+    repeat: 2
+    object:
+      branch: main
+      rule: required_status_checks-{{n}}
+      type: required_status_checks
+      ruleset_source_type: Repository
+      ruleset_source: example-org/app
+      ruleset_id: 42
+      parameters:
+        required_status_checks:
+        - context: check-{{n}}
+        strict_required_status_checks_policy: true
+  - parent: example-org/app
+    object:
+      branch: release-1
+      rule: non_fast_forward
+      type: non_fast_forward
+      ruleset_source_type: Repository
+      ruleset_source: example-org/app
+      ruleset_id: 42
+  - parent: example-org/tools
+    object:
+      branch: main
+      rule: pull_request
+      type: pull_request
+      ruleset_source_type: Organization
+      ruleset_source: example-org
+      ruleset_id: 42
+      parameters:
+        dismiss_stale_reviews_on_push: false
+        require_code_owner_review: false
+        require_last_push_approval: false
+        required_approving_review_count: 0
+        required_review_thread_resolution: true
+  sbom:
+  - parent: example-org/app
+    object:
+      of: main
+      sbom:
+        SPDXID: SPDXRef-DOCUMENT
+        spdxVersion: SPDX-2.3
+        creationInfo:
+          created:
+            $ago: 24h
+          creators:
+          - 'Tool: GitHub.com-Dependency-Graph'
+        name: com.github.example-org/app
+        dataLicense: CC0-1.0
+        documentNamespace: https://spdx.org/spdxdocs/protobom/example-org/app
+        packages:
+        - SPDXID: SPDXRef-lib
+          name: lib
+          versionInfo: v1.2.3
+          downloadLocation: NOASSERTION
+          filesAnalyzed: false
+          licenseConcluded: MIT
+          externalRefs:
+          - referenceCategory: PACKAGE-MANAGER
+            referenceType: purl
+            referenceLocator: pkg:golang/lib@v1.2.3
+        - SPDXID: SPDXRef-mod
+          name: mod
+          versionInfo: v0.44.0
+          downloadLocation: NOASSERTION
+          filesAnalyzed: false
+          licenseConcluded: BSD-3-Clause
+          externalRefs:
+          - referenceCategory: PACKAGE-MANAGER
+            referenceType: purl
+            referenceLocator: pkg:golang/mod@v0.44.0
+        relationships:
+        - spdxElementId: SPDXRef-DOCUMENT
+          relatedSpdxElement: SPDXRef-lib
+          relationshipType: DESCRIBES
+  - parent: upstream/lib
+    object:
+      of: main
+      sbom:
+        SPDXID: SPDXRef-DOCUMENT
+        spdxVersion: SPDX-2.3
+        creationInfo:
+          created:
+            $ago: 24h
+          creators:
+          - 'Tool: GitHub.com-Dependency-Graph'
+        name: com.github.upstream/lib
+        dataLicense: CC0-1.0
+        documentNamespace: https://spdx.org/spdxdocs/protobom/upstream/lib
+        packages:
+        - SPDXID: SPDXRef-yaml
+          name: yaml
+          versionInfo: v3.0.6
+          downloadLocation: NOASSERTION
+          filesAnalyzed: false
+          licenseConcluded: Apache-2.0
+          externalRefs:
+          - referenceCategory: PACKAGE-MANAGER
+            referenceType: purl
+            referenceLocator: pkg:golang/yaml@v3.0.6
+        relationships:
+        - spdxElementId: SPDXRef-DOCUMENT
+          relatedSpdxElement: SPDXRef-yaml
+          relationshipType: DESCRIBES
+  file:
+  - parent: example-org/app
+    object:
+      type: file
+      encoding: base64
+      size: 24
+      name: CODEOWNERS
+      path: .github/CODEOWNERS
+      content: KiBAZXhhbXBsZS1vcmcvcGxhdGZvcm0K
+      sha: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      url: https://api.github.com/repos/example-org/app/contents/.github/CODEOWNERS?ref=main
+      git_url: https://api.github.com/repos/example-org/app/git/blobs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      html_url: https://github.com/example-org/app/blob/main/.github/CODEOWNERS
+      download_url: null
+      _links:
+        self: https://api.github.com/repos/example-org/app/contents/.github/CODEOWNERS?ref=main
+        git: https://api.github.com/repos/example-org/app/git/blobs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        html: https://github.com/example-org/app/blob/main/.github/CODEOWNERS
+  - parent: example-org/app
+    object:
+      type: file
+      encoding: base64
+      size: 163
+      name: go.mod
+      path: go.mod
+      content: bW9kdWxlIGdpdGh1Yi5jb20vZXhhbXBsZS1vcmcvYXBwCgpnbyAxLjI3CgpyZXF1aXJlICgKCWdpdGh1Yi5jb20vdXBzdHJlYW0vbGliIHYxLjIuMwoJZ29sYW5nLm9yZy94L21vZCB2MC40NC4wCglnaXRodWIuY29tL3Vwc3RyZWFtL2luZGlyZWN0IHYwLjEuMCAvLyBpbmRpcmVjdAopCg==
+      sha: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+      url: https://api.github.com/repos/example-org/app/contents/go.mod?ref=main
+      git_url: https://api.github.com/repos/example-org/app/git/blobs/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+      html_url: https://github.com/example-org/app/blob/main/go.mod
+      download_url: null
+      _links:
+        self: https://api.github.com/repos/example-org/app/contents/go.mod?ref=main
+        git: https://api.github.com/repos/example-org/app/git/blobs/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+        html: https://github.com/example-org/app/blob/main/go.mod
+  - parent: example-org/tools
+    object:
+      type: file
+      encoding: base64
+      size: 9
+      name: CODEOWNERS
+      path: docs/CODEOWNERS
+      content: KiBAYWxpY2UK
+      sha: cccccccccccccccccccccccccccccccccccccccc
+      url: https://api.github.com/repos/example-org/tools/contents/docs/CODEOWNERS?ref=main
+      git_url: https://api.github.com/repos/example-org/tools/git/blobs/cccccccccccccccccccccccccccccccccccccccc
+      html_url: https://github.com/example-org/tools/blob/main/docs/CODEOWNERS
+      download_url: null
+      _links:
+        self: https://api.github.com/repos/example-org/tools/contents/docs/CODEOWNERS?ref=main
+        git: https://api.github.com/repos/example-org/tools/git/blobs/cccccccccccccccccccccccccccccccccccccccc
+        html: https://github.com/example-org/tools/blob/main/docs/CODEOWNERS
+  licence_file:
+  - parent: upstream/lib
+    object:
+      type: file
+      encoding: base64
+      size: 12
+      name: LICENSE
+      path: LICENSE
+      content: TUlUIExpY2Vuc2UK
+      sha: dddddddddddddddddddddddddddddddddddddddd
+      url: https://api.github.com/repos/upstream/lib/contents/LICENSE?ref=main
+      git_url: https://api.github.com/repos/upstream/lib/git/blobs/dddddddddddddddddddddddddddddddddddddddd
+      html_url: https://github.com/upstream/lib/blob/main/LICENSE
+      download_url: null
+      _links:
+        self: https://api.github.com/repos/upstream/lib/contents/LICENSE?ref=main
+        git: https://api.github.com/repos/upstream/lib/git/blobs/dddddddddddddddddddddddddddddddddddddddd
+        html: https://github.com/upstream/lib/blob/main/LICENSE
+      license:
+        key: mit
+        name: MIT License
+        spdx_id: MIT
+        url: https://api.github.com/licenses/mit
+        node_id: MDc6TGljZW5zZW1pdA
+  - parent: example-org/app
+    object:
+      type: file
+      encoding: base64
+      size: 25
+      name: LICENSE
+      path: LICENSE
+      content: TUlUIExpY2Vuc2UsIGZvciB0aGUgYXBwCg==
+      sha: eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+      url: https://api.github.com/repos/example-org/app/contents/LICENSE?ref=main
+      git_url: https://api.github.com/repos/example-org/app/git/blobs/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+      html_url: https://github.com/example-org/app/blob/main/LICENSE
+      download_url: null
+      _links:
+        self: https://api.github.com/repos/example-org/app/contents/LICENSE?ref=main
+        git: https://api.github.com/repos/example-org/app/git/blobs/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+        html: https://github.com/example-org/app/blob/main/LICENSE
+      license:
+        key: mit
+        name: MIT License
+        spdx_id: MIT
+        url: https://api.github.com/licenses/mit
+        node_id: MDc6TGljZW5zZW1pdA
+  release:
+  - parent: example-org/app
+    object:
+      url: https://api.github.com/repos/example-org/app/releases/v1.3.0
+      html_url: https://github.com/example-org/app/releases/tag/v1.3.0
+      assets_url: https://api.github.com/repos/example-org/app/releases/v1.3.0/assets
+      upload_url: https://uploads.github.com/repos/example-org/app/releases/v1.3.0/assets{?name,label}
+      tarball_url: https://api.github.com/repos/example-org/app/tarball/v1.3.0
+      zipball_url: https://api.github.com/repos/example-org/app/zipball/v1.3.0
+      id:
+        $id: release:example-org/app/v1.3.0
+      node_id:
+        $id: release:example-org/app/v1.3.0
+      tag_name: v1.3.0
+      target_commitish: main
+      name: v1.3.0
+      body: 'The one before. Fixes #7'
+      draft: false
+      prerelease: false
+      created_at:
+        $ago: 2000h
+      published_at:
+        $ago: 2000h
+      author: &user-alice
+        login: alice
+        id:
+          $id: team_member:alice
+        node_id:
+          $id: team_member:alice
+        avatar_url: https://avatars.githubusercontent.com/u/1
+        gravatar_id: ''
+        url: https://api.github.com/users/alice
+        html_url: https://github.com/alice
+        followers_url: https://api.github.com/users/alice/followers
+        following_url: https://api.github.com/users/alice/following{/other_user}
+        gists_url: https://api.github.com/users/alice/gists{/gist_id}
+        starred_url: https://api.github.com/users/alice/starred{/owner}{/repo}
+        subscriptions_url: https://api.github.com/users/alice/subscriptions
+        organizations_url: https://api.github.com/users/alice/orgs
+        repos_url: https://api.github.com/users/alice/repos
+        events_url: https://api.github.com/users/alice/events{/privacy}
+        received_events_url: https://api.github.com/users/alice/received_events
+        type: User
+        site_admin: false
+      assets: []
+  - parent: example-org/app
+    object:
+      url: https://api.github.com/repos/example-org/app/releases/v1.4.0
+      html_url: https://github.com/example-org/app/releases/tag/v1.4.0
+      assets_url: https://api.github.com/repos/example-org/app/releases/v1.4.0/assets
+      upload_url: https://uploads.github.com/repos/example-org/app/releases/v1.4.0/assets{?name,label}
+      tarball_url: https://api.github.com/repos/example-org/app/tarball/v1.4.0
+      zipball_url: https://api.github.com/repos/example-org/app/zipball/v1.4.0
+      id:
+        $id: release:example-org/app/v1.4.0
+      node_id:
+        $id: release:example-org/app/v1.4.0
+      tag_name: v1.4.0
+      target_commitish: main
+      name: v1.4.0
+      body: 'Adds the export. Fixes #12, for PROJ-42'
+      draft: false
+      prerelease: false
+      created_at:
+        $ago: 240h
+      published_at:
+        $ago: 240h
+      author: *user-alice
+      assets: []
+  - parent: example-org/app
+    object:
+      url: https://api.github.com/repos/example-org/app/releases/v1.5.0-rc1
+      html_url: https://github.com/example-org/app/releases/tag/v1.5.0-rc1
+      assets_url: https://api.github.com/repos/example-org/app/releases/v1.5.0-rc1/assets
+      upload_url: https://uploads.github.com/repos/example-org/app/releases/v1.5.0-rc1/assets{?name,label}
+      tarball_url: https://api.github.com/repos/example-org/app/tarball/v1.5.0-rc1
+      zipball_url: https://api.github.com/repos/example-org/app/zipball/v1.5.0-rc1
+      id:
+        $id: release:example-org/app/v1.5.0-rc1
+      node_id:
+        $id: release:example-org/app/v1.5.0-rc1
+      tag_name: v1.5.0-rc1
+      target_commitish: main
+      name: v1.5.0-rc1
+      body: A candidate
+      draft: false
+      prerelease: true
+      created_at:
+        $ago: 48h
+      published_at:
+        $ago: 48h
+      author: *user-alice
+      assets: []
+  - parent: example-org/app
+    object:
+      url: https://api.github.com/repos/example-org/app/releases/v1.5.0
+      html_url: https://github.com/example-org/app/releases/tag/v1.5.0
+      assets_url: https://api.github.com/repos/example-org/app/releases/v1.5.0/assets
+      upload_url: https://uploads.github.com/repos/example-org/app/releases/v1.5.0/assets{?name,label}
+      tarball_url: https://api.github.com/repos/example-org/app/tarball/v1.5.0
+      zipball_url: https://api.github.com/repos/example-org/app/zipball/v1.5.0
+      id:
+        $id: release:example-org/app/v1.5.0
+      node_id:
+        $id: release:example-org/app/v1.5.0
+      tag_name: v1.5.0
+      target_commitish: main
+      name: v1.5.0
+      body: Not out yet
+      draft: true
+      prerelease: false
+      created_at:
+        $ago: 24h
+      published_at: null
+      author: *user-alice
+      assets: []
+  - parent: upstream/lib
+    object:
+      url: https://api.github.com/repos/upstream/lib/releases/v1.2.3
+      html_url: https://github.com/upstream/lib/releases/tag/v1.2.3
+      assets_url: https://api.github.com/repos/upstream/lib/releases/v1.2.3/assets
+      upload_url: https://uploads.github.com/repos/upstream/lib/releases/v1.2.3/assets{?name,label}
+      tarball_url: https://api.github.com/repos/upstream/lib/tarball/v1.2.3
+      zipball_url: https://api.github.com/repos/upstream/lib/zipball/v1.2.3
+      id:
+        $id: release:upstream/lib/v1.2.3
+      node_id:
+        $id: release:upstream/lib/v1.2.3
+      tag_name: v1.2.3
+      target_commitish: main
+      name: v1.2.3
+      body: Faster
+      draft: false
+      prerelease: false
+      created_at:
+        $ago: 480h
+      published_at:
+        $ago: 480h
+      author: *user-alice
+      assets: []
+  commit:
+  - parent: upstream/lib
+    object:
+      branch: main
+      url: https://api.github.com/repos/upstream/lib/commits/4444444444444444444444444444444444444444
+      sha: '4444444444444444444444444444444444444444'
+      node_id:
+        $id: commit:upstream/lib/4444444444444444444444444444444444444444
+      html_url: https://github.com/upstream/lib/commit/4444444444444444444444444444444444444444
+      comments_url: https://api.github.com/repos/upstream/lib/commits/4444444444444444444444444444444444444444/comments
+      commit:
+        url: https://api.github.com/repos/upstream/lib/git/commits/4444444444444444444444444444444444444444
+        author:
+          name: Alice
+          email: alice@example.com
+          date:
+            $ago: 72h
+        committer:
+          name: Alice
+          email: alice@example.com
+          date:
+            $ago: 72h
+        message: The latest
+        comment_count: 0
+        tree:
+          sha: '2222222222222222222222222222222222222222'
+          url: https://api.github.com/repos/upstream/lib/git/trees/2222222222222222222222222222222222222222
+      author: *user-alice
+      committer: *user-alice
+      parents: []
+  - parent: upstream/lib
+    repeat: 2
+    object:
+      branch: main
+      url: https://api.github.com/repos/upstream/lib/commits/{{n}}777777777777777777777777777777777777777
+      sha: '{{n}}777777777777777777777777777777777777777'
+      node_id:
+        $id: commit:upstream/lib/{{n}}777777777777777777777777777777777777777
+      html_url: https://github.com/upstream/lib/commit/{{n}}777777777777777777777777777777777777777
+      comments_url: https://api.github.com/repos/upstream/lib/commits/{{n}}777777777777777777777777777777777777777/comments
+      commit:
+        url: https://api.github.com/repos/upstream/lib/git/commits/{{n}}777777777777777777777777777777777777777
+        author:
+          name: Alice
+          email: alice@example.com
+          date:
+            $ago: 200h
+        committer:
+          name: Alice
+          email: alice@example.com
+          date:
+            $ago: 200h
+        message: An older one
+        comment_count: 0
+        tree:
+          sha: '2222222222222222222222222222222222222222'
+          url: https://api.github.com/repos/upstream/lib/git/trees/2222222222222222222222222222222222222222
+      author: *user-alice
+      committer: *user-alice
+      parents: []
+  - parent: upstream/lib
+    object:
+      branch: fix
+      url: https://api.github.com/repos/upstream/lib/commits/5555555555555555555555555555555555555555
+      sha: '5555555555555555555555555555555555555555'
+      node_id:
+        $id: commit:upstream/lib/5555555555555555555555555555555555555555
+      html_url: https://github.com/upstream/lib/commit/5555555555555555555555555555555555555555
+      comments_url: https://api.github.com/repos/upstream/lib/commits/5555555555555555555555555555555555555555/comments
+      commit:
+        url: https://api.github.com/repos/upstream/lib/git/commits/5555555555555555555555555555555555555555
+        author:
+          name: Alice
+          email: alice@example.com
+          date:
+            $ago: 48h
+        committer:
+          name: Alice
+          email: alice@example.com
+          date:
+            $ago: 48h
+        message: A fix
+        comment_count: 0
+        tree:
+          sha: '2222222222222222222222222222222222222222'
+          url: https://api.github.com/repos/upstream/lib/git/trees/2222222222222222222222222222222222222222
+      author: *user-alice
+      committer: *user-alice
+      parents: []
+  environment:
+  - parent: example-org/app
+    object:
+      id:
+        $id: environment:example-org/app/production
+      node_id:
+        $id: environment:example-org/app/production
+      name: production
+      url: https://api.github.com/repos/example-org/app/environments/production
+      html_url: https://github.com/example-org/app/deployments/activity_log?environments_filter=production
+      created_at: '2024-03-01T09:00:00Z'
+      updated_at: '2025-03-01T09:00:00Z'
+      protection_rules:
+      - id: 1001
+        node_id: GA_1
+        type: required_reviewers
+        prevent_self_review: true
+        reviewers:
+        - type: Team
+          reviewer:
+            slug: platform
+            name: Platform
+            id:
+              $id: team:example-org/platform
+            node_id:
+              $id: team:example-org/platform
+            description: A made-up team
+            privacy: closed
+            permission: pull
+            url: https://api.github.com/organizations/1/team/platform
+            html_url: https://github.com/orgs/example-org/teams/platform
+            members_url: https://api.github.com/organizations/1/team/platform/members{/member}
+            repositories_url: https://api.github.com/organizations/1/team/platform/repos
+            type: organization
+            organization_id:
+              $id: organization:example-org
+            parent: null
+        - type: User
+          reviewer: *user-alice
+      - id: 1002
+        node_id: GA_2
+        type: branch_policy
+      deployment_branch_policy:
+        protected_branches: true
+        custom_branch_policies: false
+  - parent: example-org/app
+    object:
+      id:
+        $id: environment:example-org/app/staging
+      node_id:
+        $id: environment:example-org/app/staging
+      name: staging
+      url: https://api.github.com/repos/example-org/app/environments/staging
+      html_url: https://github.com/example-org/app/deployments/activity_log?environments_filter=staging
+      created_at: '2024-03-01T09:00:00Z'
+      updated_at: '2025-03-01T09:00:00Z'
+      protection_rules:
+      - id: 1003
+        node_id: GA_3
+        type: wait_timer
+        wait_timer: 30
+      deployment_branch_policy: null
+  - parent: example-org/app
+    repeat: 2
+    object:
+      id:
+        $id: environment:example-org/app/preview-{{n}}
+      node_id:
+        $id: environment:example-org/app/preview-{{n}}
+      name: preview-{{n}}
+      url: https://api.github.com/repos/example-org/app/environments/preview-{{n}}
+      html_url: https://github.com/example-org/app/deployments/activity_log?environments_filter=preview-{{n}}
+      created_at: '2024-03-01T09:00:00Z'
+      updated_at: '2025-03-01T09:00:00Z'
+      protection_rules:
+      - id: 1004
+        node_id: GA_4
+        type: branch_policy
+      deployment_branch_policy:
+        protected_branches: true
+        custom_branch_policies: false
+  deployment:
+  - parent: example-org/app
+    object:
+      n: 1
+      url: https://api.github.com/repos/example-org/app/deployments/1
+      id:
+        $id: deployment:example-org/app/1
+      node_id:
+        $id: deployment:example-org/app/1
+      sha: '1111111111111111111111111111111111111111'
+      ref: main
+      task: deploy
+      payload: {}
+      environment: production
+      original_environment: production
+      description: A made-up deployment
+      creator: *user-alice
+      created_at:
+        $ago: 300h
+      updated_at:
+        $ago: 300h
+      statuses_url: https://api.github.com/repos/example-org/app/deployments/1/statuses
+      repository_url: https://api.github.com/repos/example-org/app
+      transient_environment: false
+      production_environment: true
+  - parent: example-org/app
+    object:
+      n: 2
+      url: https://api.github.com/repos/example-org/app/deployments/2
+      id:
+        $id: deployment:example-org/app/2
+      node_id:
+        $id: deployment:example-org/app/2
+      sha: '1111111111111111111111111111111111111111'
+      ref: main
+      task: deploy
+      payload: {}
+      environment: production
+      original_environment: production
+      description: A made-up deployment
+      creator: *user-alice
+      created_at:
+        $ago: 200h
+      updated_at:
+        $ago: 200h
+      statuses_url: https://api.github.com/repos/example-org/app/deployments/2/statuses
+      repository_url: https://api.github.com/repos/example-org/app
+      transient_environment: false
+      production_environment: true
+  - parent: example-org/app
+    repeat: 2
+    object:
+      n: 1{{n}}
+      url: https://api.github.com/repos/example-org/app/deployments/1{{n}}
+      id:
+        $id: deployment:example-org/app/1{{n}}
+      node_id:
+        $id: deployment:example-org/app/1{{n}}
+      sha: '1111111111111111111111111111111111111111'
+      ref: main
+      task: deploy
+      payload: {}
+      environment: staging
+      original_environment: staging
+      description: A made-up deployment
+      creator: *user-alice
+      created_at:
+        $ago: 100h
+      updated_at:
+        $ago: 100h
+      statuses_url: https://api.github.com/repos/example-org/app/deployments/1{{n}}/statuses
+      repository_url: https://api.github.com/repos/example-org/app
+      transient_environment: false
+      production_environment: false
+  deployment_status:
+  - parent: example-org/app/1
+    object:
+      n: 1
+      url: https://api.github.com/repos/example-org/app/deployments/1/statuses/1
+      id:
+        $id: deployment_status:example-org/app/1/1
+      node_id:
+        $id: deployment_status:example-org/app/1/1
+      state: in_progress
+      creator: *user-alice
+      description: CHG-100 begins
+      environment: production
+      target_url: https://ci.example.com/run
+      created_at:
+        $ago: 299h
+      updated_at:
+        $ago: 299h
+      deployment_url: https://api.github.com/repos/example-org/app/deployments/1
+      repository_url: https://api.github.com/repos/example-org/app
+      environment_url: https://app.example.com
+      log_url: https://ci.example.com/log
+  - parent: example-org/app/1
+    object:
+      n: 2
+      url: https://api.github.com/repos/example-org/app/deployments/1/statuses/2
+      id:
+        $id: deployment_status:example-org/app/1/2
+      node_id:
+        $id: deployment_status:example-org/app/1/2
+      state: failure
+      creator: *user-alice
+      description: CHG-100 failed
+      environment: production
+      target_url: https://ci.example.com/run
+      created_at:
+        $ago: 298h
+      updated_at:
+        $ago: 298h
+      deployment_url: https://api.github.com/repos/example-org/app/deployments/1
+      repository_url: https://api.github.com/repos/example-org/app
+      environment_url: https://app.example.com
+      log_url: https://ci.example.com/log
+  - parent: example-org/app/2
+    repeat: 2
+    object:
+      n: '{{n}}'
+      url: https://api.github.com/repos/example-org/app/deployments/2/statuses/{{n}}
+      id:
+        $id: deployment_status:example-org/app/2/{{n}}
+      node_id:
+        $id: deployment_status:example-org/app/2/{{n}}
+      state: in_progress
+      creator: *user-alice
+      description: CHG-101 step {{n}}
+      environment: production
+      target_url: https://ci.example.com/run
+      created_at:
+        $ago: 199h
+      updated_at:
+        $ago: 199h
+      deployment_url: https://api.github.com/repos/example-org/app/deployments/2
+      repository_url: https://api.github.com/repos/example-org/app
+      environment_url: https://app.example.com
+      log_url: https://ci.example.com/log
+  - parent: example-org/app/2
+    object:
+      n: 9
+      url: https://api.github.com/repos/example-org/app/deployments/2/statuses/9
+      id:
+        $id: deployment_status:example-org/app/2/9
+      node_id:
+        $id: deployment_status:example-org/app/2/9
+      state: success
+      creator: *user-alice
+      description: CHG-101 is live
+      environment: production
+      target_url: https://ci.example.com/run
+      created_at:
+        $ago: 198h
+      updated_at:
+        $ago: 198h
+      deployment_url: https://api.github.com/repos/example-org/app/deployments/2
+      repository_url: https://api.github.com/repos/example-org/app
+      environment_url: https://app.example.com
+      log_url: https://ci.example.com/log
+  pull:
+  - parent: example-org/app
+    object:
+      url: https://api.github.com/repos/example-org/app/pulls/1
+      id:
+        $id: pull:example-org/app/1
+      node_id:
+        $id: pull:example-org/app/1
+      html_url: https://github.com/example-org/app/pull/1
+      diff_url: https://github.com/example-org/app/pull/1.diff
+      patch_url: https://github.com/example-org/app/pull/1.patch
+      issue_url: https://api.github.com/repos/example-org/app/issues/1
+      commits_url: https://api.github.com/repos/example-org/app/pulls/1/commits
+      review_comments_url: https://api.github.com/repos/example-org/app/pulls/1/comments
+      review_comment_url: https://api.github.com/repos/example-org/app/pulls/comments{/number}
+      comments_url: https://api.github.com/repos/example-org/app/issues/1/comments
+      statuses_url: https://api.github.com/repos/example-org/app/statuses/2222222222222222222222222222222222222222
+      number: 1
+      state: open
+      locked: false
+      title: Add the export
+      user: *user-alice
+      body: A made-up change
+      labels: []
+      milestone: null
+      created_at:
+        $ago: 100h
+      updated_at:
+        $ago: 24h
+      closed_at: null
+      merged_at: null
+      merge_commit_sha: null
+      assignee: null
+      assignees: []
+      requested_reviewers: []
+      requested_teams: []
+      head: &side-example-org-app-feature-2
+        label: example-org:feature
+        ref: feature
+        sha: '2222222222222222222222222222222222222222'
+        user: *user-example-org-organization
+        repo: &repo-example-org-app
+          id:
+            $id: repository:example-org/app
+          node_id:
+            $id: repository:example-org/app
+          name: app
+          full_name: example-org/app
+          owner: *user-example-org-organization
+          private: true
+          html_url: https://github.com/example-org/app
+          description: A made-up repository
+          fork: false
+          url: https://api.github.com/repos/example-org/app
+          archive_url: https://api.github.com/repos/example-org/app/{archive_format}{/ref}
+          assignees_url: https://api.github.com/repos/example-org/app/assignees{/user}
+          blobs_url: https://api.github.com/repos/example-org/app/git/blobs{/sha}
+          branches_url: https://api.github.com/repos/example-org/app/branches{/branch}
+          collaborators_url: https://api.github.com/repos/example-org/app/collaborators{/collaborator}
+          comments_url: https://api.github.com/repos/example-org/app/comments{/number}
+          commits_url: https://api.github.com/repos/example-org/app/commits{/sha}
+          compare_url: https://api.github.com/repos/example-org/app/compare/{base}...{head}
+          contents_url: https://api.github.com/repos/example-org/app/contents/{+path}
+          contributors_url: https://api.github.com/repos/example-org/app/contributors
+          deployments_url: https://api.github.com/repos/example-org/app/deployments
+          downloads_url: https://api.github.com/repos/example-org/app/downloads
+          events_url: https://api.github.com/repos/example-org/app/events
+          forks_url: https://api.github.com/repos/example-org/app/forks
+          git_commits_url: https://api.github.com/repos/example-org/app/git/commits{/sha}
+          git_refs_url: https://api.github.com/repos/example-org/app/git/refs{/sha}
+          git_tags_url: https://api.github.com/repos/example-org/app/git/tags{/sha}
+          issue_comment_url: https://api.github.com/repos/example-org/app/issues/comments{/number}
+          issue_events_url: https://api.github.com/repos/example-org/app/issues/events{/number}
+          issues_url: https://api.github.com/repos/example-org/app/issues{/number}
+          keys_url: https://api.github.com/repos/example-org/app/keys{/key_id}
+          labels_url: https://api.github.com/repos/example-org/app/labels{/name}
+          languages_url: https://api.github.com/repos/example-org/app/languages
+          merges_url: https://api.github.com/repos/example-org/app/merges
+          milestones_url: https://api.github.com/repos/example-org/app/milestones{/number}
+          notifications_url: https://api.github.com/repos/example-org/app/notifications{?since,all,participating}
+          pulls_url: https://api.github.com/repos/example-org/app/pulls{/number}
+          releases_url: https://api.github.com/repos/example-org/app/releases{/id}
+          stargazers_url: https://api.github.com/repos/example-org/app/stargazers
+          statuses_url: https://api.github.com/repos/example-org/app/statuses/{sha}
+          subscribers_url: https://api.github.com/repos/example-org/app/subscribers
+          subscription_url: https://api.github.com/repos/example-org/app/subscription
+          tags_url: https://api.github.com/repos/example-org/app/tags
+          teams_url: https://api.github.com/repos/example-org/app/teams
+          trees_url: https://api.github.com/repos/example-org/app/git/trees{/sha}
+          hooks_url: https://api.github.com/repos/example-org/app/hooks
+          git_url: git://github.com/example-org/app.git
+          ssh_url: git@github.com:example-org/app.git
+          clone_url: https://github.com/example-org/app.git
+          mirror_url: null
+          svn_url: https://github.com/example-org/app
+          homepage: null
+          language: Go
+          forks_count: 0
+          stargazers_count: 0
+          watchers_count: 0
+          size: 100
+          default_branch: main
+          open_issues_count: 2
+          has_issues: true
+          has_projects: false
+          has_wiki: false
+          has_pages: false
+          has_discussions: false
+          archived: false
+          disabled: false
+          pushed_at:
+            $ago: 24h
+          created_at: '2024-03-01T09:00:00Z'
+          updated_at:
+            $ago: 24h
+          license:
+            key: mit
+            name: MIT License
+            spdx_id: MIT
+            url: https://api.github.com/licenses/mit
+            node_id: MDc6TGljZW5zZW1pdA
+          forks: 0
+          open_issues: 2
+          watchers: 0
+          has_downloads: false
+      base: &side-example-org-app-main-1
+        label: example-org:main
+        ref: main
+        sha: '1111111111111111111111111111111111111111'
+        user: *user-example-org-organization
+        repo: *repo-example-org-app
+      _links:
+        comments:
+          href: https://api.github.com/repos/example-org/app/issues/1/comments
+        commits:
+          href: https://api.github.com/repos/example-org/app/pulls/1/commits
+        statuses:
+          href: https://api.github.com/repos/example-org/app/statuses/2222222222222222222222222222222222222222
+        html:
+          href: https://github.com/example-org/app/pull/1
+        issue:
+          href: https://api.github.com/repos/example-org/app/issues/1
+        review_comments:
+          href: https://api.github.com/repos/example-org/app/pulls/1/comments
+        review_comment:
+          href: https://api.github.com/repos/example-org/app/pulls/comments{/number}
+        self:
+          href: https://api.github.com/repos/example-org/app/pulls/1
+      author_association: MEMBER
+      auto_merge: null
+      draft: false
+  - parent: example-org/app
+    object:
+      url: https://api.github.com/repos/example-org/app/pulls/2
+      id:
+        $id: pull:example-org/app/2
+      node_id:
+        $id: pull:example-org/app/2
+      html_url: https://github.com/example-org/app/pull/2
+      diff_url: https://github.com/example-org/app/pull/2.diff
+      patch_url: https://github.com/example-org/app/pull/2.patch
+      issue_url: https://api.github.com/repos/example-org/app/issues/2
+      commits_url: https://api.github.com/repos/example-org/app/pulls/2/commits
+      review_comments_url: https://api.github.com/repos/example-org/app/pulls/2/comments
+      review_comment_url: https://api.github.com/repos/example-org/app/pulls/comments{/number}
+      comments_url: https://api.github.com/repos/example-org/app/issues/2/comments
+      statuses_url: https://api.github.com/repos/example-org/app/statuses/2222222222222222222222222222222222222222
+      number: 2
+      state: open
+      locked: false
+      title: Bump lib
+      user:
+        login: dependabot[bot]
+        id:
+          $id: team_member:dependabot[bot]
+        node_id:
+          $id: team_member:dependabot[bot]
+        avatar_url: https://avatars.githubusercontent.com/u/1
+        gravatar_id: ''
+        url: https://api.github.com/users/dependabot[bot]
+        html_url: https://github.com/dependabot[bot]
+        followers_url: https://api.github.com/users/dependabot[bot]/followers
+        following_url: https://api.github.com/users/dependabot[bot]/following{/other_user}
+        gists_url: https://api.github.com/users/dependabot[bot]/gists{/gist_id}
+        starred_url: https://api.github.com/users/dependabot[bot]/starred{/owner}{/repo}
+        subscriptions_url: https://api.github.com/users/dependabot[bot]/subscriptions
+        organizations_url: https://api.github.com/users/dependabot[bot]/orgs
+        repos_url: https://api.github.com/users/dependabot[bot]/repos
+        events_url: https://api.github.com/users/dependabot[bot]/events{/privacy}
+        received_events_url: https://api.github.com/users/dependabot[bot]/received_events
+        type: Bot
+        site_admin: false
+      body: A made-up change
+      labels: []
+      milestone: null
+      created_at:
+        $ago: 30h
+      updated_at:
+        $ago: 30h
+      closed_at: null
+      merged_at: null
+      merge_commit_sha: null
+      assignee: null
+      assignees: []
+      requested_reviewers: []
+      requested_teams: []
+      head: *side-example-org-app-feature-2
+      base: *side-example-org-app-main-1
+      _links:
+        comments:
+          href: https://api.github.com/repos/example-org/app/issues/2/comments
+        commits:
+          href: https://api.github.com/repos/example-org/app/pulls/2/commits
+        statuses:
+          href: https://api.github.com/repos/example-org/app/statuses/2222222222222222222222222222222222222222
+        html:
+          href: https://github.com/example-org/app/pull/2
+        issue:
+          href: https://api.github.com/repos/example-org/app/issues/2
+        review_comments:
+          href: https://api.github.com/repos/example-org/app/pulls/2/comments
+        review_comment:
+          href: https://api.github.com/repos/example-org/app/pulls/comments{/number}
+        self:
+          href: https://api.github.com/repos/example-org/app/pulls/2
+      author_association: MEMBER
+      auto_merge: null
+      draft: false
+  - parent: example-org/app
+    object:
+      url: https://api.github.com/repos/example-org/app/pulls/3
+      id:
+        $id: pull:example-org/app/3
+      node_id:
+        $id: pull:example-org/app/3
+      html_url: https://github.com/example-org/app/pull/3
+      diff_url: https://github.com/example-org/app/pull/3.diff
+      patch_url: https://github.com/example-org/app/pull/3.patch
+      issue_url: https://api.github.com/repos/example-org/app/issues/3
+      commits_url: https://api.github.com/repos/example-org/app/pulls/3/commits
+      review_comments_url: https://api.github.com/repos/example-org/app/pulls/3/comments
+      review_comment_url: https://api.github.com/repos/example-org/app/pulls/comments{/number}
+      comments_url: https://api.github.com/repos/example-org/app/issues/3/comments
+      statuses_url: https://api.github.com/repos/example-org/app/statuses/2222222222222222222222222222222222222222
+      number: 3
+      state: closed
+      locked: false
+      title: Fix a typo
+      user: &user-bob
+        login: bob
+        id:
+          $id: team_member:bob
+        node_id:
+          $id: team_member:bob
+        avatar_url: https://avatars.githubusercontent.com/u/1
+        gravatar_id: ''
+        url: https://api.github.com/users/bob
+        html_url: https://github.com/bob
+        followers_url: https://api.github.com/users/bob/followers
+        following_url: https://api.github.com/users/bob/following{/other_user}
+        gists_url: https://api.github.com/users/bob/gists{/gist_id}
+        starred_url: https://api.github.com/users/bob/starred{/owner}{/repo}
+        subscriptions_url: https://api.github.com/users/bob/subscriptions
+        organizations_url: https://api.github.com/users/bob/orgs
+        repos_url: https://api.github.com/users/bob/repos
+        events_url: https://api.github.com/users/bob/events{/privacy}
+        received_events_url: https://api.github.com/users/bob/received_events
+        type: User
+        site_admin: false
+      body: A made-up change
+      labels: []
+      milestone: null
+      created_at:
+        $ago: 400h
+      updated_at:
+        $ago: 380h
+      closed_at:
+        $ago: 380h
+      merged_at:
+        $ago: 380h
+      merge_commit_sha: null
+      assignee: null
+      assignees: []
+      requested_reviewers: []
+      requested_teams: []
+      head: *side-example-org-app-feature-2
+      base: *side-example-org-app-main-1
+      _links:
+        comments:
+          href: https://api.github.com/repos/example-org/app/issues/3/comments
+        commits:
+          href: https://api.github.com/repos/example-org/app/pulls/3/commits
+        statuses:
+          href: https://api.github.com/repos/example-org/app/statuses/2222222222222222222222222222222222222222
+        html:
+          href: https://github.com/example-org/app/pull/3
+        issue:
+          href: https://api.github.com/repos/example-org/app/issues/3
+        review_comments:
+          href: https://api.github.com/repos/example-org/app/pulls/3/comments
+        review_comment:
+          href: https://api.github.com/repos/example-org/app/pulls/comments{/number}
+        self:
+          href: https://api.github.com/repos/example-org/app/pulls/3
+      author_association: MEMBER
+      auto_merge: null
+      draft: false
+  - parent: example-org/app
+    repeat: 2
+    object:
+      url: https://api.github.com/repos/example-org/app/pulls/10{{n}}
+      id:
+        $id: pull:example-org/app/10{{n}}
+      node_id:
+        $id: pull:example-org/app/10{{n}}
+      html_url: https://github.com/example-org/app/pull/10{{n}}
+      diff_url: https://github.com/example-org/app/pull/10{{n}}.diff
+      patch_url: https://github.com/example-org/app/pull/10{{n}}.patch
+      issue_url: https://api.github.com/repos/example-org/app/issues/10{{n}}
+      commits_url: https://api.github.com/repos/example-org/app/pulls/10{{n}}/commits
+      review_comments_url: https://api.github.com/repos/example-org/app/pulls/10{{n}}/comments
+      review_comment_url: https://api.github.com/repos/example-org/app/pulls/comments{/number}
+      comments_url: https://api.github.com/repos/example-org/app/issues/10{{n}}/comments
+      statuses_url: https://api.github.com/repos/example-org/app/statuses/2222222222222222222222222222222222222222
+      number:
+        $id: repository:example-org/app/10{{n}}
+      state: open
+      locked: false
+      title: Change {{n}}
+      user: *user-alice
+      body: A made-up change
+      labels: []
+      milestone: null
+      created_at:
+        $ago: 20h
+      updated_at:
+        $ago: 20h
+      closed_at: null
+      merged_at: null
+      merge_commit_sha: null
+      assignee: null
+      assignees: []
+      requested_reviewers: []
+      requested_teams: []
+      head: *side-example-org-app-feature-2
+      base: *side-example-org-app-main-1
+      _links:
+        comments:
+          href: https://api.github.com/repos/example-org/app/issues/10{{n}}/comments
+        commits:
+          href: https://api.github.com/repos/example-org/app/pulls/10{{n}}/commits
+        statuses:
+          href: https://api.github.com/repos/example-org/app/statuses/2222222222222222222222222222222222222222
+        html:
+          href: https://github.com/example-org/app/pull/10{{n}}
+        issue:
+          href: https://api.github.com/repos/example-org/app/issues/10{{n}}
+        review_comments:
+          href: https://api.github.com/repos/example-org/app/pulls/10{{n}}/comments
+        review_comment:
+          href: https://api.github.com/repos/example-org/app/pulls/comments{/number}
+        self:
+          href: https://api.github.com/repos/example-org/app/pulls/10{{n}}
+      author_association: MEMBER
+      auto_merge: null
+      draft: false
+  - parent: upstream/lib
+    object:
+      url: https://api.github.com/repos/upstream/lib/pulls/2
+      id:
+        $id: pull:upstream/lib/2
+      node_id:
+        $id: pull:upstream/lib/2
+      html_url: https://github.com/upstream/lib/pull/2
+      diff_url: https://github.com/upstream/lib/pull/2.diff
+      patch_url: https://github.com/upstream/lib/pull/2.patch
+      issue_url: https://api.github.com/repos/upstream/lib/issues/2
+      commits_url: https://api.github.com/repos/upstream/lib/pulls/2/commits
+      review_comments_url: https://api.github.com/repos/upstream/lib/pulls/2/comments
+      review_comment_url: https://api.github.com/repos/upstream/lib/pulls/comments{/number}
+      comments_url: https://api.github.com/repos/upstream/lib/issues/2/comments
+      statuses_url: https://api.github.com/repos/upstream/lib/statuses/2222222222222222222222222222222222222222
+      number: 2
+      state: closed
+      locked: false
+      title: Faster
+      user: &user-dave
+        login: dave
+        id:
+          $id: team_member:dave
+        node_id:
+          $id: team_member:dave
+        avatar_url: https://avatars.githubusercontent.com/u/1
+        gravatar_id: ''
+        url: https://api.github.com/users/dave
+        html_url: https://github.com/dave
+        followers_url: https://api.github.com/users/dave/followers
+        following_url: https://api.github.com/users/dave/following{/other_user}
+        gists_url: https://api.github.com/users/dave/gists{/gist_id}
+        starred_url: https://api.github.com/users/dave/starred{/owner}{/repo}
+        subscriptions_url: https://api.github.com/users/dave/subscriptions
+        organizations_url: https://api.github.com/users/dave/orgs
+        repos_url: https://api.github.com/users/dave/repos
+        events_url: https://api.github.com/users/dave/events{/privacy}
+        received_events_url: https://api.github.com/users/dave/received_events
+        type: User
+        site_admin: false
+      body: A made-up change
+      labels: []
+      milestone: null
+      created_at:
+        $ago: 600h
+      updated_at:
+        $ago: 500h
+      closed_at:
+        $ago: 500h
+      merged_at:
+        $ago: 500h
+      merge_commit_sha: null
+      assignee: null
+      assignees: []
+      requested_reviewers: []
+      requested_teams: []
+      head:
+        label: upstream:feature
+        ref: feature
+        sha: '2222222222222222222222222222222222222222'
+        user: *user-upstream-organization
+        repo: &repo-upstream-lib
+          id:
+            $id: repository:upstream/lib
+          node_id:
+            $id: repository:upstream/lib
+          name: lib
+          full_name: upstream/lib
+          owner: *user-upstream-organization
+          private: true
+          html_url: https://github.com/upstream/lib
+          description: A made-up repository
+          fork: false
+          url: https://api.github.com/repos/upstream/lib
+          archive_url: https://api.github.com/repos/upstream/lib/{archive_format}{/ref}
+          assignees_url: https://api.github.com/repos/upstream/lib/assignees{/user}
+          blobs_url: https://api.github.com/repos/upstream/lib/git/blobs{/sha}
+          branches_url: https://api.github.com/repos/upstream/lib/branches{/branch}
+          collaborators_url: https://api.github.com/repos/upstream/lib/collaborators{/collaborator}
+          comments_url: https://api.github.com/repos/upstream/lib/comments{/number}
+          commits_url: https://api.github.com/repos/upstream/lib/commits{/sha}
+          compare_url: https://api.github.com/repos/upstream/lib/compare/{base}...{head}
+          contents_url: https://api.github.com/repos/upstream/lib/contents/{+path}
+          contributors_url: https://api.github.com/repos/upstream/lib/contributors
+          deployments_url: https://api.github.com/repos/upstream/lib/deployments
+          downloads_url: https://api.github.com/repos/upstream/lib/downloads
+          events_url: https://api.github.com/repos/upstream/lib/events
+          forks_url: https://api.github.com/repos/upstream/lib/forks
+          git_commits_url: https://api.github.com/repos/upstream/lib/git/commits{/sha}
+          git_refs_url: https://api.github.com/repos/upstream/lib/git/refs{/sha}
+          git_tags_url: https://api.github.com/repos/upstream/lib/git/tags{/sha}
+          issue_comment_url: https://api.github.com/repos/upstream/lib/issues/comments{/number}
+          issue_events_url: https://api.github.com/repos/upstream/lib/issues/events{/number}
+          issues_url: https://api.github.com/repos/upstream/lib/issues{/number}
+          keys_url: https://api.github.com/repos/upstream/lib/keys{/key_id}
+          labels_url: https://api.github.com/repos/upstream/lib/labels{/name}
+          languages_url: https://api.github.com/repos/upstream/lib/languages
+          merges_url: https://api.github.com/repos/upstream/lib/merges
+          milestones_url: https://api.github.com/repos/upstream/lib/milestones{/number}
+          notifications_url: https://api.github.com/repos/upstream/lib/notifications{?since,all,participating}
+          pulls_url: https://api.github.com/repos/upstream/lib/pulls{/number}
+          releases_url: https://api.github.com/repos/upstream/lib/releases{/id}
+          stargazers_url: https://api.github.com/repos/upstream/lib/stargazers
+          statuses_url: https://api.github.com/repos/upstream/lib/statuses/{sha}
+          subscribers_url: https://api.github.com/repos/upstream/lib/subscribers
+          subscription_url: https://api.github.com/repos/upstream/lib/subscription
+          tags_url: https://api.github.com/repos/upstream/lib/tags
+          teams_url: https://api.github.com/repos/upstream/lib/teams
+          trees_url: https://api.github.com/repos/upstream/lib/git/trees{/sha}
+          hooks_url: https://api.github.com/repos/upstream/lib/hooks
+          git_url: git://github.com/upstream/lib.git
+          ssh_url: git@github.com:upstream/lib.git
+          clone_url: https://github.com/upstream/lib.git
+          mirror_url: null
+          svn_url: https://github.com/upstream/lib
+          homepage: null
+          language: Go
+          forks_count: 0
+          stargazers_count: 0
+          watchers_count: 0
+          size: 100
+          default_branch: main
+          open_issues_count: 2
+          has_issues: true
+          has_projects: false
+          has_wiki: false
+          has_pages: false
+          has_discussions: false
+          archived: false
+          disabled: false
+          pushed_at:
+            $ago: 24h
+          created_at: '2024-03-01T09:00:00Z'
+          updated_at:
+            $ago: 24h
+          license:
+            key: mit
+            name: MIT License
+            spdx_id: MIT
+            url: https://api.github.com/licenses/mit
+            node_id: MDc6TGljZW5zZW1pdA
+          forks: 0
+          open_issues: 2
+          watchers: 0
+          has_downloads: false
+      base:
+        label: upstream:main
+        ref: main
+        sha: '1111111111111111111111111111111111111111'
+        user: *user-upstream-organization
+        repo: *repo-upstream-lib
+      _links:
+        comments:
+          href: https://api.github.com/repos/upstream/lib/issues/2/comments
+        commits:
+          href: https://api.github.com/repos/upstream/lib/pulls/2/commits
+        statuses:
+          href: https://api.github.com/repos/upstream/lib/statuses/2222222222222222222222222222222222222222
+        html:
+          href: https://github.com/upstream/lib/pull/2
+        issue:
+          href: https://api.github.com/repos/upstream/lib/issues/2
+        review_comments:
+          href: https://api.github.com/repos/upstream/lib/pulls/2/comments
+        review_comment:
+          href: https://api.github.com/repos/upstream/lib/pulls/comments{/number}
+        self:
+          href: https://api.github.com/repos/upstream/lib/pulls/2
+      author_association: MEMBER
+      auto_merge: null
+      draft: false
+  review:
+  - parent: example-org/app/1
+    object:
+      n: 1
+      id:
+        $id: review:example-org/app/1/1
+      node_id:
+        $id: review:example-org/app/1/1
+      user: *user-bob
+      body: Two things
+      state: CHANGES_REQUESTED
+      html_url: https://github.com/example-org/app/pull/1#pullrequestreview-1
+      pull_request_url: https://api.github.com/repos/example-org/app/pulls/1
+      _links:
+        html:
+          href: https://github.com/example-org/app/pull/1#pullrequestreview-1
+        pull_request:
+          href: https://api.github.com/repos/example-org/app/pulls/1
+      submitted_at:
+        $ago: 60h
+      commit_id: '2222222222222222222222222222222222222222'
+      author_association: MEMBER
+  - parent: example-org/app/1
+    repeat: 2
+    object:
+      n: 1{{n}}
+      id:
+        $id: review:example-org/app/1/1{{n}}
+      node_id:
+        $id: review:example-org/app/1/1{{n}}
+      user:
+        login: carol
+        id:
+          $id: team_member:carol
+        node_id:
+          $id: team_member:carol
+        avatar_url: https://avatars.githubusercontent.com/u/1
+        gravatar_id: ''
+        url: https://api.github.com/users/carol
+        html_url: https://github.com/carol
+        followers_url: https://api.github.com/users/carol/followers
+        following_url: https://api.github.com/users/carol/following{/other_user}
+        gists_url: https://api.github.com/users/carol/gists{/gist_id}
+        starred_url: https://api.github.com/users/carol/starred{/owner}{/repo}
+        subscriptions_url: https://api.github.com/users/carol/subscriptions
+        organizations_url: https://api.github.com/users/carol/orgs
+        repos_url: https://api.github.com/users/carol/repos
+        events_url: https://api.github.com/users/carol/events{/privacy}
+        received_events_url: https://api.github.com/users/carol/received_events
+        type: User
+        site_admin: false
+      body: A thought
+      state: COMMENTED
+      html_url: https://github.com/example-org/app/pull/1#pullrequestreview-1{{n}}
+      pull_request_url: https://api.github.com/repos/example-org/app/pulls/1
+      _links:
+        html:
+          href: https://github.com/example-org/app/pull/1#pullrequestreview-1{{n}}
+        pull_request:
+          href: https://api.github.com/repos/example-org/app/pulls/1
+      submitted_at:
+        $ago: 50h
+      commit_id: '2222222222222222222222222222222222222222'
+      author_association: MEMBER
+  - parent: upstream/lib/2
+    object:
+      n: 1
+      id:
+        $id: review:upstream/lib/2/1
+      node_id:
+        $id: review:upstream/lib/2/1
+      user: &user-erin
+        login: erin
+        id:
+          $id: team_member:erin
+        node_id:
+          $id: team_member:erin
+        avatar_url: https://avatars.githubusercontent.com/u/1
+        gravatar_id: ''
+        url: https://api.github.com/users/erin
+        html_url: https://github.com/erin
+        followers_url: https://api.github.com/users/erin/followers
+        following_url: https://api.github.com/users/erin/following{/other_user}
+        gists_url: https://api.github.com/users/erin/gists{/gist_id}
+        starred_url: https://api.github.com/users/erin/starred{/owner}{/repo}
+        subscriptions_url: https://api.github.com/users/erin/subscriptions
+        organizations_url: https://api.github.com/users/erin/orgs
+        repos_url: https://api.github.com/users/erin/repos
+        events_url: https://api.github.com/users/erin/events{/privacy}
+        received_events_url: https://api.github.com/users/erin/received_events
+        type: User
+        site_admin: false
+      body: ''
+      state: APPROVED
+      html_url: https://github.com/upstream/lib/pull/2#pullrequestreview-1
+      pull_request_url: https://api.github.com/repos/upstream/lib/pulls/2
+      _links:
+        html:
+          href: https://github.com/upstream/lib/pull/2#pullrequestreview-1
+        pull_request:
+          href: https://api.github.com/repos/upstream/lib/pulls/2
+      submitted_at:
+        $ago: 580h
+      commit_id: '2222222222222222222222222222222222222222'
+      author_association: MEMBER
+  thread:
+  - parent: example-org/app/1
+    object:
+      n: 1
+      id:
+        $id: thread:example-org/app/1/1
+      isResolved: true
+  - parent: example-org/app/1
+    repeat: 2
+    object:
+      n: 2{{n}}
+      id:
+        $id: thread:example-org/app/1/2{{n}}
+      isResolved: false
+  thread_comment:
+  - parent: example-org/app/1/1
+    object:
+      n: 1
+      login: bob
+      review: 1
+      answers: null
+      id:
+        $id: thread_comment:example-org/app/1/1/1
+      body: Why this?
+      url: https://github.com/example-org/app/pull/1#discussion_r11
+      diffHunk: '@@ -1,2 +1,3 @@'
+      path: main.go
+      position: 3
+      originalPosition: 3
+      createdAt:
+        $ago: 60h
+      updatedAt:
+        $ago: 60h
+  - parent: example-org/app/1/1
+    repeat: 2
+    object:
+      n: 2{{n}}
+      login: alice
+      review: 1
+      answers: 1
+      id:
+        $id: thread_comment:example-org/app/1/1/2{{n}}
+      body: Because
+      url: https://github.com/example-org/app/pull/1#discussion_r12{{n}}
+      diffHunk: '@@ -1,2 +1,3 @@'
+      path: main.go
+      position: 3
+      originalPosition: 3
+      createdAt:
+        $ago: 40h
+      updatedAt:
+        $ago: 40h
+  - parent: example-org/app/1/21
+    object:
+      n: 1
+      login: carol
+      review: 11
+      answers: null
+      id:
+        $id: thread_comment:example-org/app/1/21/1
+      body: And here?
+      url: https://github.com/example-org/app/pull/1#discussion_r211
+      diffHunk: '@@ -1,2 +1,3 @@'
+      path: export.go
+      position: 3
+      originalPosition: 3
+      createdAt:
+        $ago: 50h
+      updatedAt:
+        $ago: 50h
+  - parent: example-org/app/1/22
+    object:
+      n: 1
+      login: carol
+      review: 11
+      answers: null
+      id:
+        $id: thread_comment:example-org/app/1/22/1
+      body: And here?
+      url: https://github.com/example-org/app/pull/1#discussion_r221
+      diffHunk: '@@ -1,2 +1,3 @@'
+      path: go.mod
+      position: 3
+      originalPosition: 3
+      createdAt:
+        $ago: 50h
+      updatedAt:
+        $ago: 50h
+  issue:
+  - parent: upstream/lib
+    object:
+      id:
+        $id: issue:upstream/lib/1
+      node_id:
+        $id: issue:upstream/lib/1
+      url: https://api.github.com/repos/upstream/lib/issues/1
+      repository_url: https://api.github.com/repos/upstream/lib
+      labels_url: https://api.github.com/repos/upstream/lib/issues/1/labels{/name}
+      comments_url: https://api.github.com/repos/upstream/lib/issues/1/comments
+      events_url: https://api.github.com/repos/upstream/lib/issues/1/events
+      html_url: https://github.com/upstream/lib/issues/1
+      number: 1
+      state: open
+      title: A question
+      body: Made up
+      user: *user-dave
+      labels: []
+      assignee: null
+      assignees: []
+      milestone: null
+      locked: false
+      comments: 0
+      closed_at: null
+      created_at:
+        $ago: 900h
+      updated_at:
+        $ago: 10h
+      author_association: CONTRIBUTOR
+  - parent: upstream/lib
+    object:
+      id:
+        $id: issue:upstream/lib/2
+      node_id:
+        $id: issue:upstream/lib/2
+      url: https://api.github.com/repos/upstream/lib/issues/2
+      repository_url: https://api.github.com/repos/upstream/lib
+      labels_url: https://api.github.com/repos/upstream/lib/issues/2/labels{/name}
+      comments_url: https://api.github.com/repos/upstream/lib/issues/2/comments
+      events_url: https://api.github.com/repos/upstream/lib/issues/2/events
+      html_url: https://github.com/upstream/lib/pull/2
+      number: 2
+      state: closed
+      title: Faster
+      body: Made up
+      user: *user-dave
+      labels: []
+      assignee: null
+      assignees: []
+      milestone: null
+      locked: false
+      comments: 3
+      closed_at:
+        $ago: 500h
+      created_at:
+        $ago: 600h
+      updated_at:
+        $ago: 500h
+      author_association: CONTRIBUTOR
+      pull_request:
+        url: https://api.github.com/repos/upstream/lib/pulls/2
+        html_url: https://github.com/upstream/lib/pull/2
+        diff_url: https://github.com/upstream/lib/pull/2.diff
+        patch_url: https://github.com/upstream/lib/pull/2.patch
+        merged_at:
+          $ago: 500h
+  - parent: upstream/lib
+    object:
+      id:
+        $id: issue:upstream/lib/3
+      node_id:
+        $id: issue:upstream/lib/3
+      url: https://api.github.com/repos/upstream/lib/issues/3
+      repository_url: https://api.github.com/repos/upstream/lib
+      labels_url: https://api.github.com/repos/upstream/lib/issues/3/labels{/name}
+      comments_url: https://api.github.com/repos/upstream/lib/issues/3/comments
+      events_url: https://api.github.com/repos/upstream/lib/issues/3/events
+      html_url: https://github.com/upstream/lib/pull/3
+      number: 3
+      state: open
+      title: A new option
+      body: Made up
+      user: *user-dave
+      labels: []
+      assignee: null
+      assignees: []
+      milestone: null
+      locked: false
+      comments: 0
+      closed_at: null
+      created_at:
+        $ago: 300h
+      updated_at:
+        $ago: 250h
+      author_association: CONTRIBUTOR
+      pull_request:
+        url: https://api.github.com/repos/upstream/lib/pulls/3
+        html_url: https://github.com/upstream/lib/pull/3
+        diff_url: https://github.com/upstream/lib/pull/3.diff
+        patch_url: https://github.com/upstream/lib/pull/3.patch
+        merged_at: null
+  - parent: upstream/lib
+    repeat: 2
+    object:
+      id:
+        $id: issue:upstream/lib/1{{n}}
+      node_id:
+        $id: issue:upstream/lib/1{{n}}
+      url: https://api.github.com/repos/upstream/lib/issues/1{{n}}
+      repository_url: https://api.github.com/repos/upstream/lib
+      labels_url: https://api.github.com/repos/upstream/lib/issues/1{{n}}/labels{/name}
+      comments_url: https://api.github.com/repos/upstream/lib/issues/1{{n}}/comments
+      events_url: https://api.github.com/repos/upstream/lib/issues/1{{n}}/events
+      html_url: https://github.com/upstream/lib/pull/1{{n}}
+      number:
+        $id: repository:upstream/lib/1{{n}}
+      state: open
+      title: Small fix {{n}}
+      body: Made up
+      user: *user-dave
+      labels: []
+      assignee: null
+      assignees: []
+      milestone: null
+      locked: false
+      comments: 0
+      closed_at: null
+      created_at:
+        $ago: 90h
+      updated_at:
+        $ago: 80h
+      author_association: CONTRIBUTOR
+      pull_request:
+        url: https://api.github.com/repos/upstream/lib/pulls/1{{n}}
+        html_url: https://github.com/upstream/lib/pull/1{{n}}
+        diff_url: https://github.com/upstream/lib/pull/1{{n}}.diff
+        patch_url: https://github.com/upstream/lib/pull/1{{n}}.patch
+        merged_at: null
+  - parent: upstream/lib
+    object:
+      id:
+        $id: issue:upstream/lib/4
+      node_id:
+        $id: issue:upstream/lib/4
+      url: https://api.github.com/repos/upstream/lib/issues/4
+      repository_url: https://api.github.com/repos/upstream/lib
+      labels_url: https://api.github.com/repos/upstream/lib/issues/4/labels{/name}
+      comments_url: https://api.github.com/repos/upstream/lib/issues/4/comments
+      events_url: https://api.github.com/repos/upstream/lib/issues/4/events
+      html_url: https://github.com/upstream/lib/pull/4
+      number: 4
+      state: closed
+      title: Very old
+      body: Made up
+      user: *user-dave
+      labels: []
+      assignee: null
+      assignees: []
+      milestone: null
+      locked: true
+      comments: 0
+      closed_at: '2019-06-01T09:00:00Z'
+      created_at: '2019-05-01T09:00:00Z'
+      updated_at: '2019-06-01T09:00:00Z'
+      author_association: CONTRIBUTOR
+      pull_request:
+        url: https://api.github.com/repos/upstream/lib/pulls/4
+        html_url: https://github.com/upstream/lib/pull/4
+        diff_url: https://github.com/upstream/lib/pull/4.diff
+        patch_url: https://github.com/upstream/lib/pull/4.patch
+        merged_at: '2019-06-01T09:00:00Z'
+  issue_comment:
+  - parent: upstream/lib/2
+    object:
+      n: 1
+      id:
+        $id: issue_comment:upstream/lib/2/1
+      node_id:
+        $id: issue_comment:upstream/lib/2/1
+      url: https://api.github.com/repos/upstream/lib/issues/comments/1
+      html_url: https://github.com/upstream/lib/pull/2#issuecomment-1
+      body: Thanks
+      user: *user-erin
+      created_at:
+        $ago: 590h
+      updated_at:
+        $ago: 590h
+      issue_url: https://api.github.com/repos/upstream/lib/issues/2
+      author_association: MEMBER
+  - parent: upstream/lib/2
+    repeat: 2
+    object:
+      n: 1{{n}}
+      id:
+        $id: issue_comment:upstream/lib/2/1{{n}}
+      node_id:
+        $id: issue_comment:upstream/lib/2/1{{n}}
+      url: https://api.github.com/repos/upstream/lib/issues/comments/1{{n}}
+      html_url: https://github.com/upstream/lib/pull/2#issuecomment-1{{n}}
+      body: Thanks
+      user: *user-erin
+      created_at:
+        $ago: 550h
+      updated_at:
+        $ago: 550h
+      issue_url: https://api.github.com/repos/upstream/lib/issues/2
+      author_association: MEMBER
+  - parent: upstream/lib/3
+    object:
+      n: 1
+      id:
+        $id: issue_comment:upstream/lib/3/1
+      node_id:
+        $id: issue_comment:upstream/lib/3/1
+      url: https://api.github.com/repos/upstream/lib/issues/comments/1
+      html_url: https://github.com/upstream/lib/pull/3#issuecomment-1
+      body: Thanks
+      user: *user-erin
+      created_at:
+        $ago: 280h
+      updated_at:
+        $ago: 280h
+      issue_url: https://api.github.com/repos/upstream/lib/issues/3
+      author_association: MEMBER

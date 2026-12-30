@@ -1,0 +1,6 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: ConformanceCases
+operations:
+  issues/list-for-repo:
+    params: { owner: upstream, repo: lib, state: open, sort: created, direction: asc }
+    expect: { resource: issue, parent: upstream/lib, where: { state: open } }

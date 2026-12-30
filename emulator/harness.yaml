@@ -1,0 +1,73 @@
+# What the vendor documents and its specifications leave out. harness init emulator proposed this from the
+# plan and the specification: check every line against the vendor's documentation.
+apiVersion: harness.ccf.dev/v1alpha1
+kind: HarnessConfig
+
+# Which specification answers for which address.
+routes:
+  - { spec: "rest", hosts: ["api.github.com"], prefix: "/" }
+  - { spec: "graphql", hosts: ["api.github.com"], path: "/graphql" }
+
+# The form of an error: a schema of the specification, and a body for it. Its texts can hold {{.Message}}, {{.DocsURL}}
+# and {{.Status}}, in lists and objects too.
+# Each specification has its own. none: true says that the vendor gives its errors no form, and then nothing
+# judges their bodies.
+errorEnvelopes:
+  "rest":
+    schema: "#/components/schemas/basic-error"
+    template: {"documentation_url":"{{.DocsURL}}","message":"{{.Message}}","status":"{{.Status}}"}
+  "graphql":
+    template: {"message":"{{.Message}}"}
+
+# The scope lists the fault rate-limit. These are the usual names; the vendor may have others.
+rateLimit:
+  headers: { limit: X-RateLimit-Limit, remaining: X-RateLimit-Remaining, reset: X-RateLimit-Reset }
+  status: 429
+
+# Headers that every answer has, and query parameters that only the prose documents: { op: ..., name: ... }.
+requiredResponseHeaders: []
+undeclaredParams: []
+
+# What the emulator stores: a name, the schema of its objects, and the fields that tell two apart, such as
+# { name: organization, schema: "#/components/schemas/organization-full", key: [login] }
+# For GraphQL the schema is the name of a type, such as { name: team, schema: Team, key: [slug] }
+# parent: organization says that an object belongs to one, and its key is then ORGANIZATION-KEY/ITS-OWN, in cases.yaml too.
+# own: [plan] lists fields that the schema does not have and a handler needs: no answer may hold them.
+resources:
+  - { name: organization, key: [login] } # only the owner of other objects: no operation answers with one
+  - { name: repository, schema: "#/components/schemas/full-repository", key: [name], parent: organization }
+  - { name: team, schema: "#/components/schemas/team", key: [slug], parent: organization }
+  - { name: team_member, schema: "#/components/schemas/team-member", key: [login], parent: team, own: [role] }
+  # affiliation: direct, or team for somebody who has access through a team only.
+  - { name: collaborator, schema: "#/components/schemas/collaborator", key: [login], parent: repository, own: [affiliation] }
+  - { name: repository_team, schema: "#/components/schemas/team", key: [slug], parent: repository }
+  - { name: workflow, schema: "#/components/schemas/workflow", key: [path], parent: repository }
+  - { name: workflow_run, schema: "#/components/schemas/workflow-run", key: [run_number], parent: repository }
+  - { name: branch, schema: "#/components/schemas/short-branch", key: [name], parent: repository }
+  # branch: the branch that the protection is of.
+  - { name: branch_protection, schema: "#/components/schemas/branch-protection", key: [branch], parent: repository, own: [branch] }
+  # branch: the branch that the rule applies to. rule: a name to tell the rules of a branch apart.
+  - { name: branch_rule, schema: "#/components/schemas/repository-rule-detailed", key: [branch, rule], parent: repository, own: [branch, rule] }
+  # of: always main. A repository has one SBOM or none.
+  - { name: sbom, schema: "#/components/schemas/dependency-graph-spdx-sbom", key: [of], parent: repository, own: [of] }
+  - { name: licence_file, schema: "#/components/schemas/license-content", key: [path], parent: repository }
+  - { name: release, schema: "#/components/schemas/release", key: [tag_name], parent: repository }
+  - { name: file, schema: "#/components/schemas/content-file", key: [path], parent: repository }
+  # branch: the branch that has the commit.
+  - { name: commit, schema: "#/components/schemas/commit", key: [sha], parent: repository, own: [branch] }
+  - { name: environment, schema: "#/components/schemas/environment", key: [name], parent: repository }
+  # n: a number to tell objects apart whose id is worked out from their key.
+  - { name: deployment, schema: "#/components/schemas/deployment", key: [n], parent: repository, own: [n] }
+  - { name: deployment_status, schema: "#/components/schemas/deployment-status", key: [n], parent: deployment, own: [n] }
+  - { name: pull, schema: "#/components/schemas/pull-request-simple", key: [number], parent: repository }
+  - { name: review, schema: "#/components/schemas/pull-request-review", key: [n], parent: pull, own: [n] }
+  - { name: issue, schema: "#/components/schemas/issue", key: [number], parent: repository }
+  - { name: issue_comment, schema: "#/components/schemas/issue-comment", key: [n], parent: issue, own: [n] }
+  - { name: thread, schema: PullRequestReviewThread, key: [n], parent: pull, own: [n] }
+  # login: of the author. review: the n of the review. answers: the n of the comment that it answers, or nothing.
+  - { name: thread_comment, schema: PullRequestReviewComment, key: [n], parent: thread, own: [n, login, review, answers] }
+
+# What leads to the next page of a list, by operation, where the name of its parameter does not tell what it holds:
+# page (the number of the page), offset (how many items come before it), cursor (a text that the page before gave) or
+# lastId (the id of the last item before it), and size, such as { orgs/list: { lastId: since, size: per_page } }
+pages: {}
