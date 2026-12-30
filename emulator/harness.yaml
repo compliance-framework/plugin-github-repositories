@@ -48,8 +48,8 @@ resources:
   - { name: branch_protection, schema: "#/components/schemas/branch-protection", key: [branch], parent: repository, own: [branch] }
   # branch: the branch that the rule applies to. rule: a name to tell the rules of a branch apart.
   - { name: branch_rule, schema: "#/components/schemas/repository-rule-detailed", key: [branch, rule], parent: repository, own: [branch, rule] }
-  # of: always main. A repository has one SBOM or none.
-  - { name: sbom, schema: "#/components/schemas/dependency-graph-spdx-sbom", key: [of], parent: repository, own: [of] }
+  # of: always main. A repository has one SBOM or none. sbom: the report, which no operation answers with: it is downloaded.
+  - { name: sbom, key: [of], parent: repository, own: [of, sbom] }
   - { name: licence_file, schema: "#/components/schemas/license-content", key: [path], parent: repository }
   - { name: release, schema: "#/components/schemas/release", key: [tag_name], parent: repository }
   - { name: file, schema: "#/components/schemas/content-file", key: [path], parent: repository }

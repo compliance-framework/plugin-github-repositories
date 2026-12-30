@@ -110,11 +110,3 @@ func getLicence(r *kit.Request) (*kit.Response, error) {
 	}
 	return kit.JSON(http.StatusOK, files[0]), nil
 }
-
-func exportSBOM(r *kit.Request) (*kit.Response, error) {
-	key, err := repository(r, "contents")
-	if err != nil {
-		return nil, err
-	}
-	return one(r, "sbom", key+"/main")
-}

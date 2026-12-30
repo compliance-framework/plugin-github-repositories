@@ -29,7 +29,11 @@ When dependency health collection is enabled, the token also uses repository con
 
 ### Data that cannot be read
 
-A policy cannot tell "there are no reviews" from "the reviews could not be read". So when branch protection, rulesets, pull request reviews, review threads, deployment statuses or `CODEOWNERS` of a repository cannot be read, for lack of a permission or because GitHub keeps failing, the plugin skips that repository, goes on with the others, and ends the run with an error that names each of them. When the members of a team cannot be read, `input.org_teams` is null for all repositories, and the run ends with an error too.
+A policy cannot tell "there are no reviews" from "the reviews could not be read". So when branch protection, rulesets, pull request reviews, review threads, deployment statuses, `CODEOWNERS` or an SBOM that GitHub has of a repository cannot be read, for lack of a permission or because GitHub keeps failing, the plugin skips that repository, goes on with the others, and ends the run with an error that names each of them. When the members of a team cannot be read, `input.org_teams` is null for all repositories, and the run ends with an error too.
+
+### SBOMs
+
+GitHub generates an SBOM when the plugin asks for it, which usually takes a few seconds for each repository, and the plugin waits up to two minutes. The report is then downloaded from a storage address that GitHub gives, on a host other than `api.github.com`, such as one below `blob.core.windows.net`. Allow HTTPS to it where a firewall limits outgoing connections. The plugin sends no credential there.
 
 ## Configuration
 

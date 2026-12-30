@@ -224,6 +224,8 @@ type GithubReposPlugin struct {
 
 	// retry overrides defaultGitHubRetryPolicy when attempts > 0 (tests use short delays).
 	retry retryPolicy
+	// sbomPolling overrides defaultSBOMPolling when its timeout is set (tests use short delays).
+	sbomPolling sbomPolling
 }
 
 // Configure validates configuration and initializes GitHub REST and GraphQL clients.
@@ -385,8 +387,9 @@ func (l *GithubReposPlugin) Eval(req *proto.EvalRequest, apiHelper runner.ApiHel
 
 			sbom, err := l.GatherSBOM(ctx, repo)
 			if err != nil {
-				l.Logger.Error("Error gathering SBOM", "error", err)
-				return evalFailure(append(repoErrs, err)...)
+				l.Logger.Error("Skipping repository: error gathering SBOM", "repo", repo.GetFullName(), "error", err)
+				repoErrs = append(repoErrs, err)
+				continue
 			}
 
 			pullRequests, pullRequestsCapped, err := l.GatherOpenPullRequests(ctx, repo)
@@ -980,20 +983,6 @@ func (l *GithubReposPlugin) GetBranchProtectionAndRequiredStatusCheck(ctx contex
 	// Always prefer Checks representation to avoid populating both fields.
 	result.Checks = &outChecks
 	return branchProtection, result, nil
-}
-
-// GatherSBOM returns the repository SBOM when GitHub dependency graph access permits it.
-func (l *GithubReposPlugin) GatherSBOM(ctx context.Context, repo *github.Repository) (*github.SBOM, error) {
-	sbom, _, err := l.githubClient.DependencyGraph.GetSBOM(ctx, repo.GetOwner().GetLogin(), repo.GetName())
-	if err != nil {
-		// Permissions errors should be treated as safe here
-		// The policy will fail anyways if no sbom exists.
-		if isPermissionError(err) {
-			return nil, nil
-		}
-		return nil, err
-	}
-	return sbom, nil
 }
 
 // GatherOpenPullRequests returns the newest open pull requests of the repository, up to

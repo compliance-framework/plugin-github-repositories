@@ -4,7 +4,7 @@
   "plugin": "plugin-github-repositories",
   "manifest": {
     "commit": "0000000000000000000000000000000000000000",
-    "sha256": "22f810ddb1c64af53d7f7931b0d4da5bb1ca00639f90b47b954fd288e32de5b8"
+    "sha256": "4591faf3d84cf9807303078bdf897e0a64685b5b2d3d9639378d3e26acbf42b9"
   },
   "operations": [
     {
@@ -105,10 +105,22 @@
       ]
     },
     {
-      "id": "dependency-graph/export-sbom",
+      "id": "dependency-graph/generate-sbom-report",
       "spec": "rest",
       "use": "read",
-      "docs": "https://docs.github.com/rest/dependency-graph/sboms#export-a-software-bill-of-materials-sbom-for-a-repository",
+      "docs": "https://docs.github.com/rest/dependency-graph/sboms#request-generation-of-a-software-bill-of-materials-sbom-for-a-repository",
+      "pagination": "none",
+      "errors": [
+        401,
+        403,
+        404
+      ]
+    },
+    {
+      "id": "dependency-graph/fetch-sbom-report",
+      "spec": "rest",
+      "use": "read",
+      "docs": "https://docs.github.com/rest/dependency-graph/sboms#fetch-a-software-bill-of-materials-sbom-for-a-repository",
       "pagination": "none",
       "errors": [
         401,

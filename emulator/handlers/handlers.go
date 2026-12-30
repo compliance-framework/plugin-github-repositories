@@ -20,7 +20,9 @@ func Register(s *kit.Server) {
 	s.Handle("repos/get-latest-release", getLatestRelease)
 	s.Handle("repos/list-commits", listCommits)
 	s.Handle("licenses/get-for-repo", getLicence)
-	s.Handle("dependency-graph/export-sbom", exportSBOM)
+	sboms := newReports()
+	s.Handle("dependency-graph/generate-sbom-report", sboms.generate)
+	s.Handle("dependency-graph/fetch-sbom-report", sboms.fetch)
 
 	s.Handle("teams/list", listTeams)
 	s.Handle("teams/list-members-in-org", listTeamMembers)

@@ -265,10 +265,11 @@ func TestUnreadableData(t *testing.T) {
 		names        string
 		repositories string
 	}{
-		"pulls/list-reviews":             {contract.Fault{Kind: "status", Status: http.StatusForbidden}, "reviews of example-org/app", "[tools]"},
-		"Query.node":                     {contract.Fault{Kind: "server-error", Status: http.StatusBadGateway}, "review threads of example-org/app", "[tools]"},
-		"repos/list-deployment-statuses": {contract.Fault{Kind: "status", Status: http.StatusForbidden}, "statuses of example-org/app", "[tools]"},
-		"repos/get-content":              {contract.Fault{Kind: "status", Status: http.StatusForbidden}, "CODEOWNERS of example-org/tools", "[]"},
+		"pulls/list-reviews":                 {contract.Fault{Kind: "status", Status: http.StatusForbidden}, "reviews of example-org/app", "[tools]"},
+		"Query.node":                         {contract.Fault{Kind: "server-error", Status: http.StatusBadGateway}, "review threads of example-org/app", "[tools]"},
+		"dependency-graph/fetch-sbom-report": {contract.Fault{Kind: "status", Status: http.StatusForbidden}, "SBOM of example-org/app", "[tools]"},
+		"repos/list-deployment-statuses":     {contract.Fault{Kind: "status", Status: http.StatusForbidden}, "statuses of example-org/app", "[tools]"},
+		"repos/get-content":                  {contract.Fault{Kind: "status", Status: http.StatusForbidden}, "CODEOWNERS of example-org/tools", "[]"},
 	} {
 		t.Run(strings.ReplaceAll(op, "/", "-"), func(t *testing.T) {
 			env := start(t)
