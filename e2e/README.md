@@ -12,5 +12,3 @@ e2e/policy-check.sh plugin-github-repositories-pr-policies ../pr-policies/polici
 It needs Go, and `harness` and `harness-policy` in `PATH`. Both are in the archive of [the harness release](https://github.com/compliance-framework/ccf-plugin-harness/releases) that `emulator/go.mod` names. The last argument is a run of `plugin.yaml`: `repository` signs in with a token, `app` as a GitHub App, and `dependency` is for the dependency policies.
 
 A new or changed policy needs its scenarios and its entry in `checks.json` here.
-
-`pr_review_coverage` has no `fail.yaml`. The policy goes by the number of changed lines, which GitHub leaves out of the list of pull requests that the plugin reads, so today it passes every pull request.

@@ -4,7 +4,7 @@
   "plugin": "plugin-github-repositories",
   "manifest": {
     "commit": "0000000000000000000000000000000000000000",
-    "sha256": "4591faf3d84cf9807303078bdf897e0a64685b5b2d3d9639378d3e26acbf42b9"
+    "sha256": "081dc91d03831c4c10498777852e801aa18eddf9717a5ee9c9a58aec5d9358d8"
   },
   "operations": [
     {
@@ -324,6 +324,21 @@
         "PullRequestReviewComment.author",
         "PullRequestReviewComment.replyTo",
         "PullRequestReviewComment.pullRequestReview"
+      ],
+      "errors": [
+        401
+      ]
+    },
+    {
+      "id": "Query.nodes",
+      "spec": "graphql",
+      "use": "read",
+      "docs": "https://docs.github.com/en/graphql/reference/queries#nodes",
+      "pagination": "none",
+      "fields": [
+        "PullRequest.additions",
+        "PullRequest.deletions",
+        "PullRequest.changedFiles"
       ],
       "errors": [
         401

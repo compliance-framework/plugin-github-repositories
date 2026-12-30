@@ -29,7 +29,7 @@ When dependency health collection is enabled, the token also uses repository con
 
 ### Data that cannot be read
 
-A policy cannot tell "there are no reviews" from "the reviews could not be read". So when branch protection, rulesets, pull request reviews, review threads, deployment statuses, `CODEOWNERS` or an SBOM that GitHub has of a repository cannot be read, for lack of a permission or because GitHub keeps failing, the plugin skips that repository, goes on with the others, and ends the run with an error that names each of them. When the members of a team cannot be read, `input.org_teams` is null for all repositories, and the run ends with an error too.
+A policy cannot tell "there are no reviews" from "the reviews could not be read". So when branch protection, rulesets, the size of a pull request, its reviews, review threads, deployment statuses, `CODEOWNERS` or an SBOM that GitHub has of a repository cannot be read, for lack of a permission or because GitHub keeps failing, the plugin skips that repository, goes on with the others, and ends the run with an error that names each of them. When the members of a team cannot be read, `input.org_teams` is null for all repositories, and the run ends with an error too.
 
 ### SBOMs
 
@@ -65,7 +65,7 @@ plugins:
     dependency_health_pr_interaction_sample_size: "20"
 ```
 
-`max_open_pull_requests` is a whole number of at least 1. The plugin reads the newest open pull requests, with their reviews and review threads, which costs several API calls for each. When a repository has more, the plugin logs a warning, `input.pull_requests_capped` is true, and each evidence of the repository has the property `open_pull_requests_limit_reached` with the limit.
+`max_open_pull_requests` is a whole number of at least 1. The plugin reads the newest open pull requests, with the number of changed lines and files (`additions`, `deletions` and `changed_files`), their reviews and review threads, which costs several API calls for each. When a repository has more, the plugin logs a warning, `input.pull_requests_capped` is true, and each evidence of the repository has the property `open_pull_requests_limit_reached` with the limit.
 
 Dependency health collection currently parses direct `go.mod` dependencies only. It resolves module paths that start with `github.com/{owner}/{repo}` and collects public upstream repository health signals.
 Dependency policies are now evaluated using policy behavior metadata from the request (`dependency` behavior), and dependency inputs expose repository/dependency context under `input.dependency` and `input.repository` with request policy data available at `input.policy_data`. This can add several GitHub API calls per direct dependency, so enable it only for policy collections that need dependency evidence.

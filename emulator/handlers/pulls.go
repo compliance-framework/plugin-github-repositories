@@ -3,6 +3,7 @@ package handlers
 import (
 	"cmp"
 	"fmt"
+	"path"
 	"slices"
 	"strings"
 
@@ -84,6 +85,29 @@ func node(r *kit.Request, _ kit.Object, args map[string]any) (any, error) {
 		return o, nil
 	}
 	return nil, kit.FieldError(fmt.Sprintf("Could not resolve to a node with the global id of '%s'.", args["id"]), map[string]any{"type": "NOT_FOUND"})
+}
+
+// nodes finds the sizes of pull requests by their ids, at most 100 as at GitHub.
+func nodes(r *kit.Request, _ kit.Object, args map[string]any) (any, error) {
+	ids, _ := args["ids"].([]any)
+	if len(ids) > 100 {
+		return nil, kit.FieldError(fmt.Sprintf("You may not provide more than 100 node ids; you provided %d.", len(ids)), map[string]any{"type": "ARGUMENT_LIMIT"})
+	}
+	if !r.Actor.Can("pull_requests", "read") {
+		return nil, kit.FieldError("Resource not accessible by personal access token", map[string]any{"type": "FORBIDDEN"})
+	}
+	out := make([]kit.Object, 0, len(ids))
+	for _, id := range ids {
+		_, key, _ := kit.ReadNodeID(fmt.Sprint(id))
+		sizes := r.Store.List("pull_size", path.Dir(key))
+		i := slices.IndexFunc(sizes, func(o kit.Object) bool { return o["id"] == id })
+		if i < 0 {
+			return nil, kit.FieldError(fmt.Sprintf("Could not resolve to a node with the global id of '%s'.", id), map[string]any{"type": "NOT_FOUND"})
+		}
+		sizes[i]["__typename"] = "PullRequest"
+		out = append(out, sizes[i])
+	}
+	return out, nil
 }
 
 // bounded wants the size of a page, which GitHub does of every connection, and no schema says.

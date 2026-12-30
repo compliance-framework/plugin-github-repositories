@@ -129,6 +129,9 @@ func TestRepositories(t *testing.T) {
 			want(t, "last release", at(in, "last_release.tag_name"), "v1.4.0")
 			want(t, "packages", pluck(at(in, "sbom.sbom.packages"), "name"), "lib mod")
 			want(t, "open pull requests", pluck(in["pull_requests"], "title"), "Change 1 Change 2 Bump lib Add the export")
+			for field, expected := range map[string]string{"additions": "30", "deletions": "10", "changed_files": "2"} {
+				want(t, field+" of a pull request", at(in, "pull_requests.3."+field), expected)
+			}
 			want(t, "reviews", pluck(at(in, "pull_requests.3.reviews"), "state"), "CHANGES_REQUESTED COMMENTED COMMENTED")
 			want(t, "comments of a thread", pluck(at(in, "pull_requests.3.reviews.0.threads.0.comments"), "body"), "Why this? Because Because")
 			want(t, "teams", pluck(in["org_teams"], "slug"), "platform security squad-1 squad-2")
@@ -266,6 +269,7 @@ func TestUnreadableData(t *testing.T) {
 		names        string
 		repositories string
 	}{
+		"Query.nodes":                        {contract.Fault{Kind: "server-error", Status: http.StatusBadGateway}, "size of the pull requests of example-org/app", "[tools]"},
 		"pulls/list-reviews":                 {contract.Fault{Kind: "status", Status: http.StatusForbidden}, "reviews of example-org/app", "[tools]"},
 		"Query.node":                         {contract.Fault{Kind: "server-error", Status: http.StatusBadGateway}, "review threads of example-org/app", "[tools]"},
 		"dependency-graph/fetch-sbom-report": {contract.Fault{Kind: "status", Status: http.StatusForbidden}, "SBOM of example-org/app", "[tools]"},

@@ -60,6 +60,8 @@ resources:
   - { name: deployment, schema: "#/components/schemas/deployment", key: [n], parent: repository, own: [n] }
   - { name: deployment_status, schema: "#/components/schemas/deployment-status", key: [n], parent: deployment, own: [n] }
   - { name: pull, schema: "#/components/schemas/pull-request-simple", key: [number], parent: repository }
+  # How much a pull request changes: the REST API leaves it out of a list, and GraphQL has it.
+  - { name: pull_size, schema: PullRequest, key: [number], parent: repository }
   - { name: review, schema: "#/components/schemas/pull-request-review", key: [n], parent: pull, own: [n] }
   - { name: issue, schema: "#/components/schemas/issue", key: [number], parent: repository }
   - { name: issue_comment, schema: "#/components/schemas/issue-comment", key: [n], parent: issue, own: [n] }

@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"slices"
 
 	"github.com/google/go-github/v93/github"
 	"github.com/shurcooL/githubv4"
@@ -87,11 +88,53 @@ func ProcessOpenPullRequests(prs []*github.PullRequest, reviews map[int64][]*git
 	return openPRs
 }
 
-// GatherReviewsAndComments orchestrates fetching reviews and comments before producing the enriched slice.
-// It fails when either cannot be read: policies would take a pull request for one without them.
+// fetchSizes adds the number of changed lines and files to each pull request. GitHub leaves them out of the REST API's
+// list, and GraphQL has them for up to 100 pull requests in one call.
+func (l *GithubReposPlugin) fetchSizes(ctx context.Context, prs []*github.PullRequest) error {
+	for batch := range slices.Chunk(prs, 100) {
+		ids := make([]githubv4.ID, len(batch))
+		for i, pr := range batch {
+			ids[i] = pr.GetNodeID()
+		}
+		var query struct {
+			Nodes []struct {
+				PullRequest struct {
+					Number       int
+					Additions    int
+					Deletions    int
+					ChangedFiles int
+				} `graphql:"... on PullRequest"`
+			} `graphql:"nodes(ids: $ids)"`
+		}
+		if _, err := retryGitHub(ctx, l, "PullRequestSizes", []any{"pull_requests", len(batch)}, func() (struct{}, error) {
+			query.Nodes = nil // the decoder appends to what a failed attempt left
+			return struct{}{}, l.graphqlClient.Query(ctx, &query, map[string]any{"ids": ids})
+		}); err != nil {
+			return err
+		}
+		if len(query.Nodes) != len(batch) {
+			return fmt.Errorf("GitHub answered with %d of %d pull requests", len(query.Nodes), len(batch))
+		}
+		for i, pr := range batch {
+			size := query.Nodes[i].PullRequest
+			if size.Number != pr.GetNumber() {
+				return fmt.Errorf("GitHub gave no size of pull request %d", pr.GetNumber())
+			}
+			pr.Additions, pr.Deletions, pr.ChangedFiles = &size.Additions, &size.Deletions, &size.ChangedFiles
+		}
+	}
+	return nil
+}
+
+// GatherReviewsAndComments orchestrates fetching sizes, reviews and comments before producing the enriched slice.
+// It fails when any of them cannot be read: policies would take a pull request for one without them.
 func (l *GithubReposPlugin) GatherReviewsAndComments(ctx context.Context, repo *github.Repository, prs []*github.PullRequest) ([]*OpenPullRequest, error) {
 	if len(prs) == 0 {
 		return nil, nil
+	}
+
+	if err := l.fetchSizes(ctx, prs); err != nil {
+		return nil, fmt.Errorf("reading the size of the pull requests of %s: %w", repo.GetFullName(), err)
 	}
 
 	reviewsByPR, err := l.FetchPullRequestReviews(ctx, repo, prs)

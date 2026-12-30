@@ -1871,6 +1871,15 @@ type Query @docsCategory(name: "meta") {
     """
     id: ID!
   ): Node
+  """
+  Lookup nodes by a list of IDs.
+  """
+  nodes(
+    """
+    The list of node IDs.
+    """
+    ids: [ID!]!
+  ): [Node]!
 }
 """
 Represents a subject that can be reacted on.
