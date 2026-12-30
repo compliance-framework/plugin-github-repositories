@@ -1,0 +1,3 @@
+lisa-design:
+- null vs [] is a contract with the policies: null = "couldn't fetch" (skip), [] = "fetched, none". Permission-error paths deliberately keep returning nil; only the success path starts from an empty slice.
+- Scope limited to org_teams, collaborators, repository_teams: these are the only list inputs a policy skips on null (checked every rego in plugin-github-repositories-policies). deployments/failed_deployments are coerced null->[] by their policy; environments/protected_branches use object.get defaults or are already non-nil; nested team members use object.get(team,"members",[]) with `in`, so null and [] behave the same.

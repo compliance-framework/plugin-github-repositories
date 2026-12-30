@@ -1,0 +1,5 @@
+lisa-selfreview:
+pass 1:
+- [nit] CORE-STYLE-001 retry.go defaultGitHubRetryPolicy: comment understates worst-case wait (rate-limit waits can reach 2 x maxDelay). -> fix
+- [nit] tests/default-branch-fallback-error-unchecked branch_rules_test.go TestGatherBranchProtectionsFailsWhenDefaultBranchLookupFails: only checks err != nil. -> fix
+- [question] intent/non-transient-4xx-fails-run main.go GetBranchProtectionAndRequiredStatusCheck: should non-transient 4xx other than 404/401/403 (e.g. 409/422) fail the run or count as no data? -> open question for reviewers (PR body)

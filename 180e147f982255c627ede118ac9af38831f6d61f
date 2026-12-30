@@ -1,0 +1,3 @@
+lisa-addressed:
+PRRT_kwDOPpGagc7Dhf_I (main.go Eval): failed branch lookups now skip only that repo (Error log with repo), the loop continues, and Eval returns FAILURE with errors.Join of all per-repo errors; other gathers' early returns join the errors collected so far (evalFailure). Test: TestEvalSkipsReposWithFailedBranchLookupsAndReportsAll (alpha 502, beta 403, delta effective-rules EOF, gamma healthy gets evidence).
+PRRT_kwDOPpGagc7DhgAo (repository_controls.go / main.go): 401/403 on GetBranchProtection and ListRulesForBranch now log at Error with repo, branch and an Administration: read hint and are returned as errors (branchPermissionError); 404 / ErrBranchNotProtected stay no data. Tests updated.
