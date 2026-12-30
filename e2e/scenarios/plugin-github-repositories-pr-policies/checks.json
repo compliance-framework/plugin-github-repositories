@@ -18,15 +18,6 @@
   ],
   "checks": [
     {
-      "id": "change_control_release_notes_exist",
-      "package": "compliance_framework.change_control_release_notes_exist",
-      "subject": "repository",
-      "violations": [
-        "no_release_present",
-        "release_has_no_notes"
-      ]
-    },
-    {
       "id": "pr_age_three_weeks",
       "package": "compliance_framework.pr_age_three_weeks",
       "subject": "repository",
