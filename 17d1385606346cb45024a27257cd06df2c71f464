@@ -1,0 +1,4 @@
+lisa-design:
+- integration/go.mod has a replace for ../emulator: both modules are in this repo and neither is released, and the plugin's own go.mod must not name the emulator, because the release check refuses a replace there.
+- pulls/list is still read for one page of 100: every further pull request costs several calls, so reading them all is a decision of its own.
+- Integration tests start the built plugin over gRPC, because it is package main and the code was not to be rearranged.
