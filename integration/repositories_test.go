@@ -229,6 +229,44 @@ func TestUnreadableBranchRules(t *testing.T) {
 	want(t, "evidence", len(result.Evidence), "0")
 }
 
+// What a policy would take for missing instead of unreadable leaves the repository out, and the run fails. example-org/tools
+// has no pull requests and no deployments, so its evidence is there.
+func TestUnreadableData(t *testing.T) {
+	for op, expected := range map[string]struct {
+		fault        contract.Fault
+		names        string
+		repositories string
+	}{
+		"pulls/list-reviews":             {contract.Fault{Kind: "status", Status: http.StatusForbidden}, "reviews of example-org/app", "[tools]"},
+		"Query.node":                     {contract.Fault{Kind: "server-error", Status: http.StatusBadGateway}, "review threads of example-org/app", "[tools]"},
+		"repos/list-deployment-statuses": {contract.Fault{Kind: "status", Status: http.StatusForbidden}, "statuses of example-org/app", "[tools]"},
+		"repos/get-content":              {contract.Fault{Kind: "status", Status: http.StatusForbidden}, "CODEOWNERS of example-org/tools", "[]"},
+	} {
+		t.Run(strings.ReplaceAll(op, "/", "-"), func(t *testing.T) {
+			env := start(t)
+			expected.fault.Op = op
+			env.Faults(expected.fault)
+			result := host.Run(t, config(env, nil), repositoryPolicies)
+			if result.Err == nil || !strings.Contains(result.Err.Error(), expected.names) {
+				t.Errorf("error = %v, want one that names the %s", result.Err, expected.names)
+			}
+			want(t, "repositories", slices.Sorted(maps.Keys(result.Repositories)), expected.repositories)
+		})
+	}
+}
+
+// The teams belong to no repository: policies skip without them, and the run fails.
+func TestUnreadableTeamMembers(t *testing.T) {
+	env := start(t)
+	env.Faults(contract.Fault{Kind: "status", Op: "teams/list-members-in-org", Status: http.StatusForbidden})
+	result := host.Run(t, config(env, nil), repositoryPolicies)
+	if result.Err == nil || !strings.Contains(result.Err.Error(), "members of team example-org/platform") {
+		t.Errorf("error = %v, want one that names the team", result.Err)
+	}
+	want(t, "repositories", slices.Sorted(maps.Keys(result.Repositories)), "[app tools]")
+	want(t, "teams", result.Repositories["app"]["org_teams"], "<nil>")
+}
+
 func TestDependencies(t *testing.T) {
 	env := start(t)
 	got := succeed(t, host.Run(t, config(env, map[string]string{"dependency_health_enabled": "true", "included_repositories": "app"}), dependencyPolicies)).Dependencies

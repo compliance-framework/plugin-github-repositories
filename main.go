@@ -321,17 +321,17 @@ func (l *GithubReposPlugin) Eval(req *proto.EvalRequest, apiHelper runner.ApiHel
 	repochan, errchan := l.FetchRepositories(ctx, req)
 	done := false
 
+	// What could not be read, such as the branch rules of a repository, which is skipped then. The
+	// agent keeps one error per plugin run, so all of them are joined into the error Eval returns.
+	var repoErrs []error
+
 	orgTeams, err := l.GatherOrgTeams(ctx)
 	if err != nil {
-		l.Logger.Error("Error gathering organization teams", "error", err)
-		return &proto.EvalResponse{
-			Status: proto.ExecutionStatus_FAILURE,
-		}, err
+		// Policies read null teams as "couldn't fetch" and skip, so the repositories are still evaluated.
+		l.Logger.Error("Evaluating without organization teams: error gathering them", "error", err)
+		repoErrs = append(repoErrs, err)
+		orgTeams = nil
 	}
-
-	// Repositories skipped because their branch rules could not be read. The agent keeps one
-	// error per plugin run, so every one of them is joined into the error Eval returns.
-	var repoErrs []error
 	for !done {
 		select {
 		case err, ok := <-errchan:
@@ -386,8 +386,9 @@ func (l *GithubReposPlugin) Eval(req *proto.EvalRequest, apiHelper runner.ApiHel
 			}
 			openPullRequests, err := l.GatherReviewsAndComments(ctx, repo, pullRequests)
 			if err != nil {
-				l.Logger.Error("error gathering pull request reviews/comments", "error", err)
-				return evalFailure(append(repoErrs, err)...)
+				l.Logger.Error("Skipping repository: error gathering pull request reviews/comments", "repo", repo.GetFullName(), "error", err)
+				repoErrs = append(repoErrs, err)
+				continue
 			}
 			release, err := l.FecthLatestRelease(ctx, repo)
 			if err != nil {
@@ -396,13 +397,15 @@ func (l *GithubReposPlugin) Eval(req *proto.EvalRequest, apiHelper runner.ApiHel
 			}
 			codeOwners, err := l.FetchCodeOwners(ctx, repo)
 			if err != nil {
-				l.Logger.Error("error gathering CODEOWNERS", "error", err)
-				return evalFailure(append(repoErrs, err)...)
+				l.Logger.Error("Skipping repository: error gathering CODEOWNERS", "repo", repo.GetFullName(), "error", err)
+				repoErrs = append(repoErrs, err)
+				continue
 			}
 			allDeployments, err := l.fetchDeploymentsWithStatuses(ctx, repo)
 			if err != nil {
-				l.Logger.Error("error gathering deployments", "error", err)
-				return evalFailure(append(repoErrs, err)...)
+				l.Logger.Error("Skipping repository: error gathering deployments", "repo", repo.GetFullName(), "error", err)
+				repoErrs = append(repoErrs, err)
+				continue
 			}
 			deployments := l.filterDeployments(allDeployments)
 			failedDeployments := deploymentsWithFailures(allDeployments)
@@ -706,10 +709,12 @@ func (l *GithubReposPlugin) fetchDeploymentsWithStatuses(ctx context.Context, re
 				continue
 			}
 
-			statuses, _, err := l.githubClient.Repositories.ListDeploymentStatuses(ctx, owner, name, deployment.GetID(), &github.ListOptions{PerPage: 100})
+			statuses, err := retryGitHub(ctx, l, "ListDeploymentStatuses", []any{"repo", repo.GetFullName(), "deployment_id", deployment.GetID()}, func() ([]*github.DeploymentStatus, error) {
+				statuses, _, err := l.githubClient.Repositories.ListDeploymentStatuses(ctx, owner, name, deployment.GetID(), &github.ListOptions{PerPage: 100})
+				return statuses, err
+			})
 			if err != nil {
-				l.Logger.Warn("Error fetching deployment statuses", "deployment_id", deployment.GetID(), "error", err)
-				continue
+				return nil, fmt.Errorf("listing statuses of %s deployment %d: %w", repo.GetFullName(), deployment.GetID(), err)
 			}
 
 			deploymentsWithStatuses = append(deploymentsWithStatuses, &DeploymentWithStatuses{

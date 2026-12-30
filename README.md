@@ -17,7 +17,7 @@ read-only permissions:
 
 - Actions (read-only) - Used to pull workflow jobs and success
 - Administration (read-only) - Used to check configuration and rulesets for a repository
-- Contents (read-only) - Used to read repository files such as `go.mod` when dependency health collection is enabled
+- Contents (read-only) - Used to read the `CODEOWNERS` file, and `go.mod` when dependency health collection is enabled
 - Deployments (read-only) - Used to read deployments and their statuses
 - Metadata (read-only) - Required by GitHub
 - Pull Requests (read-only) - Used to pull PRs and status
@@ -26,6 +26,10 @@ read-only permissions:
 - Members (read-only, an organization permission) - Used to read teams and their members
 
 When dependency health collection is enabled, the token also uses repository contents, Actions, pull requests, license, and dependency graph/SBOM APIs against resolved public GitHub dependency repositories. Missing permissions or unavailable upstream data for resolved dependency repositories are recorded as dependency-level collection gaps and do not fail the repository evaluation.
+
+### Data that cannot be read
+
+A policy cannot tell "there are no reviews" from "the reviews could not be read". So when branch protection, rulesets, pull request reviews, review threads, deployment statuses or `CODEOWNERS` of a repository cannot be read, for lack of a permission or because GitHub keeps failing, the plugin skips that repository, goes on with the others, and ends the run with an error that names each of them. When the members of a team cannot be read, `input.org_teams` is null for all repositories, and the run ends with an error too.
 
 ## Configuration
 
