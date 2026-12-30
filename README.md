@@ -33,7 +33,7 @@ A policy cannot tell "there are no reviews" from "the reviews could not be read"
 
 ### SBOMs
 
-GitHub generates an SBOM when the plugin asks for it, which usually takes a few seconds for each repository, and the plugin waits up to two minutes. The report is then downloaded from a storage address that GitHub gives, on a host other than `api.github.com`, such as one below `blob.core.windows.net`. Allow HTTPS to it where a firewall limits outgoing connections. The plugin sends no credential there.
+GitHub generates an SBOM when the plugin asks for it, which usually takes 2 to 7 seconds, and the plugin waits up to two minutes. That is for each repository, one after the other, and for each dependency when dependency health collection is enabled, unless `dependency_health_collect_sbom` is `"false"`. The report is then downloaded from a storage address that GitHub gives, on a host other than `api.github.com`, such as one below `blob.core.windows.net`. Allow HTTPS to it where a firewall limits outgoing connections. The plugin sends no credential there.
 
 ## Configuration
 
