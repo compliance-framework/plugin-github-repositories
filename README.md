@@ -50,6 +50,8 @@ plugins:
     # Alternatively, these can be limited via the PAT configuration
     included_repositories: foo,bar,baz
     excluded_repositories: quix,quiz
+    # How many open pull requests to read per repository (see below)
+    max_open_pull_requests: "100"
     # Optional dependency health collection. Disabled by default to avoid extra GitHub API usage.
     dependency_health_enabled: "false"
     dependency_health_max_dependencies: "50"
@@ -58,6 +60,8 @@ plugins:
     dependency_health_collect_sbom: "true"
     dependency_health_pr_interaction_sample_size: "20"
 ```
+
+`max_open_pull_requests` is a whole number of at least 1. The plugin reads the newest open pull requests, with their reviews and review threads, which costs several API calls for each. When a repository has more, the plugin logs a warning, `input.pull_requests_capped` is true, and each evidence of the repository has the property `open_pull_requests_limit_reached` with the limit.
 
 Dependency health collection currently parses direct `go.mod` dependencies only. It resolves module paths that start with `github.com/{owner}/{repo}` and collects public upstream repository health signals.
 Dependency policies are now evaluated using policy behavior metadata from the request (`dependency` behavior), and dependency inputs expose repository/dependency context under `input.dependency` and `input.repository` with request policy data available at `input.policy_data`. This can add several GitHub API calls per direct dependency, so enable it only for policy collections that need dependency evidence.
