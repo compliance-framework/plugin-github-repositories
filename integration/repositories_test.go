@@ -1,0 +1,244 @@
+// Package integration has the tests that run the built plugin against the emulator. Run them with -count=1: Go does not
+// see that the plugin changed.
+package integration
+
+import (
+	"encoding/json"
+	"fmt"
+	"maps"
+	"net/http"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/compliance-framework/ccf-plugin-harness/contract"
+	"github.com/compliance-framework/ccf-plugin-harness/kit/kittest"
+
+	emulator "github.com/compliance-framework/plugin-github-repositories/emulator"
+	"github.com/compliance-framework/plugin-github-repositories/integration/host"
+)
+
+func TestMain(m *testing.M) {
+	if err := host.Build(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	kittest.Trap()
+	code := m.Run()
+	host.Clean()
+	os.Exit(code)
+}
+
+var (
+	repositoryPolicies = host.Policies{Repository: folder("repository")}
+	dependencyPolicies = host.Policies{Dependency: folder("dependency")}
+)
+
+func folder(name string) string {
+	dir, err := filepath.Abs(filepath.Join("testdata", name))
+	if err != nil {
+		panic(err)
+	}
+	return dir
+}
+
+func start(t *testing.T) *kittest.Env {
+	return kittest.Start(t, emulator.Contract, emulator.Register)
+}
+
+// config has the plugin collect example-org, with a token unless the options say otherwise.
+func config(env *kittest.Env, options map[string]string) map[string]string {
+	out := map[string]string{"organization": "example-org", "token": env.Creds.Token, "base_url": env.URL}
+	maps.Copy(out, options)
+	return out
+}
+
+func app(env *kittest.Env) map[string]string {
+	return map[string]string{"token": "", "app_id": fmt.Sprint(env.Creds.App.ID), "installation_id": fmt.Sprint(env.Creds.App.InstallationID), "private_key_file": env.Creds.KeyFile}
+}
+
+func succeed(t *testing.T, result *host.Result) *host.Result {
+	t.Helper()
+	if result.Err != nil {
+		t.Fatal(result.Err)
+	}
+	return result
+}
+
+// at follows a path such as open_pull_requests.3.reviews in an input, and gives nil where it leads nowhere.
+func at(value any, path string) any {
+	for part := range strings.SplitSeq(path, ".") {
+		switch v := value.(type) {
+		case map[string]any:
+			value = v[part]
+		case []any:
+			i := -1
+			if _, err := fmt.Sscan(part, &i); err != nil || i < 0 || i >= len(v) {
+				return nil
+			}
+			value = v[i]
+		default:
+			return nil
+		}
+	}
+	return value
+}
+
+// pluck gives a field of every object in a list.
+func pluck(value any, field string) string {
+	list, _ := value.([]any)
+	out := []string{}
+	for _, item := range list {
+		out = append(out, fmt.Sprint(at(item, field)))
+	}
+	return strings.Join(out, " ")
+}
+
+func want(t *testing.T, what string, got any, want string) {
+	t.Helper()
+	if fmt.Sprint(got) != want {
+		t.Errorf("%s = %v, want %s", what, got, want)
+	}
+}
+
+func TestRepositories(t *testing.T) {
+	for name, credentials := range map[string]func(*kittest.Env) map[string]string{
+		"token": func(*kittest.Env) map[string]string { return nil },
+		"app":   app,
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := start(t)
+			got := succeed(t, host.Run(t, config(env, credentials(env)), repositoryPolicies)).Repositories
+			// The archived repositories are left out.
+			want(t, "repositories", slices.Sorted(maps.Keys(got)), "[app tools]")
+
+			in := got["app"]
+			want(t, "settings", at(in, "settings.full_name"), "example-org/app")
+			want(t, "secret scanning", at(in, "settings.security_and_analysis.secret_scanning.status"), "enabled")
+			want(t, "workflows", pluck(in["workflows"], "name"), "CI Security Job 1 Job 2")
+			want(t, "workflow runs", len(in["workflow_runs"].([]any)), "6")
+			want(t, "protected branches", in["protected_branches"], "[main release-1 release-2]")
+			want(t, "strict checks of main", at(in, "required_status_checks.main.strict"), "true")
+			want(t, "enforced for admins", at(in, "branch_protection_rules.main.enforce_admins.enabled"), "true")
+			want(t, "signatures of main", at(in, "effective_branch_rules.main.required_signatures"), "true")
+			want(t, "code scanning of main", at(in, "effective_branch_rules.main.code_scanning_tools"), "[CodeQL]")
+			want(t, "approvals of main", at(in, "effective_branch_rules.main.required_approving_review_count"), "1")
+			want(t, "last release", at(in, "last_release.tag_name"), "v1.4.0")
+			want(t, "packages", pluck(at(in, "sbom.sbom.packages"), "name"), "lib mod")
+			want(t, "open pull requests", pluck(in["pull_requests"], "title"), "Change 1 Change 2 Bump lib Add the export")
+			want(t, "reviews", pluck(at(in, "pull_requests.3.reviews"), "state"), "CHANGES_REQUESTED COMMENTED COMMENTED")
+			want(t, "comments of a thread", pluck(at(in, "pull_requests.3.reviews.0.threads.0.comments"), "body"), "Why this? Because Because")
+			want(t, "teams", pluck(in["org_teams"], "slug"), "platform security squad-1 squad-2")
+			want(t, "members of a team", at(in, "org_teams.0.members"), "[alice member-1 member-2]")
+			want(t, "teams of the repository", pluck(in["repository_teams"], "permission"), "admin push push")
+			want(t, "direct collaborators", len(in["collaborators"].([]any)), "0")
+			want(t, "environments", pluck(in["environments"], "name"), "production staging preview-1 preview-2")
+			want(t, "reviewers of production", pluck(at(in, "environments.0.protection_rules.0.reviewers"), "type"), "Team User")
+			want(t, "failed deployments", len(in["failed_deployments"].([]any)), "1")
+
+			in = got["tools"]
+			want(t, "direct collaborators of tools", pluck(in["collaborators"], "login"), "alice contractor-1 contractor-2")
+			for _, field := range []string{"last_release", "sbom"} {
+				want(t, field+" of tools", in[field], "<nil>")
+			}
+		})
+	}
+}
+
+// The ids of the evidence tell the agent what it has seen before.
+func TestEvidenceKeepsItsIDs(t *testing.T) {
+	env := start(t)
+	first := succeed(t, host.Run(t, config(env, nil), repositoryPolicies)).UUIDs()
+	if second := succeed(t, host.Run(t, config(env, nil), repositoryPolicies)).UUIDs(); len(first) != 2 || !slices.Equal(first, second) {
+		t.Errorf("ids = %s, then %s, want the same two", first, second)
+	}
+}
+
+func TestIncludedAndExcludedRepositories(t *testing.T) {
+	env := start(t)
+	for option, expected := range map[string]string{"included_repositories": "[tools]", "excluded_repositories": "[app]"} {
+		result := succeed(t, host.Run(t, config(env, map[string]string{option: "tools"}), repositoryPolicies))
+		want(t, option, slices.Sorted(maps.Keys(result.Repositories)), expected)
+	}
+}
+
+// Lists that are longer than a page: 100 workflows, 50 threads and 50 comments.
+func TestLongLists(t *testing.T) {
+	env := start(t)
+	state := env.State()
+	seed := func(resource, parent, key string, change map[string]any) {
+		object := maps.Clone(state[resource][key])
+		if object == nil {
+			t.Fatalf("the baseline has no %s %s", resource, key)
+		}
+		maps.Copy(object, change)
+		text, err := json.Marshal(map[string]any{
+			"apiVersion": "harness.ccf.dev/v1alpha1", "kind": "Scenario", "clock": "2026-01-15T12:00:00Z", "metadata": map[string]any{"name": "long", "description": "Lists of several pages"},
+			"state": map[string]any{resource: []any{map[string]any{"parent": parent, "repeat": 120, "object": object}}},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		env.Seed(string(text))
+	}
+	id := func(resource, key string) map[string]any { return map[string]any{"$id": resource + ":" + key} }
+	seed("workflow", "example-org/app", "example-org/app/.github/workflows/ci.yml", map[string]any{"path": ".github/workflows/long-{{n}}.yml", "id": id("workflow", "long-{{n}}")})
+	seed("thread", "example-org/app/1", "example-org/app/1/1", map[string]any{"n": "long-{{n}}", "id": id("thread", "example-org/app/1/long-{{n}}")})
+	seed("thread_comment", "example-org/app/1/1", "example-org/app/1/1/1", map[string]any{"n": "long-{{n}}", "id": id("thread_comment", "example-org/app/1/1/long-{{n}}")})
+
+	in := succeed(t, host.Run(t, config(env, map[string]string{"included_repositories": "app"}), repositoryPolicies)).Repositories["app"]
+	want(t, "workflows", len(in["workflows"].([]any)), "124")
+	threads, comments := 0, 0
+	for _, record := range env.Transcript() {
+		if record.Op == "Query.node" {
+			threads++
+		}
+	}
+	if threads < 4 {
+		t.Errorf("Query.node was called %d times: the threads and the comments have more than one page each", threads)
+	}
+	for _, thread := range at(in, "pull_requests.3.reviews.0.threads").([]any) {
+		comments = max(comments, len(at(thread, "comments").([]any)))
+	}
+	want(t, "comments of the long thread", comments, "123")
+}
+
+// What the plugin cannot read at all stops the run, and the agent reports it.
+func TestFailures(t *testing.T) {
+	for _, op := range []string{"repos/list-for-org", "actions/list-repo-workflows", "pulls/list"} {
+		t.Run(strings.ReplaceAll(op, "/", "-"), func(t *testing.T) {
+			env := start(t)
+			env.Faults(contract.Fault{Kind: "server-error", Op: op, Status: http.StatusBadGateway})
+			if result := host.Run(t, config(env, nil), repositoryPolicies); result.Err == nil || len(result.Evidence) != 0 {
+				t.Errorf("error = %v with %d evidence, want an error and none", result.Err, len(result.Evidence))
+			}
+		})
+	}
+}
+
+// Without the branch rules a policy would see violations that are none, so the repository is left out and the run fails.
+func TestUnreadableBranchRules(t *testing.T) {
+	env := start(t)
+	env.Faults(contract.Fault{Kind: "status", Op: "repos/get-branch-rules", Status: http.StatusForbidden})
+	result := host.Run(t, config(env, nil), repositoryPolicies)
+	if result.Err == nil || !strings.Contains(result.Err.Error(), "example-org/app") || !strings.Contains(result.Err.Error(), "example-org/tools") {
+		t.Errorf("error = %v, want one that names both repositories", result.Err)
+	}
+	want(t, "evidence", len(result.Evidence), "0")
+}
+
+func TestDependencies(t *testing.T) {
+	env := start(t)
+	got := succeed(t, host.Run(t, config(env, map[string]string{"dependency_health_enabled": "true", "included_repositories": "app"}), dependencyPolicies)).Dependencies
+	want(t, "dependencies", slices.Sorted(maps.Keys(got)), "[app/github.com/upstream/lib app/golang.org/x/mod]")
+	dep := at(got["app/github.com/upstream/lib"], "dependency")
+	want(t, "declared version", at(dep, "declared_version"), "v1.2.3")
+	want(t, "resolved", at(dep, "repository.resolved"), "true")
+	want(t, "gaps", at(dep, "collection_status.errors"), "[]")
+	want(t, "unresolved", at(got["app/golang.org/x/mod"], "dependency.repository.resolved"), "false")
+	want(t, "latest release", at(dep, "health.latest_release.tag"), "v1.2.3")
+	want(t, "open pull requests", at(dep, "health.pull_requests.open_count"), "3")
+	want(t, "hours to the first interaction", at(dep, "health.pull_requests.median_hours_to_first_interaction"), "10")
+}

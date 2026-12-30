@@ -18,10 +18,12 @@ read-only permissions:
 - Actions (read-only) - Used to pull workflow jobs and success
 - Administration (read-only) - Used to check configuration and rulesets for a repository
 - Contents (read-only) - Used to read repository files such as `go.mod` when dependency health collection is enabled
+- Deployments (read-only) - Used to read deployments and their statuses
 - Metadata (read-only) - Required by GitHub
 - Pull Requests (read-only) - Used to pull PRs and status
 - Secret scanning alerts (read-only) - Used to check if secrets have been found
 - Secret scanning push protection bypass requests (read-only) - Used to check the process of any bypass requests
+- Members (read-only, an organization permission) - Used to read teams and their members
 
 When dependency health collection is enabled, the token also uses repository contents, Actions, pull requests, license, and dependency graph/SBOM APIs against resolved public GitHub dependency repositories. Missing permissions or unavailable upstream data for resolved dependency repositories are recorded as dependency-level collection gaps and do not fail the repository evaluation.
 
@@ -35,6 +37,8 @@ plugins:
     # app_id: "123456"
     # installation_id: "78901234"
     # private_key_file: /etc/ccf/github-app.pem
+    # The root of GitHub's REST API, when that is not https://api.github.com (see below)
+    # base_url: https://github.example.com/api/v3
     # Organization which you want to check the repos of
     organization: octocat
     # The following items are mutually exclusive, so cannot be set together. If neither are set, all repos are
@@ -83,15 +87,28 @@ plugins:
 
 A `token`, when set, takes precedence over the app settings.
 
-## Integration testing
+### Another GitHub address
 
-This plugin contains unit tests as well as integration tests.
+`base_url` sends every call to another address than `https://api.github.com`: REST, GraphQL, and the
+exchange of a GitHub App's key for a token. The token goes to that address too, so use `https` for
+anything that is not on the same machine.
 
-The integration tests need a GitHub token to call the GitHub API.
+- For GitHub Enterprise Server it is `https://HOST/api/v3`, and GraphQL is then at `https://HOST/api/graphql`.
+- For any other address, such as the [emulator](emulator/README.md), GraphQL is at `/graphql` below it.
+
+Dependency health looks up `github.com/{owner}/{repo}` modules at the same address.
+
+## Testing
+
+Nothing here needs a GitHub token.
 
 ```shell
-GITHUB_TOKEN="<TOKEN>" go test ./... -v --tags integration
+go test ./...                            # the unit tests
+go -C integration test -count=1 ./...    # the built plugin against an emulator of the GitHub API
 ```
+
+[`emulator/`](emulator/README.md) answers the calls that the plugin makes, and `make emulator-conformance` checks it
+against GitHub's published specifications.
 
 ## Policies
 

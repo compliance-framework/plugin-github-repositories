@@ -60,6 +60,9 @@ func (c *PluginConfig) Validate() error {
 	if err := c.validateAuth(); err != nil {
 		return err
 	}
+	if err := c.validateBaseURL(); err != nil {
+		return err
+	}
 	if c.Organization == "" {
 		return fmt.Errorf("organization is required")
 	}
@@ -269,16 +272,12 @@ func (l *GithubReposPlugin) Configure(req *proto.ConfigureRequest) (*proto.Confi
 	)
 
 	l.config = config
-	httpClient, err := config.httpClient(context.Background())
+	githubClient, graphqlClient, err := config.githubClients(context.Background())
 	if err != nil {
-		return nil, fmt.Errorf("creating github http client: %w", err)
-	}
-	githubClient, err := github.NewClient(github.WithHTTPClient(httpClient))
-	if err != nil {
-		return nil, fmt.Errorf("creating github client: %w", err)
+		return nil, err
 	}
 	l.githubClient = githubClient
-	l.graphqlClient = githubv4.NewClient(httpClient)
+	l.graphqlClient = graphqlClient
 
 	return &proto.ConfigureResponse{}, nil
 }
@@ -605,11 +604,19 @@ func (l *GithubReposPlugin) FecthLatestRelease(ctx context.Context, repo *github
 
 // GatherConfiguredWorkflows returns workflows configured in the repository.
 func (l *GithubReposPlugin) GatherConfiguredWorkflows(ctx context.Context, repo *github.Repository) ([]*github.Workflow, error) {
-	workflows, _, err := l.githubClient.Actions.ListWorkflows(ctx, repo.GetOwner().GetLogin(), repo.GetName(), nil)
-	if err != nil {
-		return nil, err
+	opts := &github.ListOptions{PerPage: 100, Page: 1}
+	out := []*github.Workflow{}
+	for {
+		workflows, resp, err := l.githubClient.Actions.ListWorkflows(ctx, repo.GetOwner().GetLogin(), repo.GetName(), opts)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, workflows.Workflows...)
+		if resp == nil || resp.NextPage == 0 {
+			return out, nil
+		}
+		opts.Page = resp.NextPage
 	}
-	return workflows.Workflows, nil
 }
 
 // GatherWorkflowRuns returns recent workflow runs for the repository.

@@ -25,7 +25,7 @@ jobs:
     permissions:
       contents: read
 
-  # The emulator of the GitHub API. No step needs a credential.
+  # The emulator of the GitHub API, and the built plugin against it. No step needs a credential.
   emulator:
     if: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.state == 'closed') }}
     runs-on: ubuntu-latest
@@ -41,7 +41,9 @@ jobs:
           go-version-file: emulator/go.mod
           cache-dependency-path: "**/go.sum"
       - name: Check that go.mod and go.sum are tidy
-        run: go -C emulator mod tidy -diff
+        run: |
+          go -C emulator mod tidy -diff
+          go -C integration mod tidy -diff
       - name: Check the contract files
         run: |
           go -C emulator tool harness spec verify --dir .
@@ -52,6 +54,25 @@ jobs:
           go -C emulator test ./...
       - name: Conformance
         run: go -C emulator tool harness conformance run --dir .
+      - name: Integration tests
+        run: |
+          go mod download # harness run lets the tests reach nothing but the emulator
+          go -C integration vet ./...
+          go -C integration test -count=1 ./...
+      - name: Collect everything
+        run: |
+          go build -C emulator -o "$RUNNER_TEMP/emulator" ./cmd
+          "$RUNNER_TEMP/emulator" --listen 127.0.0.1:18090 --creds-out "$RUNNER_TEMP/creds.json" &
+          curl --silent --show-error --output /dev/null --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:18090/
+          go -C emulator tool harness run --contract . --upstream http://127.0.0.1:18090 --creds "$RUNNER_TEMP/creds.json" \
+            --out "$RUNNER_TEMP/collect" -- go -C ../integration test -count=1 ./collect
+          status=0
+          go -C emulator tool harness report gate --out "$RUNNER_TEMP/collect" --coverage read || status=$?
+          if [ "$status" -eq 1 ]; then
+            echo "::warning::The plugin does not read everything that the emulator has: see the log of this step."
+          elif [ "$status" -ne 0 ]; then
+            exit "$status"
+          fi
 
   notify:
     needs: [ci, release-checks, emulator]
