@@ -820,7 +820,7 @@ func (l *GithubReposPlugin) ListProtectedBranches(ctx context.Context, repo *git
 	owner := repo.GetOwner().GetLogin()
 	name := repo.GetName()
 	opts := &github.BranchListOptions{
-		Protected:   github.Ptr(true),
+		Protected:   new(true),
 		ListOptions: github.ListOptions{PerPage: 100, Page: 1},
 	}
 	var out []*github.Branch
@@ -988,7 +988,7 @@ func (l *GithubReposPlugin) GetBranchProtectionAndRequiredStatusCheck(ctx contex
 	for key := range checksSet {
 		chk := &github.RequiredStatusCheck{Context: key.context}
 		if key.hasAppID {
-			chk.AppID = github.Ptr(key.appID)
+			chk.AppID = new(key.appID)
 		}
 		outChecks = append(outChecks, chk)
 	}
