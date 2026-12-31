@@ -63,19 +63,14 @@ func (l *GithubReposPlugin) GatherRepositoryCollaborators(ctx context.Context, r
 func (l *GithubReposPlugin) GatherDeployKeys(ctx context.Context, repo *github.Repository) ([]*DeployKey, error) {
 	opts := &github.ListOptions{PerPage: 100}
 	deployKeys := []*DeployKey{}
-	for {
-		keys, resp, err := l.githubClient.Repositories.ListKeys(ctx, repo.GetOwner().GetLogin(), repo.GetName(), opts)
+		keys, _, err := l.githubClient.Repositories.ListKeys(ctx, repo.GetOwner().GetLogin(), repo.GetName(), opts)
 		if err != nil {
 			return nil, fmt.Errorf("failed to list the deploy keys of %s: %w", repo.GetFullName(), err)
 		}
 		for _, key := range keys {
 			deployKeys = append(deployKeys, &DeployKey{ID: key.GetID(), Title: key.GetTitle(), ReadOnly: key.GetReadOnly()})
 		}
-		if resp.NextPage == 0 {
-			return deployKeys, nil
-		}
-		opts.Page = resp.NextPage
-	}
+	return deployKeys, nil
 }
 
 // GatherRepositoryTeams returns teams with repository access and resolves known team members.

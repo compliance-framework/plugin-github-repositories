@@ -1,10 +1,6 @@
 package handlers
 
-import (
-	"net/http"
-
-	"github.com/compliance-framework/ccf-plugin-harness/kit"
-)
+import "github.com/compliance-framework/ccf-plugin-harness/kit"
 
 func organization(r *kit.Request) error {
 	if _, ok := r.Store.Get("organization", r.Path["org"]); !ok {
@@ -60,5 +56,5 @@ func listDeployKeys(r *kit.Request) (*kit.Response, error) {
 	if err != nil {
 		return nil, err
 	}
-	return kit.JSON(http.StatusOK, stored(r, "deploy_key", key, nil)), nil
+	return kit.Page(r, stored(r, "deploy_key", key, nil))
 }
