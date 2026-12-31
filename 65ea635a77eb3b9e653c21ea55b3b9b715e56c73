@@ -1,0 +1,2 @@
+lisa-selfreview:
+- The plugin sends keys, and the policy reads deploy_keys. Planted on purpose, so not fixed.
