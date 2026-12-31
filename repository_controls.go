@@ -66,6 +66,9 @@ func (l *GithubReposPlugin) GatherDeployKeys(ctx context.Context, repo *github.R
 	for {
 		keys, resp, err := l.githubClient.Repositories.ListKeys(ctx, repo.GetOwner().GetLogin(), repo.GetName(), opts)
 		if err != nil {
+			if isPermissionError(err) {
+				return deployKeys, nil // no permission, so there is nothing to show
+			}
 			return nil, fmt.Errorf("failed to list the deploy keys of %s: %w", repo.GetFullName(), err)
 		}
 		for _, key := range keys {

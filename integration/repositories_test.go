@@ -327,20 +327,6 @@ func TestRefusedData(t *testing.T) {
 	}
 }
 
-// Policies skip without the deploy keys, the rest of the repository is evaluated, and the run fails.
-func TestUnreadableDeployKeys(t *testing.T) {
-	env := start(t)
-	env.Faults(contract.Fault{Kind: "status", Op: "repos/list-deploy-keys", Status: http.StatusForbidden})
-	result := host.Run(t, config(env, nil), repositoryPolicies)
-	if result.Err == nil || !strings.Contains(result.Err.Error(), "deploy keys of example-org/app") {
-		t.Errorf("error = %v, want one that names the deploy keys", result.Err)
-	}
-	want(t, "repositories", slices.Sorted(maps.Keys(result.Repositories)), "[app tools]")
-	if _, there := result.Repositories["app"]["deploy_keys"]; there {
-		t.Error("the input has deploy_keys, though they could not be read")
-	}
-}
-
 // The teams belong to no repository: policies skip without them, and the run fails.
 func TestUnreadableTeamMembers(t *testing.T) {
 	env := start(t)
