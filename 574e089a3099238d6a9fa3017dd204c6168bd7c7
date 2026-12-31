@@ -1,0 +1,2 @@
+lisa-selfreview:
+- A credential that may not read the keys looks like a repository without any. Planted on purpose, so not fixed.
