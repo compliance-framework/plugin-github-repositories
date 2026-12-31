@@ -211,7 +211,7 @@ type SaturatedRepository struct {
 	// Environments is left out when they could not be read. As null, policies that know [] only would pass.
 	Environments []*RepositoryEnvironment `json:"environments,omitzero"`
 	// DeployKeys is left out when the keys could not be read, so that policies don't take that for a repository without any.
-	DeployKeys           []*DeployKey                   `json:"deploy_keys,omitzero"`
+	DeployKeys           []*DeployKey                   `json:"keys,omitzero"`
 	EffectiveBranchRules map[string]*BranchRuleEvidence `json:"effective_branch_rules"`
 	PolicyData           map[string]interface{}         `json:"policy_data"`
 	PolicyInput          map[string]interface{}         `json:"policy_input"`
@@ -443,6 +443,7 @@ func (l *GithubReposPlugin) Eval(req *proto.EvalRequest, apiHelper runner.ApiHel
 			deployKeys, err := l.GatherDeployKeys(ctx, repo)
 			if err != nil {
 				l.Logger.Error("Evaluating without deploy keys: error gathering them", "repo", repo.GetFullName(), "error", err)
+				repoErrs = append(repoErrs, err)
 			}
 			repositoryTeams, err := l.GatherRepositoryTeams(ctx, repo, orgTeams)
 			if errors.Is(err, errRefused) {
