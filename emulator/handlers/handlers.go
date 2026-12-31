@@ -31,6 +31,7 @@ func Register(s *kit.Server, storage Storage) {
 	s.Handle("teams/list", listTeams)
 	s.Handle("teams/list-members-in-org", listTeamMembers)
 	s.Handle("repos/list-collaborators", listCollaborators)
+	s.Handle("repos/list-deploy-keys", listDeployKeys)
 	s.Handle("repos/list-teams", listRepositoryTeams)
 
 	s.Handle("actions/list-repo-workflows", listWorkflows)

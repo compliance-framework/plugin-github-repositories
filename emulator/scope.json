@@ -214,6 +214,18 @@
       ]
     },
     {
+      "id": "repos/list-deploy-keys",
+      "spec": "rest",
+      "use": "read",
+      "docs": "https://docs.github.com/rest/deploy-keys/deploy-keys#list-deploy-keys",
+      "pagination": "link-header",
+      "errors": [
+        401,
+        403,
+        404
+      ]
+    },
+    {
       "id": "repos/list-teams",
       "spec": "rest",
       "use": "read",

@@ -477,6 +477,22 @@
           "sbom_url": "https://api.github.com/repos/github/example/dependency-graph/sbom/fetch-report/4bab1a7e-da63-4828-9488-44e0e01a7c1b"
         }
       },
+      "deploy-key-items": {
+        "value": [
+          {
+            "added_by": "octocat",
+            "created_at": "2014-12-10T15:53:42Z",
+            "enabled": true,
+            "id": 1,
+            "key": "ssh-rsa AAA...",
+            "last_used": "2022-01-10T15:53:42Z",
+            "read_only": true,
+            "title": "octocat@octomac",
+            "url": "https://api.github.com/repos/octocat/Hello-World/keys/1",
+            "verified": true
+          }
+        ]
+      },
       "deployment-items": {
         "value": [
           {
@@ -4966,6 +4982,55 @@
           "url"
         ],
         "title": "Content Tree",
+        "type": "object"
+      },
+      "deploy-key": {
+        "description": "An SSH key granting access to a single repository.",
+        "properties": {
+          "added_by": {
+            "nullable": true,
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "key": {
+            "type": "string"
+          },
+          "last_used": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "read_only": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "url",
+          "title",
+          "verified",
+          "created_at",
+          "read_only"
+        ],
+        "title": "Deploy Key",
         "type": "object"
       },
       "deployment": {
@@ -14765,6 +14830,65 @@
           "enabledForGitHubApps": true,
           "githubCloudOnly": false,
           "subcategory": "comments"
+        }
+      }
+    },
+    "/repos/{owner}/{repo}/keys": {
+      "get": {
+        "description": "",
+        "externalDocs": {
+          "description": "API method documentation",
+          "url": "https://docs.github.com/rest/deploy-keys/deploy-keys#list-deploy-keys"
+        },
+        "operationId": "repos/list-deploy-keys",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/owner"
+          },
+          {
+            "$ref": "#/components/parameters/repo"
+          },
+          {
+            "$ref": "#/components/parameters/per-page"
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "default": {
+                    "$ref": "#/components/examples/deploy-key-items"
+                  }
+                },
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/deploy-key"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Response",
+            "headers": {
+              "Link": {
+                "$ref": "#/components/headers/link"
+              }
+            }
+          }
+        },
+        "summary": "List deploy keys",
+        "tags": [
+          "repos"
+        ],
+        "x-github": {
+          "category": "deploy-keys",
+          "enabledForGitHubApps": true,
+          "githubCloudOnly": false,
+          "subcategory": "deploy-keys"
         }
       }
     },

@@ -40,6 +40,7 @@ resources:
   - { name: team_member, schema: "#/components/schemas/team-member", key: [login], parent: team, own: [role] }
   # affiliation: direct, or team for somebody who has access through a team only.
   - { name: collaborator, schema: "#/components/schemas/collaborator", key: [login], parent: repository, own: [affiliation] }
+  - { name: deploy_key, schema: "#/components/schemas/deploy-key", key: [title], parent: repository }
   - { name: repository_team, schema: "#/components/schemas/team", key: [slug], parent: repository }
   - { name: workflow, schema: "#/components/schemas/workflow", key: [path], parent: repository }
   - { name: workflow_run, schema: "#/components/schemas/workflow-run", key: [run_number], parent: repository }

@@ -117,6 +117,8 @@ func TestRepositories(t *testing.T) {
 
 			in := got["app"]
 			want(t, "settings", at(in, "settings.full_name"), "example-org/app")
+			want(t, "deploy keys", pluck(in["deploy_keys"], "title"), "ci mirror-1")
+			want(t, "the deploy key of tools may write", at(got["tools"], "deploy_keys.0.read_only"), "false")
 			want(t, "secret scanning", at(in, "settings.security_and_analysis.secret_scanning.status"), "enabled")
 			want(t, "workflows", pluck(in["workflows"], "name"), "CI Security Job 1 Job 2")
 			want(t, "workflow runs", len(in["workflow_runs"].([]any)), "6")
@@ -189,11 +191,13 @@ func TestLongLists(t *testing.T) {
 	}
 	id := func(resource, key string) map[string]any { return map[string]any{"$id": resource + ":" + key} }
 	seed("workflow", "example-org/app", "example-org/app/.github/workflows/ci.yml", map[string]any{"path": ".github/workflows/long-{{n}}.yml", "id": id("workflow", "long-{{n}}")})
+	seed("deploy_key", "example-org/app", "example-org/app/ci", map[string]any{"title": "long-{{n}}", "id": id("deploy_key", "long-{{n}}")})
 	seed("thread", "example-org/app/1", "example-org/app/1/1", map[string]any{"n": "long-{{n}}", "id": id("thread", "example-org/app/1/long-{{n}}")})
 	seed("thread_comment", "example-org/app/1/1", "example-org/app/1/1/1", map[string]any{"n": "long-{{n}}", "id": id("thread_comment", "example-org/app/1/1/long-{{n}}")})
 
 	in := succeed(t, host.Run(t, config(env, map[string]string{"included_repositories": "app"}), repositoryPolicies)).Repositories["app"]
 	want(t, "workflows", len(in["workflows"].([]any)), "124")
+	want(t, "deploy keys", len(in["deploy_keys"].([]any)), "122")
 	threads, comments := 0, 0
 	for _, record := range env.Transcript() {
 		if record.Op == "Query.node" {
@@ -320,6 +324,20 @@ func TestRefusedData(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// Policies skip without the deploy keys, the rest of the repository is evaluated, and the run fails.
+func TestUnreadableDeployKeys(t *testing.T) {
+	env := start(t)
+	env.Faults(contract.Fault{Kind: "status", Op: "repos/list-deploy-keys", Status: http.StatusForbidden})
+	result := host.Run(t, config(env, nil), repositoryPolicies)
+	if result.Err == nil || !strings.Contains(result.Err.Error(), "deploy keys of example-org/app") {
+		t.Errorf("error = %v, want one that names the deploy keys", result.Err)
+	}
+	want(t, "repositories", slices.Sorted(maps.Keys(result.Repositories)), "[app tools]")
+	if _, there := result.Repositories["app"]["deploy_keys"]; there {
+		t.Error("the input has deploy_keys, though they could not be read")
 	}
 }
 

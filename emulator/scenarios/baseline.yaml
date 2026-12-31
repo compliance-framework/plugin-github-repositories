@@ -773,6 +773,38 @@ state:
       type: User
       site_admin: false
       role: member
+  deploy_key:
+  - parent: example-org/app
+    object:
+      id:
+        $id: deploy_key:app/ci
+      key: ssh-ed25519 AAAA-made-up-ci
+      url: https://api.github.com/repos/example-org/app/keys/1
+      title: ci
+      verified: true
+      created_at: '2025-01-15T12:00:00Z'
+      read_only: true
+  - parent: example-org/app
+    repeat: 1
+    object:
+      id:
+        $id: deploy_key:app/mirror-{{n}}
+      key: ssh-ed25519 AAAA-made-up-mirror-{{n}}
+      url: https://api.github.com/repos/example-org/app/keys/1
+      title: mirror-{{n}}
+      verified: true
+      created_at: '2025-01-15T12:00:00Z'
+      read_only: true
+  - parent: example-org/tools
+    object:
+      id:
+        $id: deploy_key:tools/release
+      key: ssh-ed25519 AAAA-made-up-release
+      url: https://api.github.com/repos/example-org/tools/keys/1
+      title: release
+      verified: true
+      created_at: '2025-01-15T12:00:00Z'
+      read_only: false
   collaborator:
   - parent: example-org/app
     object:

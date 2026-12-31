@@ -209,7 +209,9 @@ type SaturatedRepository struct {
 	Collaborators          []*RepositoryCollaborator `json:"collaborators"`
 	RepositoryTeams        []*RepositoryTeam         `json:"repository_teams"`
 	// Environments is left out when they could not be read. As null, policies that know [] only would pass.
-	Environments         []*RepositoryEnvironment       `json:"environments,omitzero"`
+	Environments []*RepositoryEnvironment `json:"environments,omitzero"`
+	// DeployKeys is left out when the keys could not be read, so that policies don't take that for a repository without any.
+	DeployKeys           []*DeployKey                   `json:"deploy_keys,omitzero"`
 	EffectiveBranchRules map[string]*BranchRuleEvidence `json:"effective_branch_rules"`
 	PolicyData           map[string]interface{}         `json:"policy_data"`
 	PolicyInput          map[string]interface{}         `json:"policy_input"`
@@ -438,6 +440,11 @@ func (l *GithubReposPlugin) Eval(req *proto.EvalRequest, apiHelper runner.ApiHel
 				l.Logger.Error("error gathering repository collaborators", "error", err)
 				return evalFailure(append(repoErrs, err)...)
 			}
+			deployKeys, err := l.GatherDeployKeys(ctx, repo)
+			if err != nil {
+				l.Logger.Error("Evaluating without deploy keys: error gathering them", "repo", repo.GetFullName(), "error", err)
+				repoErrs = append(repoErrs, err)
+			}
 			repositoryTeams, err := l.GatherRepositoryTeams(ctx, repo, orgTeams)
 			if errors.Is(err, errRefused) {
 				l.Logger.Warn("Evaluating repository without its teams", "error", err)
@@ -476,6 +483,7 @@ func (l *GithubReposPlugin) Eval(req *proto.EvalRequest, apiHelper runner.ApiHel
 				Deployments:            deployments,
 				FailedDeployments:      failedDeployments,
 				Collaborators:          collaborators,
+				DeployKeys:             deployKeys,
 				RepositoryTeams:        repositoryTeams,
 				Environments:           environments,
 				EffectiveBranchRules:   effectiveBranchRules,

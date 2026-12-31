@@ -52,6 +52,11 @@ operations:
     expect: { resource: collaborator, parent: example-org/tools, where: { affiliation: direct } }
     notFound: [{ owner: no-such-org }, { repo: no-such-repo }]
     paginate: { pageSize: 2, repeat: 5, resource: collaborator }
+  repos/list-deploy-keys:
+    params: { owner: example-org, repo: app }
+    expect: { resource: deploy_key, parent: example-org/app }
+    notFound: [{ owner: no-such-org }, { repo: no-such-repo }]
+    paginate: { pageSize: 2, repeat: 5, resource: deploy_key }
   repos/list-teams:
     params: { owner: example-org, repo: app }
     expect: { resource: repository_team, parent: example-org/app }

@@ -59,6 +59,25 @@ func (l *GithubReposPlugin) GatherRepositoryCollaborators(ctx context.Context, r
 	return collaborators, nil
 }
 
+// GatherDeployKeys returns the deploy keys of a repository, and nil with an error when not all of them could be read.
+func (l *GithubReposPlugin) GatherDeployKeys(ctx context.Context, repo *github.Repository) ([]*DeployKey, error) {
+	opts := &github.ListOptions{PerPage: 100}
+	deployKeys := []*DeployKey{}
+	for {
+		keys, resp, err := l.githubClient.Repositories.ListKeys(ctx, repo.GetOwner().GetLogin(), repo.GetName(), opts)
+		if err != nil {
+			return nil, fmt.Errorf("failed to list the deploy keys of %s: %w", repo.GetFullName(), err)
+		}
+		for _, key := range keys {
+			deployKeys = append(deployKeys, &DeployKey{ID: key.GetID(), Title: key.GetTitle(), ReadOnly: key.GetReadOnly()})
+		}
+		if resp.NextPage == 0 {
+			return deployKeys, nil
+		}
+		opts.Page = resp.NextPage
+	}
+}
+
 // GatherRepositoryTeams returns teams with repository access and resolves known team members.
 func (l *GithubReposPlugin) GatherRepositoryTeams(ctx context.Context, repo *github.Repository, orgTeams []*OrgTeam) ([]*RepositoryTeam, error) {
 	owner := repo.GetOwner().GetLogin()

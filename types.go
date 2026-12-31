@@ -50,6 +50,13 @@ type OrgTeam struct {
 	Members []string `json:"members"`
 }
 
+// DeployKey is what policies need of a deploy key. The key itself is left out.
+type DeployKey struct {
+	ID       int64  `json:"id"`
+	Title    string `json:"title"`
+	ReadOnly bool   `json:"read_only"`
+}
+
 // RepositoryCollaborator captures a direct repository collaborator and their permissions.
 type RepositoryCollaborator struct {
 	Login       string          `json:"login"`

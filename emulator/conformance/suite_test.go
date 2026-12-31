@@ -122,6 +122,11 @@ var bindings = map[string]conformance.Call[client]{
 		owner, name := repo(in)
 		return c.Repositories.ListCollaborators(ctx, owner, name, &github.ListCollaboratorsOptions{Affiliation: in.Query("affiliation"), ListOptions: page(in)})
 	}),
+	"repos/list-deploy-keys": call(func(ctx context.Context, c client, in conformance.Input) ([]*github.Key, *github.Response, error) {
+		owner, name := repo(in)
+		opts := page(in)
+		return c.Repositories.ListKeys(ctx, owner, name, &opts)
+	}),
 	"repos/list-teams": call(func(ctx context.Context, c client, in conformance.Input) ([]*github.Team, *github.Response, error) {
 		owner, name := repo(in)
 		opts := page(in)

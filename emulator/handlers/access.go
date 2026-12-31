@@ -50,3 +50,11 @@ func listRepositoryTeams(r *kit.Request) (*kit.Response, error) {
 	}
 	return kit.Page(r, stored(r, "repository_team", key, nil))
 }
+
+func listDeployKeys(r *kit.Request) (*kit.Response, error) {
+	key, err := repository(r, "administration")
+	if err != nil {
+		return nil, err
+	}
+	return kit.Page(r, stored(r, "deploy_key", key, nil))
+}
