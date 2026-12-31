@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.1](https://github.com/compliance-framework/plugin-github-repositories/compare/v0.13.0...v0.13.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* end with an error when the data of a dependency cannot be read ([#74](https://github.com/compliance-framework/plugin-github-repositories/issues/74)) ([f0e23e0](https://github.com/compliance-framework/plugin-github-repositories/commit/f0e23e06ee427fb24b5a84b582ff7302fdb1d093))
+
 ## [0.13.0](https://github.com/compliance-framework/plugin-github-repositories/compare/v0.12.2...v0.13.0) (2026-12-30)
 
 
