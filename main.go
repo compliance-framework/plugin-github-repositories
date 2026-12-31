@@ -443,7 +443,6 @@ func (l *GithubReposPlugin) Eval(req *proto.EvalRequest, apiHelper runner.ApiHel
 			deployKeys, err := l.GatherDeployKeys(ctx, repo)
 			if err != nil {
 				l.Logger.Error("Evaluating without deploy keys: error gathering them", "repo", repo.GetFullName(), "error", err)
-				repoErrs = append(repoErrs, err)
 			}
 			repositoryTeams, err := l.GatherRepositoryTeams(ctx, repo, orgTeams)
 			if errors.Is(err, errRefused) {
