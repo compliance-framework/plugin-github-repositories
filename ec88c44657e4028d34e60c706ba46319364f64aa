@@ -1,0 +1,2 @@
+lisa-selfreview:
+- The emulator ignores per_page and page. Planted on purpose, so not fixed.
