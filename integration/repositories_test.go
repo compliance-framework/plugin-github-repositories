@@ -335,6 +335,33 @@ func TestUnreadableTeamMembers(t *testing.T) {
 	want(t, "teams", result.Repositories["app"]["org_teams"], "<nil>")
 }
 
+// The dependency policies skip without the data of a dependency. A skip sends no evidence, so the error is what tells of it.
+func TestUnreadableDependencies(t *testing.T) {
+	lib := map[string]any{"repo": "lib"}
+	for name, unreadable := range map[string]struct {
+		fault contract.Fault
+		names string
+	}{
+		"refused": {contract.Fault{Op: "repos/get", Status: http.StatusForbidden, Where: lib}, "could not read the repository of the dependency upstream/lib"},
+		"gone":    {contract.Fault{Op: "repos/get", Status: http.StatusNotFound, Where: lib}, "could not read the repository of the dependency upstream/lib"},
+		"commits": {contract.Fault{Op: "repos/list-commits", Status: http.StatusForbidden, Where: lib}, "could not read the commit of the dependency upstream/lib"},
+		"licence": {contract.Fault{Op: "licenses/get-for-repo", Status: http.StatusForbidden, Where: lib}, "could not read the license of the dependency upstream/lib"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := start(t)
+			unreadable.fault.Kind = "status"
+			env.Faults(unreadable.fault)
+			result := host.Run(t, config(env, map[string]string{"dependency_health_enabled": "true"}), dependencyPolicies)
+			if result.Err == nil || strings.Count(result.Err.Error(), unreadable.names) != 1 {
+				t.Errorf("error = %v, want one with %q once", result.Err, unreadable.names)
+			}
+			if result.Dependencies["app/github.com/upstream/lib"] == nil || result.Dependencies["app/golang.org/x/mod"] == nil {
+				t.Errorf("the policies got %v", slices.Sorted(maps.Keys(result.Dependencies)))
+			}
+		})
+	}
+}
+
 func TestDependencies(t *testing.T) {
 	env := start(t)
 	got := succeed(t, host.Run(t, config(env, map[string]string{"dependency_health_enabled": "true", "included_repositories": "app"}), dependencyPolicies)).Dependencies

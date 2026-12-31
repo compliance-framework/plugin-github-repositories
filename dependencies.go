@@ -50,6 +50,9 @@ func (l *GithubReposPlugin) gatherRepositoryDependencies(ctx context.Context, re
 		l.Logger.Warn("failed to fetch go.mod for dependency collection", "repo", repo.GetFullName(), "error", err)
 		if onDependency != nil {
 			dep := newDependencyCollectionGap("go_mod_fetch", err)
+			if !isHTTPStatusError(err, 404) { // most repositories without a go.mod have no Go code
+				dep.CollectionStatus.Errors[0].unread = fmt.Errorf("%s of %s: %w", dependencySourceGoMod, repo.GetFullName(), err)
+			}
 			if emitErr := emitDependency(dep, onDependency); emitErr != nil {
 				return []*RepositoryDependency{dep}, emitErr
 			}
@@ -147,6 +150,21 @@ func (l *GithubReposPlugin) gatherRepositoryDependencies(ctx context.Context, re
 	)
 
 	return dependencies, nil
+}
+
+// unreadDependencyData gives an error for all data of the dependencies that could not be read. Policies skip without it, and a
+// skip sends no evidence. Data in seen was reported already, for another repository with the same dependency.
+func unreadDependencyData(dependencies []*RepositoryDependency, seen map[string]bool) []error {
+	var errs []error
+	for _, dep := range dependencies {
+		for _, collectionError := range dep.CollectionStatus.Errors {
+			if err := collectionError.unread; err != nil && !seen[err.Error()] {
+				seen[err.Error()] = true
+				errs = append(errs, fmt.Errorf("could not read the %w", err))
+			}
+		}
+	}
+	return errs
 }
 
 func emitDependency(dep *RepositoryDependency, onDependency func(*RepositoryDependency) error) error {
@@ -723,6 +741,7 @@ func (l *GithubReposPlugin) recordDependencyCollectionError(dep *RepositoryDepen
 	dep.CollectionStatus.Errors = append(dep.CollectionStatus.Errors, &DependencyCollectionError{
 		Scope:   scope,
 		Message: err.Error(),
+		unread:  fmt.Errorf("%s of the dependency %s/%s: %w", scope, dep.Repository.Owner, dep.Repository.Name, err),
 	})
 	if l != nil && l.Logger != nil {
 		l.Logger.Warn("dependency health collection partially failed", "dependency", dep.Name, "scope", scope, "error", err)
