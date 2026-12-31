@@ -1,6 +1,8 @@
 # How harness policy check configures the plugin to run against the emulator in emulator/.
 apiVersion: harness.ccf.dev/v1alpha1
 kind: PluginE2E
+# The emulator with a host for its downloads.
+emulator: integration/emulator
 runs:
   - name: repository
     config: { base_url: "${EMU_URL}", organization: example-org, token: "${EMU_TOKEN}" }

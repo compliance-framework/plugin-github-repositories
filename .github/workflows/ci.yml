@@ -12,7 +12,7 @@ permissions: {}
 
 jobs:
   ci:
-    uses: compliance-framework/workflows/.github/workflows/ci-go-plugin.yml@a7d631a9ed7e52407825e03904b15ec6715c95dc # v1.10.0
+    uses: compliance-framework/workflows/.github/workflows/ci-go-plugin.yml@d1447e03789ae90095eeae5281a0196906781c1b # v1.12.0
     permissions:
       actions: read
       contents: read
@@ -21,115 +21,14 @@ jobs:
     secrets: inherit
 
   release-checks:
-    uses: compliance-framework/workflows/.github/workflows/release-checks.yml@a7d631a9ed7e52407825e03904b15ec6715c95dc # v1.10.0
+    uses: compliance-framework/workflows/.github/workflows/release-checks.yml@d1447e03789ae90095eeae5281a0196906781c1b # v1.12.0
     permissions:
       contents: read
-
-  # The emulator of the GitHub API, and the built plugin against it. No step needs a credential.
-  emulator:
-    if: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.state == 'closed') }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: emulator/go.mod
-          cache-dependency-path: "**/go.sum"
-      - name: Check that go.mod and go.sum are tidy
-        run: |
-          go -C emulator mod tidy -diff
-          go -C integration mod tidy -diff
-      - name: Check the contract files
-        run: |
-          go -C emulator tool harness spec verify --dir .
-          go -C emulator tool harness scope check --dir .
-          cd emulator # the pattern is expanded here
-          go tool harness scenario check --contract . ../e2e/scenarios/*/*/*.yaml
-      - name: Test the emulator
-        run: |
-          go -C emulator vet ./...
-          go -C emulator test ./...
-      - name: Conformance
-        run: go -C emulator tool harness conformance run --dir .
-      - name: Integration tests
-        run: |
-          go mod download # harness run lets the tests reach nothing but the emulator
-          go -C integration vet ./...
-          go -C integration test -count=1 ./...
-      - name: Collect everything
-        run: |
-          go build -C integration -o "$RUNNER_TEMP/emulator" ./emulator
-          "$RUNNER_TEMP/emulator" --listen 127.0.0.1:18090 --creds-out "$RUNNER_TEMP/creds.json" &
-          curl --silent --show-error --output /dev/null --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:18090/
-          go -C emulator tool harness run --contract . --upstream http://127.0.0.1:18090 --creds "$RUNNER_TEMP/creds.json" \
-            --out "$RUNNER_TEMP/collect" -- go -C ../integration test -count=1 ./collect
-          status=0
-          go -C emulator tool harness report gate --out "$RUNNER_TEMP/collect" --coverage read || status=$?
-          if [ "$status" -eq 1 ]; then
-            echo "::warning::The plugin does not read everything that the emulator has: see the log of this step."
-          elif [ "$status" -ne 0 ]; then
-            exit "$status"
-          fi
-
-  # What the policies on the default branches of their repos make of the scenarios in e2e/scenarios.
-  policies:
-    name: policies (${{ matrix.policies }}, ${{ matrix.run }})
-    if: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.state == 'closed') }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { policies: plugin-github-repositories-policies, run: repository }
-          - { policies: plugin-github-repositories-policies, run: app }
-          - { policies: plugin-github-repositories-pr-policies, run: repository }
-          - { policies: plugin-github-repositories-custom-policies, run: repository }
-          - { policies: plugin-github-repositories-dependency-policies, run: dependency }
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          path: plugin
-          persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: compliance-framework/${{ matrix.policies }}
-          path: ${{ matrix.policies }}
-          persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: plugin/emulator/go.mod
-          cache-dependency-path: plugin/**/go.sum
-      # harness-policy is only in the archive of the release. harness refuses one of another version.
-      - name: Install the harness that emulator/go.mod names
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          version=$(go -C plugin/emulator list -m -f '{{.Version}}' github.com/compliance-framework/ccf-plugin-harness)
-          archive="ccf-plugin-harness_${version#v}_linux_amd64.tar.gz"
-          mkdir "$RUNNER_TEMP/harness"
-          cd "$RUNNER_TEMP/harness"
-          gh release download "$version" --repo compliance-framework/ccf-plugin-harness --pattern "$archive" --pattern '*_checksums.txt'
-          sha256sum --check --strict --ignore-missing ./*_checksums.txt
-          tar -xzf "$archive"
-          echo "$RUNNER_TEMP/harness" >> "$GITHUB_PATH"
-      - name: Check the policies
-        env:
-          POLICIES: ${{ matrix.policies }}
-          RUN: ${{ matrix.run }}
-        run: plugin/e2e/policy-check.sh "$POLICIES" "$POLICIES/policies" "$RUN"
 
   notify:
-    needs: [ci, release-checks, emulator, policies]
+    needs: [ci, release-checks]
     if: always()
-    uses: compliance-framework/workflows/.github/workflows/notify-failure.yml@a7d631a9ed7e52407825e03904b15ec6715c95dc # v1.10.0
+    uses: compliance-framework/workflows/.github/workflows/notify-failure.yml@d1447e03789ae90095eeae5281a0196906781c1b # v1.12.0
     with:
       needs: ${{ toJSON(needs) }}
     permissions:
