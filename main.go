@@ -337,6 +337,7 @@ func (l *GithubReposPlugin) Eval(req *proto.EvalRequest, apiHelper runner.ApiHel
 	// What could not be read, such as the branch rules of a repository, which is skipped then. The
 	// agent keeps one error per plugin run, so all of them are joined into the error Eval returns.
 	var repoErrs []error
+	unreadDependencies := map[string]bool{}
 
 	orgTeams, err := l.GatherOrgTeams(ctx)
 	if err != nil {
@@ -523,6 +524,7 @@ func (l *GithubReposPlugin) Eval(req *proto.EvalRequest, apiHelper runner.ApiHel
 				l.Logger.Error("Error collecting repository dependencies", "error", err)
 				return evalFailure(append(repoErrs, err)...)
 			}
+			repoErrs = append(repoErrs, unreadDependencyData(dependencies, unreadDependencies)...)
 			dependencyEvidences, err := l.EvaluatePolicies(ctx, data, dependencies, dependencyPolicyPaths, l.config.policyData)
 			if err != nil {
 				l.Logger.Error("Error evaluating dependency policies", "error", err)

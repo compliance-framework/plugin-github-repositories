@@ -235,4 +235,6 @@ type DependencyCollectionStatus struct {
 type DependencyCollectionError struct {
 	Scope   string `json:"scope"`
 	Message string `json:"message"`
+	// unread is why the data could not be read. It is nil when it was read and is no good, or when there is none.
+	unread error
 }
