@@ -119,11 +119,25 @@ Nothing here needs a GitHub token.
 ```shell
 go test ./...                            # the unit tests
 go -C integration test -count=1 ./...    # the built plugin against an emulator of the GitHub API
+make emulator-conformance                # does the emulator answer as GitHub's specifications say?
+e2e/check.sh collect "$(mktemp -d)"      # does the plugin read everything, to the last page of every list?
 ```
 
-[`emulator/`](emulator/README.md) answers the calls that the plugin makes, and `make emulator-conformance` checks it
-against GitHub's published specifications. [`e2e/`](e2e/README.md) has a scenario that passes and one that fails for
-each policy, which run through the plugin and the real agent.
+[`emulator/`](emulator/README.md) answers the calls that the plugin makes.
+
+The scenarios on which each policy has to pass and fail are with the policies, in `scenarios/` of
+[plugin-github-repositories-policies](https://github.com/compliance-framework/plugin-github-repositories-policies),
+[-pr-policies](https://github.com/compliance-framework/plugin-github-repositories-pr-policies),
+[-custom-policies](https://github.com/compliance-framework/plugin-github-repositories-custom-policies) and
+[-dependency-policies](https://github.com/compliance-framework/plugin-github-repositories-dependency-policies). The CI job
+`ci / policies` runs this plugin and this emulator with them. To do the same with a checkout of such a repo beside this one:
+
+```shell
+go -C emulator tool harness policy test --repo "$PWD/../plugin-github-repositories-policies" --plugin "$PWD"
+```
+
+When a change here has to change what a policy says, open the pull request here first. Then name its commit in
+`scenarios/plugin.yaml` of the policies' pull request, and merge that one before this one.
 
 ## Policies
 

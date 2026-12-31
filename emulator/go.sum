@@ -6,8 +6,8 @@ github.com/bradleyfalzon/ghinstallation/v2 v2.19.0 h1:KQfD+43pRw9NUJhGycGrFr9vF1
 github.com/bradleyfalzon/ghinstallation/v2 v2.19.0/go.mod h1:fe5ECIhCdEnxwLiBlNTxx9CP455wt42BELnlDVMvaAA=
 github.com/bufbuild/protocompile v0.14.1 h1:iA73zAf/fyljNjQKwYzUHD6AD4R8KMasmwa/FBatYVw=
 github.com/bufbuild/protocompile v0.14.1/go.mod h1:ppVdAIhbr2H8asPk6k4pY7t9zB1OU5DoEw9xY/FUi1c=
-github.com/compliance-framework/ccf-plugin-harness v0.1.0 h1:nGIkhlWaye0++JFpFboI4+feKSfIpOos9q+qK5llR2w=
-github.com/compliance-framework/ccf-plugin-harness v0.1.0/go.mod h1:myvbygml0sI29VkzpPJRBoJ6FFCsbw3+bW/yUAVHOo8=
+github.com/compliance-framework/ccf-plugin-harness v0.3.0 h1:hc8jkgvDCb29DP5yajZ6pUSGxSObzAFuRsyl4MK/tb0=
+github.com/compliance-framework/ccf-plugin-harness v0.3.0/go.mod h1:myvbygml0sI29VkzpPJRBoJ6FFCsbw3+bW/yUAVHOo8=
 github.com/dgryski/trifles v0.0.0-20230903005119-f50d829f2e54 h1:SG7nF6SRlWhcT7cNTs5R6Hk4V2lcmLz2NsG2VnInyNo=
 github.com/dgryski/trifles v0.0.0-20230903005119-f50d829f2e54/go.mod h1:if7Fbed8SFyPtHLHbg49SI7NAdJiC5WIA09pe59rfAA=
 github.com/dlclark/regexp2 v1.11.0 h1:G/nrcoOa7ZXlpoa/91N3X7mM3r8eIlMBBJZvsz/mxKI=

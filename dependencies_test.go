@@ -397,9 +397,9 @@ require (
 
 	plugin := newTestPlugin(t, server.URL)
 	repo := &github.Repository{
-		Name:          github.Ptr("target"),
-		DefaultBranch: github.Ptr("main"),
-		Owner:         &github.User{Login: github.Ptr("source")},
+		Name:          new("target"),
+		DefaultBranch: new("main"),
+		Owner:         &github.User{Login: new("source")},
 	}
 
 	deps := plugin.GatherRepositoryDependencies(t.Context(), repo)
@@ -479,9 +479,9 @@ require (
 func TestGatherRepositoryDependenciesRequiresConfiguration(t *testing.T) {
 	plugin := &GithubReposPlugin{}
 	repo := &github.Repository{
-		Name:          github.Ptr("target"),
-		DefaultBranch: github.Ptr("main"),
-		Owner:         &github.User{Login: github.Ptr("source")},
+		Name:          new("target"),
+		DefaultBranch: new("main"),
+		Owner:         &github.User{Login: new("source")},
 	}
 
 	if deps := plugin.GatherRepositoryDependencies(t.Context(), repo); deps != nil {
@@ -597,9 +597,9 @@ func TestGatherRepositoryDependenciesMissingGoMod(t *testing.T) {
 
 	plugin := newTestPlugin(t, server.URL)
 	repo := &github.Repository{
-		Name:          github.Ptr("target"),
-		DefaultBranch: github.Ptr("main"),
-		Owner:         &github.User{Login: github.Ptr("source")},
+		Name:          new("target"),
+		DefaultBranch: new("main"),
+		Owner:         &github.User{Login: new("source")},
 	}
 	deps := plugin.GatherRepositoryDependencies(t.Context(), repo)
 	if len(deps) != 0 {
@@ -622,9 +622,9 @@ func TestGatherRepositoryDependenciesMissingGoModEmitsCollectionGapForPolicies(t
 
 	plugin := newTestPlugin(t, server.URL)
 	repo := &github.Repository{
-		Name:          github.Ptr("target"),
-		DefaultBranch: github.Ptr("main"),
-		Owner:         &github.User{Login: github.Ptr("source")},
+		Name:          new("target"),
+		DefaultBranch: new("main"),
+		Owner:         &github.User{Login: new("source")},
 	}
 	emitted := []*RepositoryDependency{}
 	deps, err := plugin.gatherRepositoryDependencies(t.Context(), repo, func(dep *RepositoryDependency) error {
@@ -688,10 +688,10 @@ violation[{"id": "dependency_repository_archived"}] if {
 		Logger: hclog.NewNullLogger(),
 	}
 	repo := &github.Repository{
-		Name:     github.Ptr("api"),
-		FullName: github.Ptr("ccf/api"),
-		HTMLURL:  github.Ptr("https://github.com/ccf/api"),
-		Owner:    &github.User{Login: github.Ptr("ccf"), Name: github.Ptr("Continuous Compliance Framework")},
+		Name:     new("api"),
+		FullName: new("ccf/api"),
+		HTMLURL:  new("https://github.com/ccf/api"),
+		Owner:    &github.User{Login: new("ccf"), Name: new("Continuous Compliance Framework")},
 	}
 	data := &SaturatedRepository{
 		Settings:   repo,
@@ -772,10 +772,10 @@ func evidenceHasHref(evidence *proto.Evidence, href string) bool {
 // TestDependencyPolicyInputDefaultsPolicyData verifies dependency policy inputs default policy data to an empty map.
 func TestDependencyPolicyInputDefaultsPolicyData(t *testing.T) {
 	repo := &github.Repository{
-		Name:     github.Ptr("api"),
-		FullName: github.Ptr("ccf/api"),
-		HTMLURL:  github.Ptr("https://github.com/ccf/api"),
-		Owner:    &github.User{Login: github.Ptr("ccf")},
+		Name:     new("api"),
+		FullName: new("ccf/api"),
+		HTMLURL:  new("https://github.com/ccf/api"),
+		Owner:    &github.User{Login: new("ccf")},
 	}
 	input := dependencyPolicyInput(repo, &RepositoryDependency{Name: "github.com/example/lib"}, nil)
 	if input.PolicyData == nil {
@@ -802,8 +802,8 @@ func TestMedianHoursToFirstInteractionStopsAfterFirstCollectionError(t *testing.
 	resolveDependencyRepository(dep)
 	dep.Health.PullRequests = &DependencyPullRequestStats{}
 	prs := []*github.Issue{
-		{Number: github.Ptr(1), CreatedAt: githubTimestamp("2026-01-01T00:00:00Z")},
-		{Number: github.Ptr(2), CreatedAt: githubTimestamp("2026-01-02T00:00:00Z")},
+		{Number: new(1), CreatedAt: githubTimestamp("2026-01-01T00:00:00Z")},
+		{Number: new(2), CreatedAt: githubTimestamp("2026-01-02T00:00:00Z")},
 	}
 
 	median := plugin.medianHoursToFirstInteraction(t.Context(), dep, prs)
@@ -840,8 +840,8 @@ func TestMedianHoursToFirstInteractionSamplesOnlyPullRequestsWithCreatedAt(t *te
 	resolveDependencyRepository(dep)
 	dep.Health.PullRequests = &DependencyPullRequestStats{}
 	prs := []*github.Issue{
-		{Number: github.Ptr(1)},
-		{Number: github.Ptr(2), CreatedAt: githubTimestamp("2026-01-02T00:00:00Z")},
+		{Number: new(1)},
+		{Number: new(2), CreatedAt: githubTimestamp("2026-01-02T00:00:00Z")},
 	}
 
 	median := plugin.medianHoursToFirstInteraction(t.Context(), dep, prs)
@@ -1000,15 +1000,15 @@ func TestFilterPullRequestsClosedSinceUsesClosedAt(t *testing.T) {
 	since := time.Date(2026, 1, 10, 0, 0, 0, 0, time.UTC)
 	prs := []*github.Issue{
 		{
-			Number:   github.Ptr(1),
+			Number:   new(1),
 			ClosedAt: githubTimestamp("2026-01-09T23:59:59Z"),
 		},
 		{
-			Number:   github.Ptr(2),
+			Number:   new(2),
 			ClosedAt: githubTimestamp("2026-01-10T00:00:00Z"),
 		},
 		{
-			Number: github.Ptr(3),
+			Number: new(3),
 		},
 	}
 
