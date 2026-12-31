@@ -211,7 +211,7 @@ type SaturatedRepository struct {
 	// Environments is left out when they could not be read. As null, policies that know [] only would pass.
 	Environments []*RepositoryEnvironment `json:"environments,omitzero"`
 	// DeployKeys is left out when the keys could not be read, so that policies don't take that for a repository without any.
-	DeployKeys           []*DeployKey                   `json:"keys,omitzero"`
+	DeployKeys           []*DeployKey                   `json:"deploy_keys,omitzero"`
 	EffectiveBranchRules map[string]*BranchRuleEvidence `json:"effective_branch_rules"`
 	PolicyData           map[string]interface{}         `json:"policy_data"`
 	PolicyInput          map[string]interface{}         `json:"policy_input"`

@@ -117,8 +117,8 @@ func TestRepositories(t *testing.T) {
 
 			in := got["app"]
 			want(t, "settings", at(in, "settings.full_name"), "example-org/app")
-			want(t, "deploy keys", pluck(in["keys"], "title"), "ci mirror-1")
-			want(t, "the deploy key of tools may write", at(got["tools"], "keys.0.read_only"), "false")
+			want(t, "deploy keys", pluck(in["deploy_keys"], "title"), "ci mirror-1")
+			want(t, "the deploy key of tools may write", at(got["tools"], "deploy_keys.0.read_only"), "false")
 			want(t, "secret scanning", at(in, "settings.security_and_analysis.secret_scanning.status"), "enabled")
 			want(t, "workflows", pluck(in["workflows"], "name"), "CI Security Job 1 Job 2")
 			want(t, "workflow runs", len(in["workflow_runs"].([]any)), "6")
@@ -197,7 +197,7 @@ func TestLongLists(t *testing.T) {
 
 	in := succeed(t, host.Run(t, config(env, map[string]string{"included_repositories": "app"}), repositoryPolicies)).Repositories["app"]
 	want(t, "workflows", len(in["workflows"].([]any)), "124")
-	want(t, "deploy keys", len(in["keys"].([]any)), "122")
+	want(t, "deploy keys", len(in["deploy_keys"].([]any)), "122")
 	threads, comments := 0, 0
 	for _, record := range env.Transcript() {
 		if record.Op == "Query.node" {
@@ -336,7 +336,7 @@ func TestUnreadableDeployKeys(t *testing.T) {
 		t.Errorf("error = %v, want one that names the deploy keys", result.Err)
 	}
 	want(t, "repositories", slices.Sorted(maps.Keys(result.Repositories)), "[app tools]")
-	if _, there := result.Repositories["app"]["keys"]; there {
+	if _, there := result.Repositories["app"]["deploy_keys"]; there {
 		t.Error("the input has deploy_keys, though they could not be read")
 	}
 }

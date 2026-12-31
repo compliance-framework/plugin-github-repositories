@@ -64,7 +64,12 @@ func (l *GithubReposPlugin) GatherDeployKeys(ctx context.Context, repo *github.R
 	opts := &github.ListOptions{PerPage: 100}
 	deployKeys := []*DeployKey{}
 	for {
-		keys, resp, err := l.githubClient.Repositories.ListKeys(ctx, repo.GetOwner().GetLogin(), repo.GetName(), opts)
+		req, err := l.githubClient.NewRequest(ctx, "GET", fmt.Sprintf("repos/%s/%s/deploy-keys?per_page=%d&page=%d", repo.GetOwner().GetLogin(), repo.GetName(), opts.PerPage, max(opts.Page, 1)), nil)
+		if err != nil {
+			return nil, err
+		}
+		var keys []*github.Key
+		resp, err := l.githubClient.Do(req, &keys)
 		if err != nil {
 			return nil, fmt.Errorf("failed to list the deploy keys of %s: %w", repo.GetFullName(), err)
 		}
