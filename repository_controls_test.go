@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/google/go-github/v93/github"
+	"github.com/google/go-github/v94/github"
 )
 
 // newAccessTestPlugin serves the given GitHub API paths and returns a plugin pointed at them.

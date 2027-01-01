@@ -10,7 +10,7 @@ import (
 	"path"
 	"time"
 
-	"github.com/google/go-github/v93/github"
+	"github.com/google/go-github/v94/github"
 )
 
 // sbomPolling bounds how the plugin waits for GitHub to generate an SBOM.

@@ -7,7 +7,7 @@ toolchain go1.27.5
 require (
 	github.com/bradleyfalzon/ghinstallation/v2 v2.19.0
 	github.com/compliance-framework/ccf-plugin-harness v0.3.0
-	github.com/google/go-github/v93 v93.0.0
+	github.com/google/go-github/v94 v94.0.0
 	github.com/shurcooL/githubv4 v0.0.0-20260209031235-2402fdf4a9ed
 )
 
@@ -25,6 +25,7 @@ require (
 	github.com/vektah/gqlparser/v2 v2.5.67 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	go.yaml.in/yaml/v4 v4.0.0 // indirect
+	golang.org/x/oauth2 v0.38.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/text v0.44.0 // indirect

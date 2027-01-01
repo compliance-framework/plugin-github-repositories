@@ -14,7 +14,7 @@ import (
 	"time"
 
 	"github.com/compliance-framework/agent/runner/proto"
-	"github.com/google/go-github/v93/github"
+	"github.com/google/go-github/v94/github"
 	"github.com/hashicorp/go-hclog"
 	"google.golang.org/protobuf/types/known/structpb"
 )
@@ -1028,7 +1028,7 @@ func assertStringSlicesEqual(t *testing.T, got []string, want []string) {
 func newTestPlugin(t *testing.T, serverURL string) *GithubReposPlugin {
 	t.Helper()
 	baseURL := serverURL + "/"
-	client, err := github.NewClient(github.WithHTTPClient(http.DefaultClient), github.WithURLs(&baseURL, nil))
+	client, err := github.NewClient(github.WithTransport(http.DefaultTransport), github.WithURLs(&baseURL, nil))
 	if err != nil {
 		t.Fatalf("failed to create GitHub client: %v", err)
 	}

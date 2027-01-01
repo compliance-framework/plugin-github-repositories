@@ -13,7 +13,7 @@ import (
 	policyManager "github.com/compliance-framework/agent/policy-manager"
 	"github.com/compliance-framework/agent/runner"
 	"github.com/compliance-framework/agent/runner/proto"
-	"github.com/google/go-github/v93/github"
+	"github.com/google/go-github/v94/github"
 	"github.com/hashicorp/go-hclog"
 	goplugin "github.com/hashicorp/go-plugin"
 	"github.com/mitchellh/mapstructure"
@@ -923,7 +923,7 @@ func (l *GithubReposPlugin) GetBranchProtectionAndRequiredStatusCheck(ctx contex
 			strict = strict || protection.RequiredStatusChecks.Strict
 			// Normalize both Checks and Contexts into Checks entries to avoid dual population.
 			if protection.RequiredStatusChecks.Checks != nil {
-				for _, c := range *protection.RequiredStatusChecks.Checks {
+				for _, c := range protection.RequiredStatusChecks.Checks {
 					if c == nil {
 						continue
 					}
@@ -936,7 +936,7 @@ func (l *GithubReposPlugin) GetBranchProtectionAndRequiredStatusCheck(ctx contex
 				}
 			}
 			if protection.RequiredStatusChecks.Contexts != nil {
-				for _, ctxName := range *protection.RequiredStatusChecks.Contexts {
+				for _, ctxName := range protection.RequiredStatusChecks.Contexts {
 					key := checkKey{context: ctxName}
 					checksSet[key] = struct{}{}
 				}
@@ -999,7 +999,7 @@ func (l *GithubReposPlugin) GetBranchProtectionAndRequiredStatusCheck(ctx contex
 		Strict: strict,
 	}
 	// Always prefer Checks representation to avoid populating both fields.
-	result.Checks = &outChecks
+	result.Checks = outChecks
 	return branchProtection, result, nil
 }
 

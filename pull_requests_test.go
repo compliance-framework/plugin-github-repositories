@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/compliance-framework/agent/runner/proto"
-	"github.com/google/go-github/v93/github"
+	"github.com/google/go-github/v94/github"
 	"github.com/hashicorp/go-hclog"
 	"github.com/shurcooL/githubv4"
 )

@@ -9,7 +9,7 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/google/go-github/v93/github"
+	"github.com/google/go-github/v94/github"
 )
 
 // retryPolicy bounds how often and how long a GitHub lookup is retried after a transient failure.

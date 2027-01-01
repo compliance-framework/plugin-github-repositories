@@ -14,7 +14,7 @@ import (
 	"time"
 
 	"github.com/compliance-framework/agent/runner/proto"
-	"github.com/google/go-github/v93/github"
+	"github.com/google/go-github/v94/github"
 )
 
 const (
@@ -251,7 +251,7 @@ func TestGetBranchProtectionRetriesTransientFailures(t *testing.T) {
 				if protection.GetRequiredPullRequestReviews().RequiredApprovingReviewCount != 2 {
 					t.Fatalf("expected classic protection, got %#v", protection)
 				}
-				if checks == nil || checks.Checks == nil || len(*checks.Checks) != 1 {
+				if checks == nil || checks.Checks == nil || len(checks.Checks) != 1 {
 					t.Fatalf("expected ruleset status checks, got %#v", checks)
 				}
 				if got := calls.Load(); got != 3 {
@@ -314,7 +314,7 @@ func TestGetBranchProtectionNonTransientErrors(t *testing.T) {
 			if protection != nil {
 				t.Fatalf("expected no classic protection, got %#v", protection)
 			}
-			if checks == nil || checks.Checks == nil || len(*checks.Checks) != 1 {
+			if checks == nil || checks.Checks == nil || len(checks.Checks) != 1 {
 				t.Fatalf("expected ruleset status checks, got %#v", checks)
 			}
 			if got := calls.Load(); got != 1 {
