@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/bradleyfalzon/ghinstallation/v2"
-	"github.com/google/go-github/v93/github"
+	"github.com/google/go-github/v94/github"
 
 	"github.com/compliance-framework/ccf-plugin-harness/conformance"
 
@@ -28,7 +28,7 @@ func newClient(e conformance.Endpoint) (client, error) {
 		app.BaseURL = strings.TrimSuffix(e.URL, "/")
 		transport = app
 	}
-	return github.NewClient(github.WithHTTPClient(&http.Client{Transport: transport}), github.WithURLs(&e.URL, &e.URL))
+	return github.NewClient(github.WithTransport(transport), github.WithURLs(&e.URL, &e.URL))
 }
 
 type bearer struct {

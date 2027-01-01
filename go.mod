@@ -7,7 +7,6 @@ toolchain go1.27.5
 require (
 	github.com/bradleyfalzon/ghinstallation/v2 v2.19.0
 	github.com/compliance-framework/agent v0.10.0
-	github.com/google/go-github/v93 v93.0.0
 	github.com/google/go-github/v94 v94.0.0
 	github.com/hashicorp/go-hclog v1.6.3
 	github.com/hashicorp/go-plugin v1.8.0

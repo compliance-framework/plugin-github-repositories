@@ -12,7 +12,7 @@ import (
 	"strings"
 
 	"github.com/bradleyfalzon/ghinstallation/v2"
-	"github.com/google/go-github/v93/github"
+	"github.com/google/go-github/v94/github"
 	"github.com/shurcooL/githubv4"
 	"golang.org/x/oauth2"
 )
@@ -97,7 +97,7 @@ func (c *AuthConfig) githubClients(ctx context.Context) (*github.Client, *github
 	if err != nil {
 		return nil, nil, fmt.Errorf("creating github http client: %w", err)
 	}
-	opts := []github.ClientOptionsFunc{github.WithHTTPClient(httpClient)}
+	opts := []github.ClientOptionsFunc{github.WithTransport(httpClient.Transport)}
 	graphqlClient := githubv4.NewClient(httpClient)
 	if c.BaseURL != "" {
 		base := c.restURL() + "/"
